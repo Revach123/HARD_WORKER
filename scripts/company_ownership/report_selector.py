@@ -135,22 +135,31 @@ def build_snapshot_index(from_date: date, to_date: date) -> dict:
                                     for a in r.get("attachments") or [] if not str(a.get("fileType") or "").startswith("pdf")],
                 }
 
-    # תיקון שהוא דוח מלא שפורסם מחדש (דוראל "צורף הדוח בשנית", שופרסל) - לפחות 80% מסך קובצי ה-PDF של הדוח שנבחר: הוא המקור (כמו לפני
-    # v5), והמקורי לא מצורף. רק תיקון קטן (אב-גד: 3 עמודים, "תיקון טעות סופר") מצורף לדוח המקורי
-    for r in reports:
-        t = r.get("title") or ""
-        if not AMEND.search(t) or _title_score(t) <= 0 or not mrc.pick_main_pdf_url(r):
-            continue
-        size, total, pub = mrc.pick_main_pdf_size(r), _pdf_total(r), _parse_publish_date(r["publishDate"])
-        for c in r.get("companies", []):
-            b = best_by_company.get(c.get("companyId"))
-            if b and str(r["id"]) != b["report_id"] and pub >= b["publish_date"] and b.get("pdf_total") and total >= 0.8 * b["pdf_total"]:
-                best_by_company[c["companyId"]] = dict(b, report_id=str(r["id"]), title=t, title_score=_title_score(t),
-                                                       publish_date=pub, pdf_url=mrc.pick_main_pdf_url(r), pdf_size=size, pdf_total=total,
-                                                       extra_pdfs=mrc.extra_pdfs(r), full_reissue_of=b["report_id"],
-                                                       other_files=[{"url": mrc.MAYA_FILES_BASE_URL + a["url"], "type": a.get("fileType"),
-                                                                     "size": a.get("fileSize")} for a in r.get("attachments") or []
-                                                                    if not str(a.get("fileType") or "").startswith("pdf")])
+    # יציבות: דוח (מקור או תיקון) שכבר יש לו תוצאת סוכן נשאר הנבחר - אחרת החבילה שלו יוצאת מהתוכנית והדוח מחולץ שוב תחת
+    # מספר אחר (27-28/11: 33 חבילות יצאו ונכנסו בין גרסאות הכלל). רשימת הדוחות עם תוצאה: PREFER_IDS_FILE (selection-plan.yml)
+    prefer = set()
+    pf = os.environ.get("PREFER_IDS_FILE")
+    if pf and os.path.exists(pf):
+        prefer = {x.strip() for x in open(pf, encoding="utf-8") if x.strip()}
+    if prefer:
+        n_kept = 0
+        for r in reports:
+            rid = str(r["id"])
+            if rid not in prefer or not mrc.pick_main_pdf_url(r):
+                continue
+            t = r.get("title") or ""
+            for c in r.get("companies", []):
+                b = best_by_company.get(c.get("companyId"))
+                if b and b["report_id"] != rid and b["report_id"] not in prefer and _title_score(t) >= 5:
+                    best_by_company[c["companyId"]] = dict(b, report_id=rid, title=t, title_score=_title_score(t),
+                                                           publish_date=_parse_publish_date(r["publishDate"]),
+                                                           pdf_url=mrc.pick_main_pdf_url(r), pdf_size=mrc.pick_main_pdf_size(r),
+                                                           extra_pdfs=mrc.extra_pdfs(r), kept_for_result=True,
+                                                           other_files=[{"url": mrc.MAYA_FILES_BASE_URL + a["url"], "type": a.get("fileType"),
+                                                                         "size": a.get("fileSize")} for a in r.get("attachments") or []
+                                                                        if not str(a.get("fileType") or "").startswith("pdf")])
+                    n_kept += 1
+        print(f"  {n_kept} חברות: נשאר הדוח שכבר יש לו תוצאה")
     # תיקוני דוח שפורסמו אחרי הדוח שנבחר - מצורפים לחבילה שלו (קבצים נוספים), כדי שהסוכן יקרא את שניהם
     for r in reports:
         if not AMEND.search(r.get("title") or "") or _title_score(r.get("title")) <= 0:

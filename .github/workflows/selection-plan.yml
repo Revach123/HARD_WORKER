@@ -26,10 +26,22 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install requests pypdf --break-system-packages
+      # דוחות שכבר יש להם תוצאת סוכן (Revach, ענף agent-results) - נשארים הנבחרים (report_selector: PREFER_IDS_FILE)
+      - name: Report ids with agent results
+        env:
+          T: ${{ secrets.REVACH_TOKEN }}
+        run: |
+          if [ -n "$T" ]; then
+            git clone --quiet --depth 1 --filter=blob:none --no-checkout --branch agent-results \
+              "https://x-access-token:${T}@github.com/Revach123/Revach.git" /tmp/ar \
+              && git -C /tmp/ar ls-tree --name-only HEAD results/ | grep -oE "[0-9]+\.json$" | sed 's/.json//' > /tmp/prefer_ids.txt || true
+          fi
+          touch /tmp/prefer_ids.txt; echo "reports with results: $(wc -l < /tmp/prefer_ids.txt)"
       - name: Build report selection plan
         working-directory: scripts/company_ownership
         env:
           PYTHONUNBUFFERED: "1"
+          PREFER_IDS_FILE: /tmp/prefer_ids.txt
         run: |
           cp selection_plan.json /tmp/plan_old.json
           python report_selector.py --from-date "$(date -u -d '9 months ago' +%Y-%m-%d)" --to-date "$(date -u +%Y-%m-%d)" \
