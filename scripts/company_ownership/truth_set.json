@@ -4664,15 +4664,17 @@
     },
     {
      "name": "חברת הניהול של Bean & Co Global Ltd.",
-     "alt_names": [],
-     "label": "uncertain",
+     "alt_names": [
+      "חברת הניהול של Bean & Co Global Ltd. (שם לא מצוין בדוח)"
+     ],
+     "label": "entity",
      "type": "company",
      "pct": 10,
      "page": 110,
      "found_by": [
       "H"
      ],
-     "fix_28_11": "unnamed in the report ('חברת הניהול', 10%) - kept out of the score until the owner rules on unnamed holdings (28/11)"
+     "fix_28_11": "owner's rule 28/11: a holding without a legal name in the report is included under its descriptive name, marked (שם לא מצוין בדוח)"
     },
     {
      "name": "Supplant Ltd.",
@@ -5053,15 +5055,17 @@
     },
     {
      "name": "שותפות פרויקטים קטנים",
-     "alt_names": [],
-     "label": "uncertain",
+     "alt_names": [
+      "שותפות פרויקטים קטנים (שם לא מצוין בדוח)"
+     ],
+     "label": "entity",
      "type": "partnership",
      "pct": 100,
      "page": 211,
      "found_by": [
       "H"
      ],
-     "fix_28_11": "known only by its defined nickname (subsidiary of Synergy, 25%) - kept out of the score until the owner rules on unnamed holdings (28/11)"
+     "fix_28_11": "owner's rule 28/11: a holding without a legal name in the report is included under its descriptive name, marked (שם לא מצוין בדוח)"
     },
     {
      "name": "שמיר אנרג'י",
