@@ -31,7 +31,9 @@ BIDI = re.compile("[‎‏‪-‮⁦-⁩]")
 def norm(t):
     t = BIDI.sub("", unicodedata.normalize("NFKC", t or ""))
     # גופן שבו נ ממופה ל-"ð" (ווישור, אאורה) - רק בתוך / ליד אותיות עבריות
-    return re.sub(r"ð(?=[\u05d0-\u05ea\s\"'״])|(?<=[\u05d0-\u05ea])ð", "נ", t)
+    t = re.sub(r"ð(?=[\u05d0-\u05ea\s\"'״])|(?<=[\u05d0-\u05ea])ð", "נ", t)
+    # גופן שבו נ ממופה לתו פרטי (U+F8FF ודומיו באזור הפרטי) - ישרס "תק\uf8ffה - 26", איביאי "פתרו\uf8ffות"
+    return re.sub(r"(?<=[\u05d0-\u05ea])[\ue000-\uf8ff]|[\ue000-\uf8ff](?=[\u05d0-\u05ea])", "נ", t)
 
 
 def both(t):
@@ -56,11 +58,17 @@ CHART = re.compile(r"תרשים\s+(?:ה)?מתאר\s+את\s+(?:ה)?מבנה|(?:ת
                    r"chart\s+of\s+(?:the\s+)?(?:holdings?|group|corporate)", re.I)
 # תרשים שממשיך בעמוד הבא ("פירוט בעמוד הבא" - אשטרום, שיכון ובינוי)
 CONT = re.compile(r"(?:פירוט|המשך|ראו|ראה|יפורט)\s+(?:ה?תרשים\s+)?ב?עמוד\s+הבא|בעמוד\s+הבא|continued\s+on\s+(?:the\s+)?next\s+page", re.I)
-NOTE = re.compile(r"זכויות\s+בישויות\s+אחרות|מידע\s+בדבר\s+חברות\s+(?:ה)?(?:בנות|כלולות|מוחזקות)|(?:לשותפות|לחברה|לקבוצה)\s+החזקות\s+ב(?:מספר\s+)?(?:תאגידים|חברות)|טבלת\s+(?:ה)?[אה]חזקות|נספח\s+(?:ה)?[אה]חזקות|רשימת\s+(?:ה)?תאגידים\s+(?:ה)?מוחזקים|"
+NOTE = re.compile(r"זכויות\s+בישויות\s+אחרות|ישויות\s+עיקריות\s+ב(?:ה)?קבוצה|מידע\s+בדבר\s+חברות\s+(?:ה)?(?:בנות|כלולות|מוחזקות)|(?:לשותפות|לחברה|לקבוצה)\s+החזקות\s+ב(?:מספר\s+)?(?:תאגידים|חברות)|טבלת\s+(?:ה)?[אה]חזקות|נספח\s+(?:ה)?[אה]חזקות|רשימת\s+(?:ה)?תאגידים\s+(?:ה)?מוחזקים|"
                   r"רשימת\s+(?:ה)?(?:חברות|שותפויות)(?:\s+ו(?:ה)?(?:חברות|שותפויות))?\s+(?:ה)?מוחזקות|רשימת\s+(?:ה)?חברות\s+(?:ה|ב)?קבוצה|חברות\s+הקבוצה|חברות\s+מאוחדות|חברות\s+בנות\s+מהותיות|חברות\s+מוחזקות|ישויות\s+הקבוצה|השקע(?:ה|ות)\s+בחברות\s+(?:מוחזקות|כלולות|בנות)|"
                   r"חברות\s+כלולות|פירוט\s+החברות|Principal\s+subsidiaries|Significant\s+subsidiaries|Investments?\s+in\s+(?:subsidiaries|investees|associates)", re.I)
 EXH = re.compile(r"Exhibit\s+(?:21|8)(?:\.1)?\b[^\n]{0,80}|List\s+of\s+(?:Significant\s+)?Subsidiaries|Subsidiaries\s+of\s+the\s+(?:Company|Registrant)", re.I)
 PCT = re.compile(r"\d[\d.,]*\s*%|%\s*\d")
+# ביטוי כללי שמופיע גם בגוף הטקסט (מדיניות חשבונאית, דוח סקירה): "כל אחת מחברות הקבוצה", "וחברות מאוחדות" - נחשב ביאור
+# רק בכותרת העמוד (מישורים עמ' 144, ישרס דוח רבעון עמ' 26)
+NOTE_GENERIC = re.compile(r"חברות\s+(?:ה|ב)?קבוצה|חברות\s+מאוחדות|חברות\s+כלולות|חברות\s+מוחזקות")
+# דוח רואה החשבון (ביקורת / סקירה) - לא ביאור ולא רשימת החזקות
+AUDIT = re.compile(r"דוח\s+(?:סקירה\s+של\s+)?רואה\s+החשבון|סקרנו\s+את\s+(?:ה)?מידע|ביקרנו\s+את\s+(?:ה)?(?:דוחות|מאזנים)|"
+                   r"Report\s+of\s+Independent\s+Registered", re.I)
 # רשימת ההחזקות מחוץ לתקנה 11 (תקנה 11 מפנה אליה): "27. חברות בנות וקשורות" בפרק א' (יוניברסל), "נספח ב' - השקעות
 # בחברות הבת מהותיות" (אפריקה מגורים), "שיעור החזקות החברה בחברות בנות"
 HOLD_LIST = re.compile(r"חברות\s+(?:ה)?(?:בנות|בת)\s+ו(?:ה)?(?:חברות\s+)?(?:ה)?(?:קשורות|כלולות)|שיעור\s+(?:ה)?החזקות\s+(?:ה)?חברה\s+בחברות|"
@@ -122,6 +130,7 @@ def locate(pages):
         pct = len(PCT.findall(t))
         head = "\n".join(raw.strip().splitlines()[:12])            # כותרת העמוד
         headb = both(head)
+        audit = bool(AUDIT.search(both("\n".join(raw.strip().splitlines()[:25]))))
         # עמוד שבראשו תקנה 12 / 13 ("שינויים בהשקעות בחברות בת ובחברות כלולות", "הכנסות של חברות בת וחברות כלולות") אינו
         # תקנה 11, אלא אם גם תקנה 11 בראשו במפורש (ניו-מד עמ' 471)
         not11 = bool(REG12.search(headb) or re.search(r"תקנה[ \t]*[:\-–]?[ \t]*13(?!\d)", headb)) and \
@@ -140,16 +149,20 @@ def locate(pages):
                     break
         if REG12.search(headb) or (REG12.search(t) and ent >= 2):
             sec["reg12"].add(i)
-        if REG26.search(headb):
+        if any(re.match(r"\s*[\d.()]{0,6}\s*(?:" + REG26.pattern + r")", ln) for ln in headb.splitlines()) or \
+                re.search(r"תק(?:נ)?ה\s*[:\-–]?\s*26(?!\d)\s*[:\-–]?\s*הדירקטורים", headb):
             sec["reg26"].add(i)
         # כותרת תרשים בראש העמוד - עמוד תרשים גם כשיש בו עוד טקסט (דיסקונט עמ' 303: "תרשים מבנה האחזקות של בנק דיסקונט"
         # ואחריו פרק על השליטה בבנק; התרשים יכול להיות וקטורי - בלי תמונה מוטמעת)
         if CHART.search(t) and (ent >= 3 or len(raw.strip()) < 400 or CHART.search(headb)):
             sec["charts"].add(i)
         nums = len(re.findall(r"(?<![\d.,])(?:100(?:\.0+)?|[1-9]\d(?:\.\d+)?)(?![\d,])", t))   # טבלת אחוזים בלי % ליד כל מספר
-        if NOTE.search(t) and ent >= 5 and (pct >= 3 or ("%" in t and nums >= 8)):
+        specific = any(not NOTE_GENERIC.fullmatch(m.group(0)) for m in NOTE.finditer(t))
+        if audit:
+            pass
+        elif specific and ent >= 5 and (pct >= 3 or ("%" in t and nums >= 8)):
             sec["fs_notes"].add(i)
-        elif NOTE.search(headb) and ent >= 3:
+        elif any(not NOTE_GENERIC.fullmatch(m.group(0)) for m in NOTE.finditer(headb)) and ent >= 3 and not audit:
             sec["fs_notes"].add(i)      # כותרת הביאור / הנספח בראש העמוד (ישרוטל "זכויות בישויות אחרות", סקופ "רשימת חברות הקבוצה")
         if EXH.search(t) and ent >= 8:
             sec["exhibit21"].add(i)
@@ -157,7 +170,8 @@ def locate(pages):
             sec["charts"].add(i)
         if TABLES.search(t) and (ent >= 2 or pct >= 2 or len(re.findall(r"20\d\d", t)) >= 4):
             sec["tables"].add(i)
-        if HOLD_LIST.search(headb) and (ent >= 2 or pct >= 3) and not not11:
+        hold_head = any(re.match(r"\s*[\d.()א-ת']{0,6}\s*(?:" + HOLD_LIST.pattern + r")", ln) for ln in headb.splitlines())
+        if hold_head and (ent >= 2 or pct >= 3) and not not11 and not audit:
             sec["reg11"].add(i)
         if NOTE_HEAD.search(t) or (SUBS_LINE.search(raw) and "ביאור" in t and ent >= 3) or (NOTE_EN.search(raw) and ent >= 2):
             sec["fs_notes"].add(i)
@@ -249,7 +263,7 @@ def save_image(src, dst_base, seen):
     return dst
 
 
-BUILDER_VERSION = 9   # להעלות בכל שיפור בזיהוי - חבילות בלי תוצאה נבנות מחדש (work_pack_queue --rebuild-old)
+BUILDER_VERSION = 10   # להעלות בכל שיפור בזיהוי - חבילות בלי תוצאה נבנות מחדש (work_pack_queue --rebuild-old)
 
 
 def build_pack(rid, files, out_dir, extra=None):
