@@ -19,6 +19,10 @@ on:
         description: "report_id מסוימים (מופרדים בפסיק) - במקום סדר העדיפות"
         required: false
         default: ""
+      changes_for_done:
+        description: "כמה דוחות שכבר חולצו לעדכן בדוחות השינוי (בנייה מחדש + redo מסוג changes) - 0 = בלי"
+        required: false
+        default: "0"
       with_changes:
         description: "לצרף לחבילה את דוחות השינוי (רבעוניים + דיווחים מיידיים על אירועים בהחזקות) שפורסמו אחרי הדוח השנתי"
         required: false
@@ -82,6 +86,7 @@ jobs:
           CF_DATABASE_ID: c1d082fc-c125-4f62-8b33-9b62d5bda2da   # company-info-db (company_views)
           N: ${{ github.event.inputs.n || '20' }}
           REPORTS: ${{ github.event.inputs.reports }}
+          CHANGES_FOR_DONE: ${{ github.event.inputs.changes_for_done || '0' }}
           WITH_CHANGES: ${{ github.event.inputs.with_changes || 'true' }}
         run: |
           mkdir -p ../../wp/packs
@@ -119,6 +124,27 @@ jobs:
                 git commit -q -m "pack requests handled: $(wc -l < /tmp/done_req.txt) packs rebuilt with requested pages -> redo"
                 for i in 1 2 3 4 5; do git push -q origin HEAD:agent-results && break; git pull -q --rebase origin agent-results || true; sleep $((i * 5)); done )
             fi
+          fi
+          # עדכון דוחות שכבר חולצו בדוחות השינוי: בנייה מחדש עם manifest.changes, ו-redo מסוג changes (בסיס = התוצאה הקיימת)
+          if [ "${CHANGES_FOR_DONE:-0}" -gt 0 ]; then
+            : > /tmp/done_chg.txt
+            python work_pack_queue.py --n 0 --changes-for-done "$CHANGES_FOR_DONE" --results-dir ../../ar/results \
+              --done-changes /tmp/done_chg.txt $args
+            push || exit 1
+            if [ -s /tmp/done_chg.txt ]; then
+              ( cd ../../ar
+                git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
+                mkdir -p redo
+                while read rid; do
+                  [ -f "redo/$rid.json" ] && continue
+                  printf '{"created_at": "%s", "kind": "changes", "reason": "change reports attached to the pack (quarterly + immediate reports after the annual report)", "added": "manifest.changes"}\n' \
+                    "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "redo/$rid.json"
+                done < /tmp/done_chg.txt
+                git add --sparse redo
+                git commit -q -m "change reports attached to $(wc -l < /tmp/done_chg.txt) extracted reports -> redo kind changes" || true
+                for i in 1 2 3 4 5; do git push -q origin HEAD:agent-results && break; git pull -q --rebase origin agent-results || true; sleep $((i * 5)); done )
+            fi
+            exit 0
           fi
           if [ -n "$REPORTS" ]; then
             python work_pack_queue.py --n "$N" --reports "$REPORTS" $args

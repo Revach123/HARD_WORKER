@@ -174,6 +174,10 @@ def main():
     ap.add_argument("--requests-dir", default="", help="pack-requests/ מענף agent-results: עמודים שסוכן ביקש להוסיף לחבילה")
     ap.add_argument("--done-requests", default="", help="קובץ פלט: רשימת report_id שהבקשות שלהם טופלו")
     ap.add_argument("--with-changes", action="store_true", help="לצרף לחבילה את דוחות השינוי שפורסמו אחרי הדוח השנתי")
+    ap.add_argument("--changes-for-done", type=int, default=0,
+                    help="N דוחות שכבר חולצו (יש results/) בלי דוחות שינוי בחבילה - לפי סדר העדיפות: בנייה מחדש עם דוחות השינוי, "
+                         "ורשימתם ל---done-changes (ה-workflow יוצר redo מסוג changes)")
+    ap.add_argument("--done-changes", default="", help="קובץ פלט: report_id שנבנו מחדש עם דוחות שינוי (redo מסוג changes)")
     a = ap.parse_args()
     plan = json.load(open(a.plan, encoding="utf-8"))
     rows = priorities(plan, a.indices, a.site, a.maya)
@@ -195,6 +199,21 @@ def main():
         # בקשות של סוכנים קודמות לתור: בונים מחדש את החבילה עם העמודים שביקשו
         todo = [r for r in rows if r["report_id"] in extra]
         print(f"REQUESTS: {len(todo)} חבילות לבנייה מחדש עם עמודים שהתבקשו")
+    elif a.changes_for_done:
+        has_result = {x[:-5] for x in os.listdir(a.results_dir) if x.endswith(".json")} \
+            if a.results_dir and os.path.isdir(a.results_dir) else set()
+        by_cid0 = {str(c): e for c, e in plan.items()}
+
+        def no_changes(rid):
+            try:
+                m = json.load(open(os.path.join(a.packs_dir, rid, "manifest.json"), encoding="utf-8"))
+            except (OSError, ValueError):
+                return False
+            return not m.get("changes")
+        todo = [r for r in rows if r["report_id"] in has_result and r["report_id"] in done and no_changes(r["report_id"])
+                and pick_changes(by_cid0[r["cid"]])][:a.changes_for_done]
+        a.with_changes = True
+        print(f"CHANGES-FOR-DONE: {len(todo)} דוחות שחולצו נבנים מחדש עם דוחות השינוי")
     elif a.rebuild_old:
         def old(rid):
             try:
@@ -282,6 +301,9 @@ def main():
                 k += n_f
         with open(os.path.join(a.packs_dir, r["report_id"], "manifest.json"), "w", encoding="utf-8") as f:
             json.dump(man, f, ensure_ascii=False, indent=1)
+        if a.changes_for_done and a.done_changes and man.get("changes"):
+            with open(a.done_changes, "a", encoding="utf-8") as f:
+                f.write(r["report_id"] + "\n")
         if r["report_id"] in extra and a.done_requests:
             with open(a.done_requests, "a", encoding="utf-8") as f:
                 f.write(r["report_id"] + "\n")
