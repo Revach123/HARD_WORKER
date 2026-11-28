@@ -217,7 +217,8 @@ def main():
     for r in todo:
         e = by_cid[r["cid"]]
         amend = e["snapshot"].get("amendments") or []     # תיקון דוח שפורסם אחרי הדוח - קבצים נוספים בחבילה
-        urls = [e["snapshot"]["pdf_url"]] + list(e["snapshot"].get("extra_pdfs") or []) + [x["pdf_url"] for x in amend]
+        urls = [e["snapshot"]["pdf_url"]] + list(e["snapshot"].get("extra_pdfs") or []) + \
+            [u for x in amend for u in [x["pdf_url"]] + list(x.get("extra_pdfs") or [])]
         chg = pick_changes(e) if a.with_changes else []
         chg_files = {}
         html_urls = {}
@@ -273,8 +274,12 @@ def main():
                                "publish_date": c.get("publish_date"), "kind": c.get("kind") or "periodic"}
                               for f, c in chg_files.items()]
         if amend:
-            k0 = len(urls) - len(amend)
-            man["amendments"] = [dict(x, file=f"{r['report_id']}_{k0 + j}") for j, x in enumerate(amend)]
+            k = len(urls) - sum(1 + len(x.get("extra_pdfs") or []) for x in amend)
+            man["amendments"] = []
+            for x in amend:
+                n_f = 1 + len(x.get("extra_pdfs") or [])
+                man["amendments"].append(dict(x, files=[f"{r['report_id']}_{k + j}" for j in range(n_f)]))
+                k += n_f
         with open(os.path.join(a.packs_dir, r["report_id"], "manifest.json"), "w", encoding="utf-8") as f:
             json.dump(man, f, ensure_ascii=False, indent=1)
         if r["report_id"] in extra and a.done_requests:

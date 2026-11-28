@@ -51,12 +51,12 @@ REG11 = re.compile(r"Regulation[ \t]+11\b|תקנה[ \t]*[:\-–]?[ \t]*11(?!\d)|
 REG12 = re.compile(r"תקנה[ \t]*[:\-–]?[ \t]*12(?!\d)|(?<![\d.])12[ \t]*:?[ \t]*תקנה|שינויים\s+בהשקעות\s+בחברות", re.I)
 REG26 = re.compile(r"תקנה[ \t]*[:\-–]?[ \t]*26(?!\d)|(?<![\d.])26[ \t]*:?[ \t]*תקנה|הדירקטורים\s+של\s+התאגיד", re.I)
 # "תרשים חברות מוחזקות עיקריות" (לאומי), "תרשים ההחזקות", "תרשים מבנה" - כל "תרשים" שאחריו מילה על החזקות / חברות / הקבוצה
-CHART = re.compile(r"(?:תרשים|מבנה)\s+(?:של\s+)?(?:ה)?(?:[אה]חזקות|החזקות|אחזקות|הקבוצה|התאגיד|חברות|השקעות)|תרשים\s+מבנה|"
+CHART = re.compile(r"תרשים\s+(?:ה)?מתאר\s+את\s+(?:ה)?מבנה|(?:תרשים|מבנה)\s+(?:של\s+)?(?:ה)?(?:[אה]חזקות|החזקות|אחזקות|הקבוצה|התאגיד|חברות|השקעות)|תרשים\s+מבנה|"
                    r"Organi[sz]ational\s+(?:Structure|chart)|Holdings?\s+structure|Group\s+structure|Structure\s+chart|"
                    r"chart\s+of\s+(?:the\s+)?(?:holdings?|group|corporate)", re.I)
 # תרשים שממשיך בעמוד הבא ("פירוט בעמוד הבא" - אשטרום, שיכון ובינוי)
 CONT = re.compile(r"(?:פירוט|המשך|ראו|ראה|יפורט)\s+(?:ה?תרשים\s+)?ב?עמוד\s+הבא|בעמוד\s+הבא|continued\s+on\s+(?:the\s+)?next\s+page", re.I)
-NOTE = re.compile(r"זכויות\s+בישויות\s+אחרות|(?:לשותפות|לחברה|לקבוצה)\s+החזקות\s+ב(?:מספר\s+)?(?:תאגידים|חברות)|טבלת\s+(?:ה)?[אה]חזקות|נספח\s+(?:ה)?[אה]חזקות|רשימת\s+(?:ה)?תאגידים\s+(?:ה)?מוחזקים|"
+NOTE = re.compile(r"זכויות\s+בישויות\s+אחרות|מידע\s+בדבר\s+חברות\s+(?:ה)?(?:בנות|כלולות|מוחזקות)|(?:לשותפות|לחברה|לקבוצה)\s+החזקות\s+ב(?:מספר\s+)?(?:תאגידים|חברות)|טבלת\s+(?:ה)?[אה]חזקות|נספח\s+(?:ה)?[אה]חזקות|רשימת\s+(?:ה)?תאגידים\s+(?:ה)?מוחזקים|"
                   r"רשימת\s+(?:ה)?(?:חברות|שותפויות)(?:\s+ו(?:ה)?(?:חברות|שותפויות))?\s+(?:ה)?מוחזקות|רשימת\s+(?:ה)?חברות\s+(?:ה|ב)?קבוצה|חברות\s+הקבוצה|חברות\s+מאוחדות|חברות\s+בנות\s+מהותיות|חברות\s+מוחזקות|ישויות\s+הקבוצה|השקע(?:ה|ות)\s+בחברות\s+(?:מוחזקות|כלולות|בנות)|"
                   r"חברות\s+כלולות|פירוט\s+החברות|Principal\s+subsidiaries|Significant\s+subsidiaries|Investments?\s+in\s+(?:subsidiaries|investees|associates)", re.I)
 EXH = re.compile(r"Exhibit\s+(?:21|8)(?:\.1)?\b[^\n]{0,80}|List\s+of\s+(?:Significant\s+)?Subsidiaries|Subsidiaries\s+of\s+the\s+(?:Company|Registrant)", re.I)
@@ -76,12 +76,12 @@ CHART_HOLD = re.compile(r"(?:^|\n)[ \t]*\.?\d{0,2}\.?[ \t]*(?:ה)?[אה]חזקו
 TABLES = re.compile(r"שם\s+(?:ה)?חברה\s*/?\s*(?:ה)?סכום\s+(?:ה)?השקעה|(?:החברה|הפעילות|החברות)\s*/\s*(?:ה)?(?:פעילות|חברה)\s+(?:ה)?נרכשת|"
                     r"חברות\s+שנרכשו|טבלת\s+(?:ה)?רכישות|Subsidiaries\s+acquired")
 # כותרת ביאור (גם כשהשמות בטבלה קצרים, בלי בע"מ - אברא "ביאור 9 - זכויות בישויות אחרות")
-NOTE_HEAD = re.compile(r"ביאור\s*[-–]?\s*\d{1,2}\s*[-–:]?\s*(?:" + NOTE.pattern + r")", re.I)
+NOTE_HEAD = re.compile(r"ב(?:י)?אור\s*[-–]?\s*\d{1,2}\s*[-–:]?\s*(?:" + NOTE.pattern + r"|חברות\s+(?:ה)?(?:בנות|בת)\b|מידע\s+בדבר\s+חברות)", re.I)
 # תת-כותרת "2. חברות בת" בביאור הכללי (אברא ביאור 1א2) - שורה שכולה הכותרת
 SUBS_LINE = re.compile(r"^[ \t.\d()א-ו]{0,6}חברות\s+(?:ה)?(?:בת|בנות)(?:\s+ו(?:חברות\s+)?(?:קשורות|כלולות))?[ \t]*:?[ \t]*$", re.M)
 # ביאורים בדוח באנגלית (10-K / 20-F): הביאור הכללי, צירופי עסקים, השקעות, איחוד
 NOTE_EN = re.compile(r"(?:\bNOTE\s+\d{1,2}|^[ \t]*\d{1,2}\.)\s*[-–:.]?\s*[^\n]{0,60}?(?:ORGANI[SZ]ATION|DESCRIPTION\s+OF\s+(?:THE\s+)?BUSINESS|"
-                     r"BUSINESS\s+COMBINATIONS?|ACQUISITIONS?|PRINCIPLES\s+OF\s+CONSOLIDATION|SUBSIDIARIES|INVESTMENTS?\s+IN)[^\n]{0,40}$", re.I | re.M)
+                     r"BUSINESS\s+COMBINATIONS?|ACQUISITIONS?|PRINCIPLES\s+OF\s+CONSOLIDATION|SUBSIDIARIES|INVESTMENTS?\s+IN|SUBSEQUENT\s+EVENTS?)[^\n]{0,40}$", re.I | re.M)
 
 
 def image_list(path, first, last):
@@ -161,6 +161,13 @@ def locate(pages):
             sec["reg11"].add(i)
         if NOTE_HEAD.search(t) or (SUBS_LINE.search(raw) and "ביאור" in t and ent >= 3) or (NOTE_EN.search(raw) and ent >= 2):
             sec["fs_notes"].add(i)
+    # ביאור באנגלית (10-K / 20-F) נמשך עד כותרת הביאור הממוספר הבא (פאלו אלטו: ביאור 8 Acquisitions בעמ' 125-135)
+    NEXT_NOTE = re.compile(r"^[ \t]*(?:NOTE\s+)?\d{1,2}\.\s+[A-Z][A-Za-z ,&'-]{3,60}$", re.M)
+    for i in sorted(p for p in sec["fs_notes"] if NOTE_EN.search(pages[p][0])):
+        for j in range(i + 1, min(n, i + 12)):
+            if NEXT_NOTE.search(pages[j][0]):
+                break
+            sec["fs_notes"].add(j)
     # הפניה מתקנה 11 לנספח / לסעיף בפרק א': העמוד שבכותרתו הנספח / הסעיף
     for i in sorted(sec["reg11"]):
         t = both(pages[i][0])
@@ -242,7 +249,7 @@ def save_image(src, dst_base, seen):
     return dst
 
 
-BUILDER_VERSION = 8   # להעלות בכל שיפור בזיהוי - חבילות בלי תוצאה נבנות מחדש (work_pack_queue --rebuild-old)
+BUILDER_VERSION = 9   # להעלות בכל שיפור בזיהוי - חבילות בלי תוצאה נבנות מחדש (work_pack_queue --rebuild-old)
 
 
 def build_pack(rid, files, out_dir, extra=None):
@@ -309,6 +316,11 @@ def build_pack(rid, files, out_dir, extra=None):
         # (נספח דלק / דוראל), ולתמונה לשאלות. הסוכן לא יכול להוריד את ה-PDF בעצמו (מאיה חוסמת - 403)
         table_pages = sorted({int(p) for k in ("reg11", "reg12", "fs_notes", "exhibit21", "tables") for p in loc.get(k) or []}
                              - set(loc["charts"]))[:60]
+        # גופן שמשמיט את האות נ ("פתרוות", "טכולוגיה" - איביאי): עמוד עברי ארוך בלי אף נ - הטקסט לא אמין, מוסיפים רינדור
+        no_nun = [p for p in range(1, n + 1) if len(re.findall(r"[א-ת]", raw[p - 1])) > 800 and "נ" not in raw[p - 1]
+                  and "ן" not in raw[p - 1]]
+        if no_nun:
+            table_pages = sorted(set(table_pages) | {p for p in no_nun if p in {q for v in loc.values() for q in v}})[:80]
         for p in table_pages:
             subprocess.run(["pdftoppm", "-f", str(p), "-l", str(p), "-r", "110", "-jpeg", "-jpegopt", "quality=80", "-singlefile", path,
                             os.path.join(root, "render", f"{name}_p{p}")], capture_output=True, timeout=180)
@@ -319,7 +331,7 @@ def build_pack(rid, files, out_dir, extra=None):
             with open(os.path.join(root, "pages", f"{name}_p{p}.txt"), "w", encoding="utf-8") as f:
                 f.write("=== layout ===\n" + pages[p - 1][1] + "\n=== raw ===\n" + pages[p - 1][0])
         man["files"].append({"name": name, "pages": n, "sections": loc, "chart_images": chart_imgs,
-                             "table_renders": table_pages, "requested_pages": req,
+                             "table_renders": table_pages, "requested_pages": req, "no_nun_pages": no_nun[:200],
                              "text_chars": sum(len(r.strip()) for r in raw[:n])})
     with open(os.path.join(root, "manifest.json"), "w", encoding="utf-8") as f:
         json.dump(man, f, ensure_ascii=False, indent=1)
@@ -338,7 +350,8 @@ def main():
     for rid in [r.strip() for r in a.reports.split(",") if r.strip()]:
         cid, e = by[rid]
         amend = e["snapshot"].get("amendments") or []
-        urls = [e["snapshot"]["pdf_url"]] + list(e["snapshot"].get("extra_pdfs") or []) + [x["pdf_url"] for x in amend]
+        urls = [e["snapshot"]["pdf_url"]] + list(e["snapshot"].get("extra_pdfs") or []) + \
+            [u for x in amend for u in [x["pdf_url"]] + list(x.get("extra_pdfs") or [])]
         files = []
         with tempfile.TemporaryDirectory() as td:
             for i, u in enumerate(urls):
@@ -360,8 +373,12 @@ def main():
         man.update({"company": e.get("company_name"), "company_id": cid, "publish_date": e["snapshot"].get("publish_date"),
                     "urls": {f"{rid}_{i}": u for i, u in enumerate(urls)}})
         if amend:   # תיקון דוח שפורסם אחרי הדוח: הקבצים האחרונים בחבילה (הסוכן - "יום הדוח" = מועד פרסום התיקון)
-            k0 = len(urls) - len(amend)
-            man["amendments"] = [dict(x, file=f"{rid}_{k0 + j}") for j, x in enumerate(amend)]
+            k = len(urls) - sum(1 + len(x.get("extra_pdfs") or []) for x in amend)
+            man["amendments"] = []
+            for x in amend:
+                n_f = 1 + len(x.get("extra_pdfs") or [])
+                man["amendments"].append(dict(x, files=[f"{rid}_{k + j}" for j in range(n_f)]))
+                k += n_f
         with open(os.path.join(a.out, rid, "manifest.json"), "w", encoding="utf-8") as f:
             json.dump(man, f, ensure_ascii=False, indent=1)
         print(f"PACK {rid} ({e.get('company_name')}): " + "; ".join(

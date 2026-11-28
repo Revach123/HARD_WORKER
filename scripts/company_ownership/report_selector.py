@@ -139,7 +139,9 @@ def build_snapshot_index(from_date: date, to_date: date) -> dict:
             b = best_by_company.get(c.get("companyId"))
             if url and b and str(r["id"]) != b["report_id"] and pub >= b["publish_date"]:
                 b.setdefault("amendments", []).append({"report_id": str(r["id"]), "title": r.get("title"),
-                                                       "publish_date": pub.isoformat(), "pdf_url": url})
+                                                       "publish_date": pub.isoformat(), "pdf_url": url,
+                                                       # כל קובצי התיקון (אפריקה תעשיות: המסמך המתוקן -00, הגדול -01 הוא נספח)
+                                                       "extra_pdfs": mrc.extra_pdfs(r)})
     print(f"  {len(best_by_company)} חברות עם דוח סיכום "
           f"({sum(1 for b in best_by_company.values() if b.get('amendments'))} עם תיקון דוח מצורף).")
     return best_by_company
@@ -228,9 +230,12 @@ def build_immediate_index(from_date: date, to_date: date, snapshot_index: dict) 
             continue
         seen.add(str(r.get("id")))
         pub = _parse_publish_date(r["publishDate"])
-        for c in r.get("companies", []):
-            if c.get("isDeleted"):
-                continue
+        comps = [c for c in r.get("companies", []) if not c.get("isDeleted")]
+        # דיווח של חברה אחת שמתויג גם לחברה אחרת (נופר על מו"מ לרכישה בהפניקס) - רק לחברה המדווחת:
+        # reporterId כשהוא תואם, אחרת החברה הראשונה ברשימה
+        rep_id = r.get("reporterId")
+        own = [c for c in comps if rep_id is not None and str(c.get("companyId")) == str(rep_id)]
+        for c in (own or comps[:1]):
             snap = snapshot_index.get(c["companyId"])
             if snap is not None and pub <= snap["publish_date"]:
                 continue
@@ -293,6 +298,8 @@ def build_plan(from_date: date, to_date: date) -> dict:
                     "pdf_size_kb": snap["pdf_size"],
                     "extra_pdfs": snap["extra_pdfs"],
                     "amendments": snap.get("amendments") or [],
+                    # iXBRL / HTML (פריורטק: הדוח עצמו iXBRL, ה-PDF הוא דוחות החברה הכלולה) - נדרש להמרה ל-PDF בבניית החבילה
+                    "other_files": snap.get("other_files") or [],
                 }
                 if snap else None
             ),
