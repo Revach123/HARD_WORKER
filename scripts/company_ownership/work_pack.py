@@ -244,6 +244,9 @@ def locate(pages):
     return {k: sorted(p + 1 for p in v) for k, v in sec.items()}
 
 
+# חברה דואלית (מדווחת גם ל-SEC): רשימת החברות הבנות שלה ב-EDGAR (Exhibit 21 / 8) - הסוכן משווה אליה
+SEC_DUAL = re.compile(r"נאסד\"?ק|NASDAQ|NYSE|New\s+York\s+Stock\s+Exchange|Form\s+(?:20|10)-?[FK]\b|\b(?:20|10)-?[FK]\b|"
+                      r"רשות\s+ניירות\s+ערך\s+האמריקאית|\bSEC\b|EDGAR", re.I)
 SEC_FORM = re.compile(r"\b(?:20|10)[- ]?[FK]\b|\bF[- ]?20\b|\b6[- ]?K\b|Form\s+(?:20|10|6)", re.I)
 TRANSL = re.compile(r"translat|תרגום|מתורגם", re.I)
 
@@ -291,7 +294,7 @@ def save_image(src, dst_base, seen):
     return dst
 
 
-BUILDER_VERSION = 11   # להעלות בכל שיפור בזיהוי - חבילות בלי תוצאה נבנות מחדש (work_pack_queue --rebuild-old)
+BUILDER_VERSION = 12   # להעלות בכל שיפור בזיהוי - חבילות בלי תוצאה נבנות מחדש (work_pack_queue --rebuild-old)
 
 
 def build_pack(rid, files, out_dir, extra=None):
@@ -380,7 +383,10 @@ def build_pack(rid, files, out_dir, extra=None):
         man["files"].append({"name": name, "pages": n, "sections": loc, "chart_images": chart_imgs,
                              "table_renders": table_pages, "requested_pages": req, "no_nun_pages": no_nun[:200],
                              "ocr_pages": sorted(ocr)[:400], "garbled_pages": len(bad),
+                             "sec_mentions": sum(1 for x in raw[:n] if SEC_DUAL.search(x)),
                              "text_chars": sum(len(r.strip()) for r in raw[:n])})
+    # 3 עמודים ומעלה שמזכירים נאסד"ק / NYSE / 20-F / 10-K / SEC = חברה דואלית (אזכור בודד - לרוב השוואה או חברה אחרת)
+    man["sec_dual"] = sum(f.get("sec_mentions") or 0 for f in man["files"] if "_c" not in f["name"]) >= 3
     with open(os.path.join(root, "manifest.json"), "w", encoding="utf-8") as f:
         json.dump(man, f, ensure_ascii=False, indent=1)
     return man
