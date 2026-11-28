@@ -2550,7 +2550,11 @@
     },
     {
      "name": "Três Corações (JV)",
-     "alt_names": [],
+     "alt_names": [
+      "Três Corações Alimentos S.A.",
+      "Três Corações Alimentos S.A",
+      "Tres Coracoes Alimentos S.A"
+     ],
      "label": "entity",
      "type": null,
      "pct": 50,
@@ -2616,7 +2620,10 @@
     },
     {
      "name": "Qingdao HaiShi IoT Technology Co., Ltd. (SINO GERMAN)",
-     "alt_names": [],
+     "alt_names": [
+      "Qingdao HaiShi IoT Technology Co., Ltd.",
+      "Qingdao Haier Strauss Water Sino-German Co. LTD"
+     ],
      "label": "entity",
      "type": null,
      "pct": 49,
@@ -3937,7 +3944,10 @@
     },
     {
      "name": "מי עופר- שירותי ניהול בע\"מ",
-     "alt_names": [],
+     "alt_names": [
+      "מיי עופר - שירותי ניהול בע\"מ",
+      "מיי עופר שירותי ניהול בע\"מ"
+     ],
      "label": "entity",
      "type": "company",
      "pct": 100,
@@ -4655,13 +4665,14 @@
     {
      "name": "חברת הניהול של Bean & Co Global Ltd.",
      "alt_names": [],
-     "label": "entity",
+     "label": "uncertain",
      "type": "company",
      "pct": 10,
      "page": 110,
      "found_by": [
       "H"
-     ]
+     ],
+     "fix_28_11": "unnamed in the report ('חברת הניהול', 10%) - kept out of the score until the owner rules on unnamed holdings (28/11)"
     },
     {
      "name": "Supplant Ltd.",
@@ -5040,13 +5051,14 @@
     {
      "name": "שותפות פרויקטים קטנים",
      "alt_names": [],
-     "label": "entity",
+     "label": "uncertain",
      "type": "partnership",
      "pct": 100,
      "page": 211,
      "found_by": [
       "H"
-     ]
+     ],
+     "fix_28_11": "known only by its defined nickname (subsidiary of Synergy, 25%) - kept out of the score until the owner rules on unnamed holdings (28/11)"
     },
     {
      "name": "שמיר אנרג'י",
