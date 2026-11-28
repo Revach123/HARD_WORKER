@@ -1,0 +1,48 @@
+name: Holdings - change-report batches for extracted reports
+
+# עדכון הדוחות שכבר חולצו בדוחות השינוי, במנות: מנה חדשה (work-packs.yml changes_for_done=25) רק כשהסוכנים כמעט סיימו את
+# הקודמת - פחות מ-5 redo מסוג changes ממתינים בענף agent-results - ורק כשאין ריצה של work-packs בעבודה / בתור
+# (GitHub שומר ריצה ממתינה אחת בלבד - הפעלה חדשה מבטלת את הממתינה). בלי AI.
+
+on:
+  workflow_dispatch:
+    inputs:
+      batch:
+        description: "גודל המנה"
+        required: false
+        default: "25"
+  schedule:
+    - cron: "17 */2 * * *"
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  next-batch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Pending changes redo on agent-results
+        env:
+          T: ${{ secrets.REVACH_TOKEN }}
+        run: |
+          git clone --quiet --depth 1 --filter=blob:none --sparse --branch agent-results \
+            "https://x-access-token:${T}@github.com/Revach123/Revach.git" ar
+          cd ar && git sparse-checkout set --no-cone 'redo/*' 'results/*.json'
+          pending=$(grep -l '"kind": *"changes"' redo/*.json 2>/dev/null | wc -l)
+          echo "PENDING=$pending" >> "$GITHUB_ENV"
+          echo "redo kind changes pending: $pending"
+      - name: Queue the next batch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BATCH: ${{ github.event.inputs.batch || '25' }}
+        run: |
+          busy=$(gh run list -R "$GITHUB_REPOSITORY" --workflow work-packs.yml --json status \
+                 -q '[.[] | select(.status=="in_progress" or .status=="queued" or .status=="pending" or .status=="waiting")] | length')
+          echo "work-packs runs active: $busy"
+          if [ "${PENDING:-0}" -ge 5 ]; then echo "agents still have $PENDING changes redo - no new batch"; exit 0; fi
+          if [ "${busy:-0}" -gt 0 ]; then echo "work-packs busy - next time"; exit 0; fi
+          gh workflow run work-packs.yml -R "$GITHUB_REPOSITORY" -f n=0 -f rebuild_old=false -f reports= \
+            -f with_changes=true -f changes_for_done="$BATCH"
+          echo "queued a batch of $BATCH"
