@@ -68,6 +68,11 @@ def _title_score(title: str) -> int:
     return 0  # לא ידוע - לא פוסל, רק לא מועדף
 
 
+def _pdf_total(r: dict) -> int:
+    """סך גודל כל קובצי ה-PDF בדיווח (הקובץ הגדול לבדו מטעה: באפריקה תעשיות הגדול בשני הדיווחים הוא אותו נספח הערכת שווי)."""
+    return sum(a.get("fileSize") or 0 for a in r.get("attachments") or [] if str(a.get("fileType") or "").startswith("pdf"))
+
+
 def build_snapshot_index(from_date: date, to_date: date) -> dict:
     """מחזיר {companyId: {"company_name", "report_id", "publish_date", "pdf_url", "extra_pdfs"}}
     - לכל חברה, בוחר את הדוח הנכון מבין כמה מועמדים אפשריים באותו טווח,
@@ -122,6 +127,7 @@ def build_snapshot_index(from_date: date, to_date: date) -> dict:
                     "publish_date": pub_date,
                     "pdf_url": pdf_url,
                     "pdf_size": pdf_size,
+                    "pdf_total": _pdf_total(r),
                     "extra_pdfs": mrc.extra_pdfs(r),
                     # קבצים שאינם PDF (iXBRL / HTML - בזק, ג'נריישן קפיטל: הדוח עצמו לא ב-PDF, ה-PDF הוא נספח)
                     "other_files": [{"url": mrc.MAYA_FILES_BASE_URL + a["url"], "type": a.get("fileType"),
@@ -129,18 +135,18 @@ def build_snapshot_index(from_date: date, to_date: date) -> dict:
                                     for a in r.get("attachments") or [] if not str(a.get("fileType") or "").startswith("pdf")],
                 }
 
-    # תיקון שהוא דוח מלא שפורסם מחדש (דוראל "צורף הדוח בשנית", שופרסל) - לפחות 60% מגודל הדוח שנבחר: הוא המקור (כמו לפני
+    # תיקון שהוא דוח מלא שפורסם מחדש (דוראל "צורף הדוח בשנית", שופרסל) - לפחות 80% מסך קובצי ה-PDF של הדוח שנבחר: הוא המקור (כמו לפני
     # v5), והמקורי לא מצורף. רק תיקון קטן (אב-גד: 3 עמודים, "תיקון טעות סופר") מצורף לדוח המקורי
     for r in reports:
         t = r.get("title") or ""
         if not AMEND.search(t) or _title_score(t) <= 0 or not mrc.pick_main_pdf_url(r):
             continue
-        size, pub = mrc.pick_main_pdf_size(r), _parse_publish_date(r["publishDate"])
+        size, total, pub = mrc.pick_main_pdf_size(r), _pdf_total(r), _parse_publish_date(r["publishDate"])
         for c in r.get("companies", []):
             b = best_by_company.get(c.get("companyId"))
-            if b and str(r["id"]) != b["report_id"] and pub >= b["publish_date"] and b["pdf_size"] and size >= 0.6 * b["pdf_size"]:
+            if b and str(r["id"]) != b["report_id"] and pub >= b["publish_date"] and b.get("pdf_total") and total >= 0.8 * b["pdf_total"]:
                 best_by_company[c["companyId"]] = dict(b, report_id=str(r["id"]), title=t, title_score=_title_score(t),
-                                                       publish_date=pub, pdf_url=mrc.pick_main_pdf_url(r), pdf_size=size,
+                                                       publish_date=pub, pdf_url=mrc.pick_main_pdf_url(r), pdf_size=size, pdf_total=total,
                                                        extra_pdfs=mrc.extra_pdfs(r), full_reissue_of=b["report_id"],
                                                        other_files=[{"url": mrc.MAYA_FILES_BASE_URL + a["url"], "type": a.get("fileType"),
                                                                      "size": a.get("fileSize")} for a in r.get("attachments") or []
