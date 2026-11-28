@@ -129,6 +129,22 @@ def build_snapshot_index(from_date: date, to_date: date) -> dict:
                                     for a in r.get("attachments") or [] if not str(a.get("fileType") or "").startswith("pdf")],
                 }
 
+    # תיקון שהוא דוח מלא שפורסם מחדש (דוראל "צורף הדוח בשנית", שופרסל) - לפחות 60% מגודל הדוח שנבחר: הוא המקור (כמו לפני
+    # v5), והמקורי לא מצורף. רק תיקון קטן (אב-גד: 3 עמודים, "תיקון טעות סופר") מצורף לדוח המקורי
+    for r in reports:
+        t = r.get("title") or ""
+        if not AMEND.search(t) or _title_score(t) <= 0 or not mrc.pick_main_pdf_url(r):
+            continue
+        size, pub = mrc.pick_main_pdf_size(r), _parse_publish_date(r["publishDate"])
+        for c in r.get("companies", []):
+            b = best_by_company.get(c.get("companyId"))
+            if b and str(r["id"]) != b["report_id"] and pub >= b["publish_date"] and b["pdf_size"] and size >= 0.6 * b["pdf_size"]:
+                best_by_company[c["companyId"]] = dict(b, report_id=str(r["id"]), title=t, title_score=_title_score(t),
+                                                       publish_date=pub, pdf_url=mrc.pick_main_pdf_url(r), pdf_size=size,
+                                                       extra_pdfs=mrc.extra_pdfs(r), full_reissue_of=b["report_id"],
+                                                       other_files=[{"url": mrc.MAYA_FILES_BASE_URL + a["url"], "type": a.get("fileType"),
+                                                                     "size": a.get("fileSize")} for a in r.get("attachments") or []
+                                                                    if not str(a.get("fileType") or "").startswith("pdf")])
     # תיקוני דוח שפורסמו אחרי הדוח שנבחר - מצורפים לחבילה שלו (קבצים נוספים), כדי שהסוכן יקרא את שניהם
     for r in reports:
         if not AMEND.search(r.get("title") or "") or _title_score(r.get("title")) <= 0:
