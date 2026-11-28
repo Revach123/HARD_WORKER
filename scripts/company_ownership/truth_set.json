@@ -4791,7 +4791,9 @@
     },
     {
      "name": "גילת",
-     "alt_names": [],
+     "alt_names": [
+      "גילת רשתות לווין בע\"מ"
+     ],
      "label": "entity",
      "type": "company",
      "pct": null,
@@ -5083,13 +5085,14 @@
     {
      "name": "Scopio",
      "alt_names": [],
-     "label": "entity",
+     "label": "uncertain",
      "type": "company",
      "pct": null,
      "page": 252,
      "found_by": [
       "H"
-     ]
+     ],
+     "fix_28_11": "appears only in the 2024 fair-value table, no 2025 mention (28/11)"
     },
     {
      "name": "Bon MS Holding LLC",
@@ -5142,13 +5145,14 @@
     {
      "name": "אגרוקס השקעות שותפות מוגבלת",
      "alt_names": [],
-     "label": "entity",
+     "label": "uncertain",
      "type": "partnership",
      "pct": 75,
      "page": 10,
      "found_by": [
       "P"
-     ]
+     ],
+     "fix_28_11": "not found anywhere in the report text (28/11)"
     },
     {
      "name": "Target Global Early Stage I",
@@ -5175,7 +5179,10 @@
     },
     {
      "name": "Stardom Media Ventures L. P",
-     "alt_names": [],
+     "alt_names": [
+      "Stardom Media Ventures L.P",
+      "Stardom Media Ventures LP"
+     ],
      "label": "entity",
      "type": "fund",
      "pct": 10.55,
@@ -5234,7 +5241,9 @@
     },
     {
      "name": "Davidson Technology Growth",
-     "alt_names": [],
+     "alt_names": [
+      "Davidson Technology Growth GmbH & Co. KG"
+     ],
      "label": "entity",
      "type": null,
      "pct": 42.4,
@@ -5256,7 +5265,11 @@
     },
     {
      "name": "מבטח קין (Mivtach MS Holdings Ltd)",
-     "alt_names": [],
+     "alt_names": [
+      "Mivtach MS Holdings Ltd.",
+      "Mivtach Kin Holdings Ltd.",
+      "מבטח קין"
+     ],
      "label": "entity",
      "type": null,
      "pct": 77.5,
@@ -5322,7 +5335,10 @@
     },
     {
      "name": "Eatos Group Real-Estae Limited (נכסים באנגליה)",
-     "alt_names": [],
+     "alt_names": [
+      "Eatos Group Real Estate Ltd",
+      "Eatos Group Real-Estate Ltd."
+     ],
      "label": "entity",
      "type": null,
      "pct": null,
@@ -5333,7 +5349,9 @@
     },
     {
      "name": "MRC Alon Power Tavor Ltd.",
-     "alt_names": [],
+     "alt_names": [
+      "MRC Alon Tavor Power Ltd."
+     ],
      "label": "entity",
      "type": null,
      "pct": null,
@@ -5388,7 +5406,10 @@
     },
     {
      "name": "שותפות אנרגיה מתחדשת (אשטרום רפק מבטח אנרגיה מתחדשת רמת הגולן)",
-     "alt_names": [],
+     "alt_names": [
+      "אשטרום רפק מבטח אנרגיה מתחדשת רמת הגולן, שותפות מוגבלת",
+      "אשטרום-רפק-מבטח אנרגיה מתחדשת, רמת הגולן שותפות מוגבלת"
+     ],
      "label": "entity",
      "type": null,
      "pct": 33,

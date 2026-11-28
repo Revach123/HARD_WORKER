@@ -16,7 +16,7 @@ import unicodedata
 
 def key(n):
     # NFKC + כל סוגי המרכאות (“ ” „ ״ ׳) - "בע“מ" ו-"בע"מ" הם אותו שם
-    n = unicodedata.normalize("NFKC", str(n or "")).replace("“", '"').replace("”", '"').replace("„", '"')
+    n = unicodedata.normalize("NFKC", str(n or "")).replace("“", '"').replace("”", '"').replace("„", '"').replace("״", '"').replace("׳", "'")
     return re.sub(r"[\s\"'״׳`.,()\-–]|בע\"?מ|בעמ|\bltd\b|\binc\b|\bllc\b|\bl\.?p\b", "", n.lower())
 
 
