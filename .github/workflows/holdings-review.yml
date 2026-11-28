@@ -73,7 +73,7 @@ jobs:
           git commit -q -m "holdings review: pending approval list"
           for i in 1 2 3 4 5; do
             if git push -q origin HEAD:main; then exit 0; fi
-            git pull -q --rebase origin main || true
+            git pull -q --rebase --autostash origin main || true
             sleep $((i * 5))
           done
           exit 1
