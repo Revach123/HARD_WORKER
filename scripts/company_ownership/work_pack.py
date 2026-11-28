@@ -47,6 +47,34 @@ def pdftotext_pages(path, layout):
     return [norm(p) for p in out.split("\f")]
 
 
+def garbled(raw):
+    """שכבת טקסט שאינה ניתנת לפענוח (אנלייט: קידוד גופן לכל עמוד - תווי בקרה וספרות במקום אותיות)."""
+    x = re.sub(r"\s", "", raw or "")
+    if len(x) < 150:
+        return False
+    letters = len(re.findall(r"[A-Za-z\u05d0-\u05ea]", x))
+    ctrl = len(re.findall(r"[\x00-\x08\x0b-\x1f\x7f-\x9f\xff]", x))
+    # רק תווי בקרה - טבלה מספרית רגילה (מעט אותיות) אינה משובשת, ו-OCR היה מקלקל את הטקסט התקין שלה
+    return ctrl / len(x) > 0.05 or (letters / len(x) < 0.1 and ctrl / len(x) > 0.01)
+
+
+def ocr_pages(path, pages, max_pages=400):
+    """OCR (tesseract heb+eng) לעמודים שהטקסט שלהם משובש: {page: text}. בלי tesseract - {}."""
+    if not shutil.which("tesseract") or not pages:
+        return {}
+    from concurrent.futures import ThreadPoolExecutor
+
+    def one(p):
+        with tempfile.TemporaryDirectory() as td:
+            base = os.path.join(td, "p")
+            subprocess.run(["pdftoppm", "-f", str(p), "-l", str(p), "-r", "200", "-gray", "-png", "-singlefile", path, base],
+                           capture_output=True, timeout=180)
+            r = subprocess.run(["tesseract", base + ".png", "-", "-l", "heb+eng", "--psm", "3"], capture_output=True, timeout=300)
+            return p, norm(r.stdout.decode("utf-8", "replace"))
+    with ThreadPoolExecutor(4) as ex:
+        return dict(ex.map(one, pages[:max_pages]))
+
+
 ENT = re.compile(r'בע"?מ|בע״מ|שותפות|\bLtd\b|\bLimited\b|\bLLC\b|\bInc\b|\bB\.?V\b|\bGmbH\b|\bS\.?A\b|\bL\.?P\b|'
                  r'\bS\.?R\.?L\b|\bsp\.? z|\bPLC\b|\bCorp|\bAG\b|\behf\b|\bd\.o\.o', re.I)
 REG11 = re.compile(r"Regulation[ \t]+11\b|תקנה[ \t]*[:\-–]?[ \t]*11(?!\d)|(?<![\d.])11[ \t]*:?[ \t]*תקנה|רשימת\s+(?:ה)?השקעות\s+בחברות|השקעות\s+בחברות[- ]בת\s+ובחברות\s+כלולות", re.I)
@@ -263,7 +291,7 @@ def save_image(src, dst_base, seen):
     return dst
 
 
-BUILDER_VERSION = 10   # להעלות בכל שיפור בזיהוי - חבילות בלי תוצאה נבנות מחדש (work_pack_queue --rebuild-old)
+BUILDER_VERSION = 11   # להעלות בכל שיפור בזיהוי - חבילות בלי תוצאה נבנות מחדש (work_pack_queue --rebuild-old)
 
 
 def build_pack(rid, files, out_dir, extra=None):
@@ -277,6 +305,11 @@ def build_pack(rid, files, out_dir, extra=None):
         raw = pdftotext_pages(path, False)
         lay = pdftotext_pages(path, True)
         n = min(len(raw), len(lay))
+        # עמודים בלי שכבת טקסט שמישה - OCR, והטקסט שלו במקום (במצב raw וגם layout)
+        bad = [p + 1 for p in range(n) if garbled(raw[p])]
+        ocr = ocr_pages(path, bad)
+        for p, txt in ocr.items():
+            raw[p - 1] = lay[p - 1] = txt
         pages = list(zip(raw[:n], lay[:n]))
         loc = locate(pages)
         # עמודים עם תמונה גדולה בתחילת הדוח (תרשים שאין לידו כותרת שזוהתה) - מועמדי תרשים
@@ -346,6 +379,7 @@ def build_pack(rid, files, out_dir, extra=None):
                 f.write("=== layout ===\n" + pages[p - 1][1] + "\n=== raw ===\n" + pages[p - 1][0])
         man["files"].append({"name": name, "pages": n, "sections": loc, "chart_images": chart_imgs,
                              "table_renders": table_pages, "requested_pages": req, "no_nun_pages": no_nun[:200],
+                             "ocr_pages": sorted(ocr)[:400], "garbled_pages": len(bad),
                              "text_chars": sum(len(r.strip()) for r in raw[:n])})
     with open(os.path.join(root, "manifest.json"), "w", encoding="utf-8") as f:
         json.dump(man, f, ensure_ascii=False, indent=1)

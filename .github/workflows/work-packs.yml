@@ -69,6 +69,8 @@ jobs:
           python-version: "3.12"
       - run: |
           pip install requests pypdf pillow --break-system-packages
+          # OCR לדוחות ששכבת הטקסט שלהם משובשת (אנלייט) - work_pack.ocr_pages
+          sudo apt-get install -y -q tesseract-ocr tesseract-ocr-heb >/dev/null || echo "tesseract not installed - no OCR"
           sudo apt-get install -y -qq poppler-utils >/dev/null
       - name: Build and push packs (every 50 - a long run that hits the time limit keeps what it built)
         working-directory: scripts/company_ownership
