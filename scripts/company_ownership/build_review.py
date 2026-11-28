@@ -221,6 +221,10 @@ def main():
             item = {"name": h.get("name"), "type": h.get("type"), "parent": h.get("parent"), "parent_basis": h.get("parent_basis"),
                     "pct": h.get("pct_capital"), "page": h.get("page"), "section": h.get("section"), "evidence": h.get("evidence"),
                     "verified": h.get("verified", True)}
+            # סתירה בדוח (החלטת המנהל 28/11): הערך שנבחר הוא של רוב המקורות, אבל הערך האחר מופיע יותר מפעם אחת -
+            # בעץ באתר "?" עם "קיים סתירה בדוח החברה". מגיע מהסוכן ב-holding.conflict (+ conflict_detail)
+            if h.get("conflict"):
+                item["conflict"] = h.get("conflict_detail") or "קיים סתירה בדוח החברה"
             if ch is None:
                 changes.append({**item, "change": "add"})
             else:
@@ -228,6 +232,8 @@ def main():
                 new = h.get("pct_capital")
                 if isinstance(old, (int, float)) and isinstance(new, (int, float)) and abs(old - new) > 0.01:
                     changes.append({**item, "change": "pct", "old_pct": old})
+                elif item.get("conflict") and not ch.get("conflict"):
+                    changes.append({**item, "change": "flag"})      # בלי שינוי בשיעור - רק סימון הסתירה בעץ
         # כפילות בין חברות שנמצאו (שתיהן חולקות מפתח עם החזקה): שם מנורמל זהה / מפתח רופף זהה, ובלי ח.פ שונים - אחת נשארת
         # (זו שהשם שלה כמו בדוח), השאר הסרה עם סיבה. "Actimize Ltd." / "Actimize Inc." - שם מנורמל שונה ואין מפתח רופף: לא כפילות
         agent_norms = {norm(x) for h in holds for x in [h.get("name")] + list(h.get("alt_names") or []) if x}
