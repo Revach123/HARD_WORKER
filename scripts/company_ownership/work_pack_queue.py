@@ -282,7 +282,28 @@ def main():
             if not files:
                 print(f"  {r['report_id']} ({r['company']}): אף קובץ לא ירד - מדלג")
                 continue
+            # חבילה של דוח שכבר חולץ, שנבנית מחדש: מה היה בה קודם - כדי לסמן לסוכן רק את מה שחדש (עמודי חלקים שהבונה
+            # מוצא עכשיו ולא מצא אז, וקבצים חדשים), בלי קריאה מחדש של כל הדוח
+            old_sec, old_files = {}, set()
+            try:
+                om = json.load(open(os.path.join(a.packs_dir, r["report_id"], "manifest.json"), encoding="utf-8"))
+                for f in om.get("files") or []:
+                    old_files.add(f["name"])
+                    old_sec[f["name"]] = {int(p) for k in ("charts", "reg11", "fs_notes", "exhibit21", "tables")
+                                          for p in (f.get("sections") or {}).get(k) or []}
+            except (OSError, ValueError):
+                pass
             man = wp.build_pack(r["report_id"], files, a.packs_dir, extra.get(r["report_id"]))
+            if old_files:
+                rp = {}
+                for f in man["files"]:
+                    if f["name"] in old_files:
+                        new = {int(p) for k in ("charts", "reg11", "fs_notes", "exhibit21", "tables")
+                               for p in (f.get("sections") or {}).get(k) or []} - old_sec.get(f["name"], set())
+                        if new:
+                            rp[f["name"]] = sorted(new)
+                man["recheck_pages"] = rp
+                man["recheck_files"] = [f["name"] for f in man["files"] if f["name"] not in old_files and "_c" not in f["name"]]
         man.update({"title": e["snapshot"].get("title"), "doc_kind": wp.doc_kind(e["snapshot"].get("title"), man)})
         man.update({"company": r["company"], "company_id": r["cid"], "hp": r["hp"], "publish_date": r["publish_date"],
                     "priority": r["priority"], "index_tier": r["tier"],

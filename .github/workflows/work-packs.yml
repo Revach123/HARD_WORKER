@@ -137,7 +137,7 @@ jobs:
                 mkdir -p redo
                 while read rid; do
                   [ -f "redo/$rid.json" ] && continue
-                  printf '{"created_at": "%s", "kind": "changes", "reason": "change reports attached to the pack (quarterly + immediate reports after the annual report)", "added": "manifest.changes"}\n' \
+                  printf '{"created_at": "%s", "kind": "changes", "reason": "change reports attached to the pack (quarterly + immediate reports after the annual report)", "added": "manifest.changes + manifest.recheck_pages / recheck_files"}\n' \
                     "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "redo/$rid.json"
                 done < /tmp/done_chg.txt
                 git add --sparse redo
