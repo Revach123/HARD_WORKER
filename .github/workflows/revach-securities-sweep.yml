@@ -40,7 +40,7 @@ jobs:
           if [ $c -eq 0 ]; then echo "ok ($(wc -l <"$log") log lines hidden)"; else
             echo "failed (exit $c)"
             # which batch / which error (first lines only, trimmed) - so a failure can be diagnosed without the full log
-            echo "-- error lines:"; grep -nE "Executing|Batch failed|\[ERROR\]|ERROR|Error:|constraint|D1_ERROR|SQLITE|timed? ?out|exceeded|rate" "$log" | grep -vE "^[0-9]+:Executing .*\.sql$" | head -n 25 | cut -c1-220
+            echo "-- error lines:"; grep -nE "Executing|Batch failed|\[ERROR\]|ERROR|Error:|constraint|D1_ERROR|SQLITE|timed? ?out|exceeded|rate" "$log" | grep -vE "^[0-9]+:Executing .*\.sql$|Executing on remote database" | head -n 25 | cut -c1-220
             echo "-- last lines:"; tail -n 15 "$log"
           fi
           exit $c
@@ -81,7 +81,14 @@ jobs:
           fail_count=0
           for f in data/securities/sql_batches/*.sql; do
             echo "Executing $f"
-            if ! npx wrangler d1 execute securities_db --remote --file "$f"; then
+            # עד 3 ניסיונות לכל קובץ - עומס זמני ב-D1 ("D1 DB is overloaded" / 5xx) לא מפיל את הטעינה
+            ok=0
+            for attempt in 1 2 3; do
+              if npx wrangler d1 execute securities_db --remote --file "$f"; then ok=1; break; fi
+              echo "Retry $attempt failed for $f"
+              [ "$attempt" -lt 3 ] && sleep $((attempt * 15))
+            done
+            if [ "$ok" -eq 0 ]; then
               echo "::warning::Batch failed: $f (continuing with remaining batches)"
               fail_count=$((fail_count + 1))
             fi
