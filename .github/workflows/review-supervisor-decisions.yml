@@ -1,0 +1,54 @@
+# הכרעות המפקח (סוכן Claude) על "ממתין לאישור" בדשבורד הפענוח - נכתבות לטבלת holdings_review ב-D1, כמו החלטות מהדשבורד.
+# הקובץ: data/holdings/supervisor_review_decisions.json - [{item_id, report_id, kind, decision, value, note}].
+# לא דורס החלטה קיימת של הבעלים (INSERT ... ON CONFLICT DO NOTHING). אחר כך sync-from-hard-worker (Revach) מחיל.
+name: Review supervisor decisions
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths: [data/holdings/supervisor_review_decisions.json]
+concurrency:
+  group: review-supervisor-decisions
+  cancel-in-progress: false
+jobs:
+  write:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: data/holdings/supervisor_review_decisions.json
+          sparse-checkout-cone-mode: false
+      - name: Write decisions to D1
+        env:
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_D1_TOKEN: ${{ secrets.CF_D1_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request, datetime
+          DB = "cfacee10-f755-4f6a-9a00-9c741b7218c3"   # securities_db (wrangler.jsonc)
+          url = f"https://api.cloudflare.com/client/v4/accounts/{os.environ['CF_ACCOUNT_ID']}/d1/database/{DB}/query"
+          def q(sql, params=None):
+              body = json.dumps({"sql": sql, "params": params or []}).encode()
+              req = urllib.request.Request(url, data=body, method="POST", headers={
+                  "Authorization": "Bearer " + os.environ["CF_D1_TOKEN"], "Content-Type": "application/json"})
+              d = json.load(urllib.request.urlopen(req, timeout=60))
+              if not d.get("success"): raise SystemExit(f"D1: {d.get('errors')}")
+              return d["result"][0].get("results") or []
+          q("""CREATE TABLE IF NOT EXISTS holdings_review (item_id TEXT PRIMARY KEY, report_id TEXT, kind TEXT,
+               decision TEXT, value TEXT, note TEXT, decided_at TEXT, applied_at TEXT)""")
+          have = {r["item_id"] for r in q("SELECT item_id FROM holdings_review")}
+          rows = json.load(open("data/holdings/supervisor_review_decisions.json"))
+          now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+          n = 0
+          for r in rows:
+              if r["item_id"] in have: continue
+              if r.get("decision") not in ("approve", "answer", "reject"): continue
+              note = ("מפקח: " + (r.get("note") or ""))[:400]
+              q("""INSERT INTO holdings_review (item_id, report_id, kind, decision, value, note, decided_at)
+                   VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(item_id) DO NOTHING""",
+                [r["item_id"], str(r.get("report_id") or "")[:20], r.get("kind") or "", r["decision"],
+                 None if r.get("value") is None else str(r["value"])[:400], note, now])
+              n += 1
+          print(f"נכתבו {n} הכרעות (מתוך {len(rows)}; {len(rows) - n} כבר קיימות / לא תקינות)")
+          PY
