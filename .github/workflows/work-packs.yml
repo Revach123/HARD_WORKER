@@ -66,7 +66,7 @@ jobs:
           T: ${{ secrets.REVACH_TOKEN }}
         run: |
           git clone --quiet --depth 1 --filter=blob:none --sparse --branch agent-results "https://x-access-token:${T}@github.com/Revach123/Revach.git" ar \
-            && (cd ar && git sparse-checkout set --no-cone 'pack-requests/*' 'redo/*' 'results/*.json' README.md) || mkdir -p ar
+            && (cd ar && git sparse-checkout set --no-cone 'pack-requests/*' 'redo/*' 'results/*.json' 'claims/*' README.md) || mkdir -p ar
           ls ar/pack-requests 2>/dev/null | head -20 || true
       - uses: actions/setup-python@v6
         with:

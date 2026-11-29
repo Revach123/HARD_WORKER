@@ -326,8 +326,16 @@ def save_image(src, dst_base, seen):
 BUILDER_VERSION = 13   # להעלות בכל שיפור בזיהוי - חבילות בלי תוצאה נבנות מחדש (work_pack_queue --rebuild-old)
 
 
-def build_pack(rid, files, out_dir, extra=None):
-    """files: [(name, local_pdf_path)]. extra: {file_name: [pages]} - עמודים שסוכן ביקש (pack-requests): רינדור 200dpi."""
+# נספח שומה / הערכת שווי שמצורף לדוח שינוי (P...-01.pdf) - מאות עמודים של תשריטים ותמונות, בלי מידע על החזקות.
+# מאט את הסוכן (כל "תרשים" בו - תמונה לבדיקה) בלי תועלת. מזוהה רק בקבצים הנוספים של דוח שינוי (optional), לפי העמודים הראשונים
+APPRAISAL = re.compile(r"שומת\s+מקרקעין|שומה\s+מקרקעין|הערכת\s+שווי|חוות\s+דעת\s+(?:שמאי|כלכלית)|דו\"?ח\s+שמאי|שמאי\s+מקרקעין|"
+                       r"\b(?:appraisal|valuation\s+report|fair\s+value\s+(?:measurement|valuation))\b", re.I)
+HOLD_HINT = re.compile(r"חברות?\s+(?:בנות|מוחזקות|כלולות)|דוח\s+(?:הדירקטוריון|רבעוני)|דוחות\s+כספיים\s+(?:ביניים|מאוחדים)", re.I)
+
+
+def build_pack(rid, files, out_dir, extra=None, optional=()):
+    """files: [(name, local_pdf_path)]. extra: {file_name: [pages]} - עמודים שסוכן ביקש (pack-requests): רינדור 200dpi.
+    optional: שמות קבצים נוספים (לא הקובץ הראשי) - נספח שומה / הערכת שווי מהם לא נכנס לחבילה (man["skipped_files"])."""
     root = os.path.join(out_dir, str(rid))
     for d in ("pages", "text", "images", "render"):
         os.makedirs(os.path.join(root, d), exist_ok=True)
@@ -335,6 +343,12 @@ def build_pack(rid, files, out_dir, extra=None):
     man = {"report_id": str(rid), "files": [], "built": time.strftime("%Y-%m-%d %H:%M"), "builder": BUILDER_VERSION}
     for name, path in files:
         raw = pdftotext_pages(path, False)
+        if name in optional:
+            head = " ".join(raw[:4])
+            if APPRAISAL.search(head) and not HOLD_HINT.search(head):
+                man.setdefault("skipped_files", []).append({"name": name, "pages": len(raw), "reason": "נספח שומה / הערכת שווי"})
+                print(f"  {name}: נספח שומה / הערכת שווי ({len(raw)} עמ') - לא נכנס לחבילה")
+                continue
         lay = pdftotext_pages(path, True)
         n = min(len(raw), len(lay))
         # עמודים בלי שכבת טקסט שמישה - OCR, והטקסט שלו במקום (במצב raw וגם layout)

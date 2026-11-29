@@ -19,6 +19,7 @@ import os
 import sys
 import tempfile
 import time
+from datetime import datetime
 
 import work_pack as wp
 
@@ -162,6 +163,29 @@ def pick_changes(e):
     return sorted(sorted(per, key=key)[-MAX_CHANGES:] + sorted(imm, key=key)[-MAX_IMMEDIATE:], key=key)
 
 
+def claimed_now(results_dir, hours=6):
+    """דוחות ששוריינו בשעות האחרונות - ייתכן שסוכן עובד עליהם. בנייה מחדש באמצע העבודה
+    גורמת לתוצאה שלא עוברת בדיקה (29/11: שלוש תוצאות של REVACH)."""
+    if not results_dir:
+        return set()
+    cdir = os.path.join(os.path.dirname(os.path.abspath(results_dir)), "claims")
+    if not os.path.isdir(cdir):
+        return set()
+    now = time.time()
+    out = set()
+    for fn in os.listdir(cdir):
+        if not fn.endswith(".json"):
+            continue
+        try:
+            c = json.load(open(os.path.join(cdir, fn), encoding="utf-8"))
+            t = datetime.fromisoformat(str(c.get("claimed_at")).replace("Z", "+00:00")).timestamp()
+        except (OSError, ValueError):
+            continue
+        if now - t < hours * 3600:
+            out.add(fn[:-5])
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--n", type=int, default=20, help="כמה חבילות חדשות לבנות בהרצה")
@@ -226,7 +250,11 @@ def main():
             return (m.get("builder") or 0) < wp.BUILDER_VERSION
         has_result = {x[:-5] for x in os.listdir(a.results_dir) if x.endswith(".json")} \
             if a.results_dir and os.path.isdir(a.results_dir) else set()
-        todo = [r for r in rows if r["report_id"] in done and r["report_id"] not in has_result and old(r["report_id"])][:a.n]
+        busy = claimed_now(a.results_dir)
+        todo = [r for r in rows if r["report_id"] in done and r["report_id"] not in has_result and old(r["report_id"])
+                and r["report_id"] not in busy][:a.n]
+        if busy:
+            print(f"REBUILD: {len(busy)} דוחות בעבודה אצל סוכן (שריון פחות מ-6 שעות) - לא נבנים מחדש עכשיו")
         print(f"REBUILD: {len(todo)} חבילות מגרסה ישנה נבנות מחדש")
     elif a.reports:
         want = [r.strip() for r in a.reports.split(",") if r.strip()]
@@ -314,7 +342,10 @@ def main():
                 shutil.rmtree(os.path.join(a.packs_dir, r["report_id"]), ignore_errors=True)
             req_now = {k: sorted(set(v) | set((extra.get(r["report_id"]) or {}).get(k) or [])) for k, v in old_req.items()}
             req_now.update({k: v for k, v in (extra.get(r["report_id"]) or {}).items() if k not in req_now})
-            man = wp.build_pack(r["report_id"], files, a.packs_dir, req_now or None)
+            man = wp.build_pack(r["report_id"], files, a.packs_dir, req_now or None,
+                                optional={f for f, c in chg_files.items() if c.get("part")})
+            skipped = {x["name"] for x in man.get("skipped_files") or []}
+            chg_files = {f: c for f, c in chg_files.items() if f not in skipped}
             if old_files:
                 rp = {}
                 for f in man["files"]:
