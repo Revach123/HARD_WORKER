@@ -1,0 +1,83 @@
+# מסמכי EDGAR (20-F / 10-K / Exhibit 21 / 8.1) לתוך חבילת עבודה - לסוכנים שסביבתם חוסמת את sec.gov.
+# הקבצים נשמרים ב-packs/<report_id>/edgar/ (ה-HTML המקורי + טקסט נקי .txt), וה-manifest מקבל edgar_files.
+name: EDGAR to work pack
+on:
+  workflow_dispatch:
+    inputs:
+      report_id:
+        description: "report id (packs/<id>)"
+        required: true
+      urls:
+        description: "EDGAR document URLs, space separated (www.sec.gov/Archives/...)"
+        required: true
+concurrency:
+  group: edgar-to-pack
+  cancel-in-progress: false
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Clone pack
+        env:
+          T: ${{ secrets.REVACH_TOKEN }}
+          RID: ${{ github.event.inputs.report_id }}
+        run: |
+          git clone --quiet --depth 1 --filter=blob:none --sparse --branch work-packs "https://x-access-token:${T}@github.com/Revach123/Revach.git" wp
+          cd wp && git sparse-checkout set --no-cone "packs/${RID}/manifest.json" "packs/${RID}/edgar/*"
+          test -f "packs/${RID}/manifest.json"
+      - name: Download and convert
+        env:
+          RID: ${{ github.event.inputs.report_id }}
+          URLS: ${{ github.event.inputs.urls }}
+        run: |
+          cd wp && mkdir -p "packs/${RID}/edgar"
+          for u in $URLS; do
+            case "$u" in https://www.sec.gov/Archives/*) ;; *) echo "skip (not EDGAR Archives): $u"; continue;; esac
+            f=$(basename "$u")
+            curl -sSfL --retry 3 -A "Revach holdings research bot (research@revach.pages.dev)" -o "packs/${RID}/edgar/$f" "$u"
+            sleep 1
+          done
+          python3 - "packs/${RID}" "$URLS" <<'PY'
+          import html, json, os, re, sys
+          from html.parser import HTMLParser
+          d, urls = sys.argv[1], sys.argv[2].split()
+          class T(HTMLParser):
+              BLOCK = {"p", "div", "br", "tr", "li", "h1", "h2", "h3", "h4", "h5", "h6", "table", "section"}
+              def __init__(s): super().__init__(convert_charrefs=True); s.o = []; s.skip = 0
+              def handle_starttag(s, t, a):
+                  if t in ("script", "style"): s.skip += 1
+                  elif t in s.BLOCK: s.o.append("\n")
+                  elif t in ("td", "th"): s.o.append(" | ")
+              def handle_endtag(s, t):
+                  if t in ("script", "style"): s.skip = max(0, s.skip - 1)
+                  elif t in s.BLOCK: s.o.append("\n")
+              def handle_data(s, x):
+                  if not s.skip: s.o.append(x)
+          files = []
+          for u in urls:
+              f = os.path.basename(u); p = os.path.join(d, "edgar", f)
+              if not os.path.exists(p): continue
+              t = T(); t.feed(open(p, encoding="utf-8", errors="replace").read())
+              txt = re.sub(r"[ \t\xa0]+", " ", "".join(t.o))
+              txt = re.sub(r"\n\s*\n+", "\n\n", txt).strip() + "\n"
+              open(p + ".txt", "w").write(txt)
+              files.append({"file": "edgar/" + f, "text": "edgar/" + f + ".txt", "url": u, "chars": len(txt)})
+              print(f, len(txt), "chars")
+          m = json.load(open(os.path.join(d, "manifest.json")))
+          old = {x["url"]: x for x in m.get("edgar_files", [])}
+          for x in files: old[x["url"]] = x
+          m["edgar_files"] = list(old.values())
+          json.dump(m, open(os.path.join(d, "manifest.json"), "w"), ensure_ascii=False, indent=1)
+          if not files: sys.exit("no files downloaded")
+          PY
+      - name: Push
+        env:
+          RID: ${{ github.event.inputs.report_id }}
+        run: |
+          cd wp && git config user.name "github-actions[bot]" && git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add --sparse "packs/${RID}"
+          git diff --cached --quiet && { echo "no change"; exit 0; }
+          git commit -q -m "work packs: EDGAR documents for ${RID}"
+          for i in 1 2 3 4 5; do git push -q origin HEAD:work-packs && exit 0; git pull -q --rebase origin work-packs || true; sleep $((i*5)); done
+          exit 1
