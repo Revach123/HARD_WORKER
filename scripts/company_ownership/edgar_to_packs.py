@@ -118,7 +118,7 @@ def latest_annual(cik):
     return d, None
 
 
-EX = re.compile(r"(?:^|[^a-z0-9])(?:ex|exh|exhibit)[-_ ]?(?:21|8)(?:[-_.]?0?1)?(?:[^0-9]|$)", re.I)
+EX = re.compile(r"(?:ex|exh|exhibit)[-_ ]?(?:21|8)(?:[-_.]?0?1)?(?![0-9])", re.I)   # ex21 / ora-...xex21 / exhibit_8-1 / ex81
 
 
 def exhibit_docs(cik, acc):
