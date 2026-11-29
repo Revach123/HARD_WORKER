@@ -137,6 +137,7 @@ def main():
     ap.add_argument("--results", default="")
     ap.add_argument("--limit", type=int, default=100)
     ap.add_argument("--only", default="", help="report_id מסוימים (פסיק)")
+    ap.add_argument("--recheck-notfound", action="store_true", help="לבדוק שוב חבילות שסומנו found: false")
     a = ap.parse_args()
     maya = json.load(open(a.maya, encoding="utf-8"))
     maya = maya if isinstance(maya, list) else maya.get("companies") or []
@@ -149,7 +150,8 @@ def main():
         if not os.path.exists(mp) or (only and rid not in only):
             continue
         m = json.load(open(mp, encoding="utf-8"))
-        if not m.get("sec_dual") or (m.get("edgar_checked") and not only):
+        ck = m.get("edgar_checked") or {}
+        if not m.get("sec_dual") or (ck and not only and not (a.recheck_notfound and not ck.get("found"))):
             continue
         if done >= a.limit:
             break
@@ -167,9 +169,11 @@ def main():
         print(f"{rid} {m.get('company')}: site={dom or '-'} en={en or '-'}")
         cik = name = None
         how = ""
-        if dom:
-            cik, name, n = cik_by_query(f'"{dom}"')
-            how = f"site {dom} ({n} hits)" if cik else ""
+        for q in ([f'"www.{dom}"', f'"{dom}"'] if dom else []):     # בהגשות האתר לרוב עם www. (טוקן אחד בחיפוש)
+            cik, name, n = cik_by_query(q)
+            if cik:
+                how = f"site {q} ({n} hits)"
+                break
         if not cik and en:
             cik, name, n = cik_by_query(f'"{en}"')
             how = f"name {en} ({n} hits)" if cik else ""

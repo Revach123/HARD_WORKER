@@ -6,6 +6,7 @@ on:
     inputs:
       limit: {description: "כמה חבילות לבדוק", required: false, default: "100"}
       only: {description: "report_id מסוימים (פסיק) - בודק מחדש גם אם נבדק", required: false, default: ""}
+      recheck_notfound: {description: "לבדוק שוב חבילות שלא נמצאו ב-EDGAR (true/false)", required: false, default: "false"}
   schedule:
     - cron: "17 3 * * *"
 concurrency:
@@ -39,7 +40,8 @@ jobs:
         working-directory: scripts/company_ownership
         run: |
           python3 edgar_to_packs.py --packs ../../wp/packs --maya ../../revach/data/registry/maya_companies_full.json \
-            --results ../../ar/results --limit "${{ github.event.inputs.limit || '100' }}" --only "${{ github.event.inputs.only }}"
+            --results ../../ar/results --limit "${{ github.event.inputs.limit || '100' }}" --only "${{ github.event.inputs.only }}" \
+            $([ "${{ github.event.inputs.recheck_notfound }}" = "true" ] && echo --recheck-notfound)
       - name: Push
         run: |
           cd wp && git config user.name "github-actions[bot]" && git config user.email "github-actions[bot]@users.noreply.github.com"
