@@ -1,0 +1,79 @@
+name: Holdings agents progress - live (every minute)
+
+# נתוני "התקדמות הסוכנים" בדשבורד הפענוח, מתעדכנים כל דקה (בקשת הבעלים 29/11).
+# לולאה של ~5:50 שעות: כל 60 שניות - fetch לענף agent-results במאגר Revach; כשמשהו השתנה (או כל 10 דקות - חבילות ותוכנית)
+# בונה את agent_progress.json (scripts/company_ownership/agent_progress.py מ-Revach) ודוחף אותו לענף agent-progress
+# (commit יחיד, בכוח). האתר קורא אותו דרך /api/agent-progress. לא ל-main: commit ל-main כל דקה = בניית אתר מלאה כל דקה.
+# רץ כאן ולא ב-Revach: המאגר הזה ציבורי - דקות Actions בחינם. ביומן מודפסים רק מספרים.
+# המשכיות: בסוף הלולאה מפעילה את עצמה מחדש; ה-cron - גיבוי אם ההפעלה נכשלה.
+
+on:
+  workflow_dispatch: {}
+  schedule:
+    - cron: "*/30 * * * *"
+
+concurrency:
+  group: agent-progress-live
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 358
+    steps:
+      - name: Loop
+        env:
+          T: ${{ secrets.REVACH_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -u
+          R="https://x-access-token:${T}@github.com/Revach123/Revach.git"
+          PLAN_URL="https://raw.githubusercontent.com/Revach123/HARD_WORKER/main/scripts/company_ownership/selection_plan.json"
+          AP_URL="https://api.github.com/repos/Revach123/Revach/contents/scripts/company_ownership/agent_progress.py?ref=main"
+          getap() { curl -fsSL -H "Authorization: Bearer ${T}" -H "Accept: application/vnd.github.raw+json" -o ap.py.new "$AP_URL" \
+                    && mv ap.py.new ap.py; }
+          # Revach: היסטוריית agent-results מלאה, עם התוכן (טקסט, קטן) - מי השלים מה ומתי; הסקריפט מ-main דרך ה-API
+          git init -q rv && git -C rv remote add origin "$R"
+          git -C rv fetch -q --no-tags origin agent-results:refs/remotes/origin/agent-results
+          getap
+          # work-packs: רק המניפסטים (כל הענף - כמה GB)
+          git clone -q --depth 1 --filter=blob:none --sparse --branch work-packs "$R" wp \
+            && (cd wp && git sparse-checkout set --no-cone 'packs/*/manifest.json')
+          mkdir -p out pub && (cd pub && git init -q && git remote add origin "$R" \
+            && git config user.name "github-actions[bot]" && git config user.email "github-actions[bot]@users.noreply.github.com")
+          # הקובץ הקיים (שלא ייכתב שוב אם לא השתנה)
+          git -C pub fetch -q --depth 1 origin agent-progress 2>/dev/null && git -C pub show FETCH_HEAD:agent_progress.json > out/agent_progress.json 2>/dev/null || true
+          end=$(( $(date +%s) + 350*60 )); last=""; refresh=0; n=0
+          while [ "$(date +%s)" -lt "$end" ]; do
+            now=$(date +%s)
+            if [ "$now" -ge "$refresh" ]; then
+              curl -fsSL -o plan.json "$PLAN_URL" || true
+              (cd wp && git fetch -q --depth 1 origin work-packs && git reset -q --hard FETCH_HEAD) || true
+              getap || true
+              refresh=$(( now + 600 )); last=""
+            fi
+            git -C rv fetch -q --no-tags origin agent-results:refs/remotes/origin/agent-results || true
+            head=$(git -C rv rev-parse origin/agent-results 2>/dev/null || echo none)
+            if [ "$head" != "$last" ]; then
+              before=$(sha1sum out/agent_progress.json 2>/dev/null || echo none)
+              (cd rv && PACKS_DIR=../wp/packs timeout 300 python3 ../ap.py ../plan.json ../out/agent_progress.json) || true
+              if [ "$(sha1sum out/agent_progress.json 2>/dev/null || echo none)" != "$before" ]; then
+                cp out/agent_progress.json pub/agent_progress.json
+                (cd pub && git add agent_progress.json && tree=$(git write-tree) \
+                  && c=$(git commit-tree "$tree" -m "agent progress (live)") \
+                  && git push -q -f origin "$c:refs/heads/agent-progress") && n=$((n + 1)) || echo "push failed"
+              fi
+              last=$head
+            fi
+            sleep 60
+          done
+          echo "published $n updates"
+      - name: Continue (next loop)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run agent-progress-live.yml --repo "${{ github.repository }}" --ref main || true
