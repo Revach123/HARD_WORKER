@@ -60,12 +60,18 @@ jobs:
           python build_review.py --results ../../ar/results --site ../../revach/data/holdings/extracted_subsidiaries.json \
             --maya ../../revach/data/registry/maya_companies_full.json --packs ../../wp/packs --out ../../revach/data/holdings/review \
             --redo-dir ../../ar/redo --validator ../../revach/scripts/company_ownership/agent/validate_result.py
+      - name: Projects list (projects.json)
+        working-directory: scripts/company_ownership
+        run: |
+          python build_projects.py --results ../../ar/results --packs ../../wp/packs \
+            --maya ../../revach/data/registry/maya_companies_full.json --out ../../revach/data/holdings/projects.json
       - name: Push to site
         working-directory: revach
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -A data/holdings/review
+          git add data/holdings/projects.json 2>/dev/null || true
           git diff --cached --name-status -- data/holdings/review/applied.json | grep -q '^D' && { echo "applied.json would be deleted - abort"; exit 1; }
           # רק חותמת הזמן השתנתה - לא דוחפים
           if git diff --cached --quiet || [ "$(git diff --cached --numstat | grep -v 'pending.json' | wc -l)$(git diff --cached -U0 data/holdings/review/pending.json | grep '^[+-] ' | grep -vc '"built"')" = "00" ]; then
