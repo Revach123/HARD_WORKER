@@ -44,7 +44,7 @@
   "report_id": "1727880",
   "kind": "question",
   "decision": "answer",
-  "value": "מוחזקת ע\"י החברה - בלי פירוט מי מחזיקה ישירות",
+  "value": "החברה המדווחת",
   "note": "הטקסט: החברה ובעל מניות נוסף רכשו"
  },
  {
@@ -52,7 +52,7 @@
   "report_id": "1732612",
   "kind": "question",
   "decision": "answer",
-  "value": "חברה בת של וואן טכנולוגיות במישרין (39.6%)",
+  "value": "וואן טכנולוגיות תוכנה בע\"מ",
   "note": "הטקסט: וואן ובעל מניות נוסף רכשו"
  },
  {
@@ -68,7 +68,7 @@
   "report_id": "1728444",
   "kind": "question",
   "decision": "answer",
-  "value": "Sushevo1 עדיין מוחזקת; נמכרה Elmor Macedonia RE DOOEL",
+  "value": "כן",
   "note": "הדוח נוקב במפורש בשם החברה שנמכרה"
  },
  {
@@ -84,7 +84,7 @@
   "report_id": "1729790",
   "kind": "question",
   "decision": "answer",
-  "value": "אותה חברה (alt_names)",
+  "value": "FOX GROUP CANADA INC.",
   "note": "שתיהן קנדיות 100%, כל מקור מציג אחת"
  },
  {
@@ -108,7 +108,7 @@
   "report_id": "1729864",
   "kind": "question",
   "decision": "answer",
-  "value": "אותה חברה - Mer DRC SARL",
+  "value": "Mer DRC SARL",
   "note": "באור 27 - חברה אחת בקונגו"
  },
  {
@@ -140,7 +140,7 @@
   "report_id": "1730495",
   "kind": "question",
   "decision": "answer",
-  "value": "אותה חברה - השם כפי שבנספח: GREEN AND EFFICIENCY SERVICES REAL ESTATE SOLUTIONS SP.ZO.O. SP.K.",
+  "value": "GREEN AND EFFICIENCY SERVICES REAL ESTATE SOLUTIONS SP.ZO.O. SP.K.",
   "note": "אותה חברה - השם המלא מהנספח"
  },
  {
@@ -148,7 +148,7 @@
   "report_id": "1730495",
   "kind": "question",
   "decision": "answer",
-  "value": "אותה חברה - השם כפי שבתרשים: Adgar Innovations Real Estate Solutions Sp.K",
+  "value": "Adgar Innovations Real Estate Solutions Sp.K",
   "note": "אותה חברה - שם התרשים, השני כשם נוסף"
  },
  {
@@ -188,7 +188,7 @@
   "report_id": "1732612",
   "kind": "question",
   "decision": "answer",
-  "value": "חברה בת של וואן בי. איי. דאטה (60%)",
+  "value": "וואן בי. איי. דאטה בע\"מ",
   "note": "קו קצר בתרשים = חברה נכדה (כמו בשאר התרשים)"
  },
  {
@@ -196,7 +196,7 @@
   "report_id": "1732958",
   "kind": "question",
   "decision": "answer",
-  "value": "זו דוראל אחזקות דנמרק בע\"מ",
+  "value": "דוראל אחזקות דנמרק בע\"מ",
   "note": "LTD = בע\"מ, 100% ישירות כמו בנספח"
  },
  {
@@ -310,5 +310,61 @@
   "decision": "approve",
   "value": null,
   "note": "זו השותפות המדווחת עצמה"
+ },
+ {
+  "item_id": "1731674:company",
+  "report_id": "1731674",
+  "kind": "company",
+  "decision": "approve",
+  "value": null,
+  "note": "הדוח (סעיף 1.4): 'לחברה אין חברות בנות או קשורות'; באתר היו פרויקטים (פעילויות משותפות), לא חברות"
+ },
+ {
+  "item_id": "1731960:company",
+  "report_id": "1731960",
+  "kind": "company",
+  "decision": "approve",
+  "value": null,
+  "note": "באתר היו שמות פרויקטי מגורים בארה\"ב, לא חברות"
+ },
+ {
+  "item_id": "1732853:company",
+  "report_id": "1732853",
+  "kind": "company",
+  "decision": "approve",
+  "value": null,
+  "note": "כפילויות ושגיאות כתיב של החברות שבתוצאה (WeSure, קויוטי, ביט אונליין, אינשורטק)"
+ },
+ {
+  "item_id": "1731064:company",
+  "report_id": "1731064",
+  "kind": "company",
+  "decision": "approve",
+  "value": null,
+  "note": "הרשימה באתר מהתרגום לאנגלית של הדוח - אותן חברות בשמות באנגלית + קיצורים; חסרות (וובי, נתיבים אג\"ח) - redo"
+ },
+ {
+  "item_id": "1732698:company",
+  "report_id": "1732698",
+  "kind": "company",
+  "decision": "approve",
+  "value": null,
+  "note": "באתר היו פרויקטים (מעונות, כבישים, שלבי בנייה בחו\"ל) וכפילויות, לא חברות; קונטיניואל - redo"
+ },
+ {
+  "item_id": "1733352:company",
+  "report_id": "1733352",
+  "kind": "company",
+  "decision": "approve",
+  "value": null,
+  "note": "באתר היו פרויקטי מגורים (מתחמים / שלבים) וכפילויות, לא חברות; 3 חברות חסרות - redo"
+ },
+ {
+  "item_id": "1726974:company",
+  "report_id": "1726974",
+  "kind": "company",
+  "decision": "approve",
+  "value": null,
+  "note": "Doucy מוזגה לתוך Turpaz Belgium (עמ' 14) - כמו שהבעלים הכריע בשאלה"
  }
 ]
