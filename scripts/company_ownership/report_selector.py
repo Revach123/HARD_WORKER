@@ -211,9 +211,10 @@ def build_change_index(from_date: date, to_date: date, snapshot_index: dict) -> 
         if skip_pres and "מצגת" in (r.get("title") or ""):
             n_skipped += 1
             continue
-        pdf_url = mrc.pick_main_pdf_url(r)
-        if not pdf_url:
+        urls_ = mrc.pick_report_pdf_urls(r)
+        if not urls_:
             continue
+        pdf_url = urls_[0]
         pub_date = _parse_publish_date(r["publishDate"])
         for c in r.get("companies", []):
             if c.get("isDeleted"):
@@ -230,7 +231,7 @@ def build_change_index(from_date: date, to_date: date, snapshot_index: dict) -> 
                 "title": r.get("title") or "",
                 "publish_date": pub_date,
                 "pdf_url": pdf_url,
-                "extra_pdfs": mrc.extra_pdfs(r),
+                "extra_pdfs": urls_[1:],
             })
 
     for cid in changes_by_company:
@@ -256,9 +257,10 @@ def build_immediate_index(from_date: date, to_date: date, snapshot_index: dict) 
         t = r.get("title") or ""
         if not IMM_HOLD.search(t) or IMM_SKIP.search(t) or str(r.get("id")) in seen:
             continue
-        pdf_url = mrc.pick_main_pdf_url(r)
-        if not pdf_url:
+        urls_ = mrc.pick_report_pdf_urls(r)
+        if not urls_:
             continue
+        pdf_url = urls_[0]
         seen.add(str(r.get("id")))
         pub = _parse_publish_date(r["publishDate"])
         comps = [c for c in r.get("companies", []) if not c.get("isDeleted")]
@@ -340,6 +342,7 @@ def build_plan(from_date: date, to_date: date) -> dict:
                     "title": c.get("title") or "",
                     "publish_date": c["publish_date"].isoformat(),
                     "pdf_url": c["pdf_url"],
+                    **({"extra_pdfs": c["extra_pdfs"][:2]} if c.get("extra_pdfs") else {}),
                     **({"kind": c["kind"]} if c.get("kind") else {}),
                 }
                 for c in changes

@@ -10,6 +10,8 @@ work_pack_queue.py - בוחר את הדוחות הבאים לסוכן ובונה
                                  --site ../../revach/data/holdings/extracted_subsidiaries.json [--reports 1730567,...]
 """
 import argparse
+import shutil
+import subprocess
 import io
 import json
 import re
@@ -139,10 +141,11 @@ def priorities(plan, indices_path, site_path, maya_path=""):
 
 # דוחות שינוי שמצורפים לחבילת הדוח השנתי (--with-changes): רבעוני / חצי שנתי, ודיווח מיידי על אירוע בהחזקות.
 # הסוכן קורא את הדוח השנתי ואת דוחות השינוי יחד - "יום הדוח" הוא מועד פרסום דוח השינוי האחרון (ר' ההוראות)
-CHG_PERIODIC = re.compile(r"דוח\s+רבעון|חצי\s+שנתי|רבעון\s+(?:ה)?(?:ראשון|שני|שלישי)")
+# "FORM 10Q- לרבעון 2" (אורמת: דוח רבעון 2 חסר בחבילה - 1725016), "דו\"ח רבעון 1"
+CHG_PERIODIC = re.compile(r"דו[\"״]?ח\s+(?:ה)?רבעון|חצי\s+שנתי|(?:ל|ה)?רבעון\s+(?:ה)?(?:[1-4](?!\d)|ראשון|שני|שלישי)|\b10-?Q\b", re.I)
 CHG_EVENT = re.compile(r"רכיש|מכיר|מיזוג|מימוש|השלמת\s+(?:ה)?עסק|הקמת|פירוק|חיסול|הצעת\s+רכש|שינוי\s+(?:ב)?(?:שיעור\s+)?(?:ה)?החזק|"
                        r"השקעה\s+ב|הסכם\s+(?:ל)?(?:רכישת|מכירת)|acquisit|merger|divest|disposal", re.I)
-CHG_SKIP = re.compile(r"מועד\s+פרסום|מצגת|תרגום|translat")
+CHG_SKIP = re.compile(r"מועד\s+פרסום|פרסום\s+(?:ה)?דוחות|מצגת|תרגום|translat|\b8-?K\b|שיחת\s+(?:ה)?(?:ועידה|משקיעים)|פרטי\s+התקשרות", re.I)    # 8-K = הודעה לעיתונות שחוזרת על ה-10-Q
 MAX_CHANGES = 8
 
 
@@ -256,7 +259,14 @@ def main():
                 if os.path.exists(local) and os.path.getsize(local) > 0:
                     files.append((f"{r['report_id']}_{i}", local))
                 time.sleep(5)
-            for k, c in enumerate(chg):
+            # דוח רבעוני שמחולק לכמה קבצים (דוח הדירקטוריון / הדוחות הכספיים / נספחים): הראשי (-00) ועד 2 קבצים נוספים,
+            # כל אחד c<k> משלו עם אותו report_id ב-manifest.changes ("part")
+            items = []
+            for c in chg:
+                items.append(dict(c, part=0))
+                if (c.get("kind") or "periodic") != "immediate":
+                    items += [dict(c, pdf_url=u, part=j + 1) for j, u in enumerate((c.get("extra_pdfs") or [])[:2])]
+            for k, c in enumerate(items):
                 local = os.path.join(td, f"{r['report_id']}_c{k}.pdf")
                 for attempt in range(4):
                     try:
@@ -284,16 +294,27 @@ def main():
                 continue
             # חבילה של דוח שכבר חולץ, שנבנית מחדש: מה היה בה קודם - כדי לסמן לסוכן רק את מה שחדש (עמודי חלקים שהבונה
             # מוצא עכשיו ולא מצא אז, וקבצים חדשים), בלי קריאה מחדש של כל הדוח
-            old_sec, old_files = {}, set()
+            old_sec, old_files, old_req = {}, set(), {}
             try:
                 om = json.load(open(os.path.join(a.packs_dir, r["report_id"], "manifest.json"), encoding="utf-8"))
                 for f in om.get("files") or []:
                     old_files.add(f["name"])
+                    # עמודים שסוכן ביקש בעבר (pack-requests קודמים) - נשמרים גם בבנייה מחדש
+                    if f.get("requested_pages"):
+                        old_req[f["name"]] = {int(x) for x in f["requested_pages"]}
                     old_sec[f["name"]] = {int(p) for k in ("charts", "reg11", "fs_notes", "exhibit21", "tables")
                                           for p in (f.get("sections") or {}).get(k) or []}
             except (OSError, ValueError):
                 pass
-            man = wp.build_pack(r["report_id"], files, a.packs_dir, extra.get(r["report_id"]))
+            # בנייה מחדש: קבצים ישנים שלא ייבנו שוב (c4 שהוצא - 1730693) נשארים בענף, כי ה-checkout דליל. מוציאים את כל
+            # תיקיית החבילה מהאינדקס; git add --sparse packs מוסיף אחר כך רק את מה שנבנה עכשיו
+            if old_files:
+                subprocess.run(["git", "rm", "-r", "-q", "--cached", "--ignore-unmatch", "--sparse", f"packs/{r['report_id']}"],
+                               cwd=os.path.dirname(os.path.abspath(a.packs_dir)), capture_output=True)
+                shutil.rmtree(os.path.join(a.packs_dir, r["report_id"]), ignore_errors=True)
+            req_now = {k: sorted(set(v) | set((extra.get(r["report_id"]) or {}).get(k) or [])) for k, v in old_req.items()}
+            req_now.update({k: v for k, v in (extra.get(r["report_id"]) or {}).items() if k not in req_now})
+            man = wp.build_pack(r["report_id"], files, a.packs_dir, req_now or None)
             if old_files:
                 rp = {}
                 for f in man["files"]:
@@ -311,7 +332,8 @@ def main():
         if chg_files:
             man["urls"].update({f: c["pdf_url"] for f, c in chg_files.items()})
             man["changes"] = [{"file": f, "report_id": c["report_id"], "title": c.get("title"),
-                               "publish_date": c.get("publish_date"), "kind": c.get("kind") or "periodic"}
+                               "publish_date": c.get("publish_date"), "kind": c.get("kind") or "periodic",
+                               **({"part": c["part"]} if c.get("part") else {})}
                               for f, c in chg_files.items()]
         if amend:
             k = len(urls) - sum(1 + len(x.get("extra_pdfs") or []) for x in amend)

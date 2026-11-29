@@ -1,3 +1,4 @@
+import re
 """
 maya_reports_client.py
 
@@ -190,6 +191,18 @@ def pick_main_pdf_url(report: dict) -> str | None:
 
     a = _largest_pdf_attachment(report)
     return MAYA_FILES_BASE_URL + a["url"] if a else None
+
+
+def pick_report_pdf_urls(report: dict) -> list[str]:
+    """דוח שינוי (רבעוני / מיידי): הקובץ הראשי הוא P<id>-00.pdf (הדוח עצמו) - לא הגדול ביותר, שיכול להיות נספח הערכת שווי
+    (1724885: -01 = הערכת שווי ביג קרית שמונה, -00 = דוח הדירקטוריון + הדוחות הכספיים). בלי -00 - הגדול ביותר.
+    מחזיר [ראשי, ...שאר קובצי ה-PDF מהגדול לקטן]."""
+    pdfs = [a for a in report.get("attachments", []) if a["fileType"].startswith("pdf")]
+    if not pdfs:
+        return []
+    main = next((a for a in pdfs if re.search(r"-0*0\.pdf$", a["url"], re.I)), None) or _largest_pdf_attachment(report)
+    rest = sorted((a for a in pdfs if a is not main), key=lambda a: -(a.get("fileSize", 0) or 0))
+    return [MAYA_FILES_BASE_URL + a["url"] for a in [main] + rest]
 
 
 def pick_main_pdf_size(report: dict) -> int:

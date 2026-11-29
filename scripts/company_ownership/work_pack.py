@@ -44,7 +44,10 @@ def both(t):
 def pdftotext_pages(path, layout):
     args = ["pdftotext", "-q"] + (["-layout"] if layout else []) + [path, "-"]
     out = subprocess.run(args, capture_output=True, timeout=600).stdout.decode("utf-8", "replace")
-    return [norm(p) for p in out.split("\f")]
+    parts = out.split("\f")
+    if len(parts) > 1 and not parts[-1].strip():
+        parts = parts[:-1]          # pdftotext מסיים כל עמוד ב-\f - האיבר האחרון ריק (עמוד מדומה: "עמוד תרשים" בלי render - 1736400)
+    return [norm(p) for p in parts]
 
 
 def garbled(raw):
@@ -148,6 +151,10 @@ def vector_chart(raw):
     return short / len(lines) >= 0.65 and nums >= 3 and words / len(lines) >= 0.55 and pct >= 2 and big <= 3
 
 
+HOLD_CHG = re.compile(r"שיעור\s+(?:ה)?החזק|חברה\s+כלולה|הגדיל[הו]?\s+את\s+(?:שיעור\s+)?(?:ה)?החזק|השלמת\s+(?:ה)?(?:רכישה|עסקה|מיזוג)|"
+                      r"(?:מכר|רכש)(?:ה|ו)?\s+(?:את\s+)?(?:מלוא\s+|כל\s+)?(?:ה)?(?:החזק|זכויות|מניות)|צירו(?:ף|פי)\s+עסקים")
+
+
 def locate(pages):
     """pages: [(raw, layout)] -> {section: [page numbers 1-based]}."""
     n = len(pages)
@@ -175,6 +182,13 @@ def locate(pages):
                     sec["reg11"].add(j)
                 else:
                     break
+        # כותרת תקנה 11 בתחתית העמוד והטבלה בעמוד הבא (1736197 עמ' 307-310) - העמוד, וההמשך נוסף בלולאת "המשך טבלה"
+        if i not in sec["reg11"] and not not11 and i + 1 < n:
+            tail = [ln for ln in raw.strip().splitlines()[-8:] if ln.strip()]
+            if any(REG11.search(both(ln)) and len(ln.strip()) < 200 and not re.search(r"ראו|ראה|כאמור|בהתאם\s+ל", ln) for ln in tail):
+                nxt = both(pages[i + 1][0] + "\n" + pages[i + 1][1])
+                if len(ENT.findall(nxt)) >= 3 or len(PCT.findall(nxt)) >= 3 or re.search(r"שם\s+(?:ה)?חברה", nxt):
+                    sec["reg11"].update((i, i + 1))
         if REG12.search(headb) or (REG12.search(t) and ent >= 2):
             sec["reg12"].add(i)
         if any(re.match(r"\s*[\d.()]{0,6}\s*(?:" + REG26.pattern + r")", ln) for ln in headb.splitlines()) or \
@@ -201,7 +215,17 @@ def locate(pages):
         hold_head = any(re.match(r"\s*[\d.()א-ת']{0,6}\s*(?:" + HOLD_LIST.pattern + r")", ln) for ln in headb.splitlines())
         if hold_head and (ent >= 2 or pct >= 3) and not not11 and not audit:
             sec["reg11"].add(i)
-        if NOTE_HEAD.search(t) or (SUBS_LINE.search(raw) and "ביאור" in t and ent >= 3) or (NOTE_EN.search(raw) and ent >= 2):
+        # ביאור 1 "כללי" / צירופי עסקים / אירועים מהותיים בראש העמוד (דוח רבעוני: גוטו c0 עמ' 30 "באור - :1 / כללי") - שם החברות
+        # הבנות והרכישות של התקופה; לא בעמוד דוח הסקירה של רואה החשבון
+        h6 = [x.strip() for x in raw.strip().splitlines()[:7]]
+        if not audit and any(re.search(r"ב(?:י)?אור", x) for x in h6) and any(
+                len(x) <= 70 and re.match(r"(?:[א-ו\d]{1,2}[ .)]\s*)?(?:כללי\s*(?:\(המשך\))?\s*:?$|צירו(?:ף|פי)\s+עסקים|"
+                                         r"אירועים\s+(?:מהותיים|משמעותיים)|רכיש(?:ת|ות)\s+(?:חבר|פעילות|שליטה))", x)
+                for x in h6):
+            sec["fs_notes"].add(i)
+        if audit:
+            pass
+        elif NOTE_HEAD.search(t) or (SUBS_LINE.search(raw) and "ביאור" in t and ent >= 3) or (NOTE_EN.search(raw) and ent >= 2):
             sec["fs_notes"].add(i)
     # ביאור באנגלית (10-K / 20-F) נמשך עד כותרת הביאור הממוספר הבא (פאלו אלטו: ביאור 8 Acquisitions בעמ' 125-135)
     NEXT_NOTE = re.compile(r"^[ \t]*(?:NOTE\s+)?\d{1,2}\.\s+[A-Z][A-Za-z ,&'-]{3,60}$", re.M)
@@ -294,7 +318,7 @@ def save_image(src, dst_base, seen):
     return dst
 
 
-BUILDER_VERSION = 12   # להעלות בכל שיפור בזיהוי - חבילות בלי תוצאה נבנות מחדש (work_pack_queue --rebuild-old)
+BUILDER_VERSION = 13   # להעלות בכל שיפור בזיהוי - חבילות בלי תוצאה נבנות מחדש (work_pack_queue --rebuild-old)
 
 
 def build_pack(rid, files, out_dir, extra=None):
@@ -310,6 +334,11 @@ def build_pack(rid, files, out_dir, extra=None):
         n = min(len(raw), len(lay))
         # עמודים בלי שכבת טקסט שמישה - OCR, והטקסט שלו במקום (במצב raw וגם layout)
         bad = [p + 1 for p in range(n) if garbled(raw[p])]
+        # עמוד סרוק: בלי שכבת טקסט בכלל, ותמונה גדולה שמכסה אותו (1729852_c2 עמ' 43-83 - הדוחות הכספיים ביניים) - גם OCR
+        empty = {p + 1 for p in range(n) if len(re.sub(r"\s", "", raw[p])) < 40}
+        if empty:
+            scans = {p for p, _, w, h in image_list(path, min(empty), max(empty)) if w >= 800 and h >= 800}
+            bad = sorted(set(bad) | (empty & scans))
         ocr = ocr_pages(path, bad)
         for p, txt in ocr.items():
             raw[p - 1] = lay[p - 1] = txt
@@ -371,6 +400,11 @@ def build_pack(rid, files, out_dir, extra=None):
                   and "ן" not in raw[p - 1]]
         if no_nun:
             table_pages = sorted(set(table_pages) | {p for p in no_nun if p in {q for v in loc.values() for q in v}})[:80]
+        # דוח שינוי (רבעוני / מיידי): עמודים שמזכירים שינוי בשיעור החזקה / חברה כלולה / רכישה / מכירה - רינדור קל לתמונת שאלה
+        # (1728684_c3 עמ' 11: "חברה כלולה ... 49%" בלי render)
+        if "_c" in name:
+            chg = [p for p in range(1, n + 1) if "%" in raw[p - 1] and HOLD_CHG.search(both(raw[p - 1]))]
+            table_pages = sorted(set(table_pages) | set(chg[:30]))[:110]
         for p in table_pages:
             subprocess.run(["pdftoppm", "-f", str(p), "-l", str(p), "-r", "110", "-jpeg", "-jpegopt", "quality=80", "-singlefile", path,
                             os.path.join(root, "render", f"{name}_p{p}")], capture_output=True, timeout=180)
