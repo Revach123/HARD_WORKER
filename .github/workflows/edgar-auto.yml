@@ -1,0 +1,50 @@
+# מסמכי EDGAR אוטומטית לכל החבילות של חברות דואליות (manifest.sec_dual) - scripts/company_ownership/edgar_to_packs.py.
+# הסוכנים מקבלים את הדוח השנתי ואת רשימת חברות הבת (Exhibit 21 / 8) בתוך החבילה, בלי תלות ברשת שלהם.
+name: EDGAR auto to packs
+on:
+  workflow_dispatch:
+    inputs:
+      limit: {description: "כמה חבילות לבדוק", required: false, default: "100"}
+      only: {description: "report_id מסוימים (פסיק) - בודק מחדש גם אם נבדק", required: false, default: ""}
+  schedule:
+    - cron: "17 3 * * *"
+concurrency:
+  group: edgar-auto
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: scripts/company_ownership
+      - name: Revach data (Maya registry)
+        uses: actions/checkout@v5
+        with:
+          repository: Revach123/Revach
+          token: ${{ secrets.REVACH_TOKEN }}
+          path: revach
+          sparse-checkout: data/registry/maya_companies_full.json
+          sparse-checkout-cone-mode: false
+      - name: Packs + results
+        env:
+          T: ${{ secrets.REVACH_TOKEN }}
+        run: |
+          git clone -q --depth 1 --filter=blob:none --sparse --branch work-packs "https://x-access-token:${T}@github.com/Revach123/Revach.git" wp
+          (cd wp && git sparse-checkout set --no-cone 'packs/*/manifest.json' 'packs/*/edgar/*')
+          git clone -q --depth 1 --filter=blob:none --sparse --branch agent-results "https://x-access-token:${T}@github.com/Revach123/Revach.git" ar
+          (cd ar && git sparse-checkout set --no-cone 'results/*.json')
+      - name: EDGAR
+        working-directory: scripts/company_ownership
+        run: |
+          python3 edgar_to_packs.py --packs ../../wp/packs --maya ../../revach/data/registry/maya_companies_full.json \
+            --results ../../ar/results --limit "${{ github.event.inputs.limit || '100' }}" --only "${{ github.event.inputs.only }}"
+      - name: Push
+        run: |
+          cd wp && git config user.name "github-actions[bot]" && git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add --sparse packs
+          git diff --cached --quiet && { echo "no change"; exit 0; }
+          git commit -q -m "work packs: EDGAR documents (auto) for $(git diff --cached --name-only | grep -c manifest.json) packs"
+          for i in 1 2 3 4 5; do git push -q origin HEAD:work-packs && exit 0; git pull -q --rebase origin work-packs || true; sleep $((i*5)); done
+          exit 1
