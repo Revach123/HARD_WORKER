@@ -68,14 +68,19 @@ def ocr_pages(path, pages, max_pages=400):
     from concurrent.futures import ThreadPoolExecutor
 
     def one(p):
-        with tempfile.TemporaryDirectory() as td:
-            base = os.path.join(td, "p")
-            subprocess.run(["pdftoppm", "-f", str(p), "-l", str(p), "-r", "200", "-gray", "-png", "-singlefile", path, base],
-                           capture_output=True, timeout=180)
-            r = subprocess.run(["tesseract", base + ".png", "-", "-l", "heb+eng", "--psm", "3"], capture_output=True, timeout=300)
-            return p, norm(r.stdout.decode("utf-8", "replace"))
+        # עמוד שנכשל (timeout / תמונה פגומה) - בלי OCR, ולא מפיל את כל ההרצה (06:36 29/11: הרצת v13 נפלה כאן)
+        try:
+            with tempfile.TemporaryDirectory() as td:
+                base = os.path.join(td, "p")
+                subprocess.run(["pdftoppm", "-f", str(p), "-l", str(p), "-r", "200", "-gray", "-png", "-singlefile", path, base],
+                               capture_output=True, timeout=120)
+                r = subprocess.run(["tesseract", base + ".png", "-", "-l", "heb+eng", "--psm", "3"], capture_output=True, timeout=180)
+                return p, norm(r.stdout.decode("utf-8", "replace"))
+        except Exception as ex_:
+            print(f"  OCR {os.path.basename(path)} p{p}: {type(ex_).__name__} - בלי OCR")
+            return p, None
     with ThreadPoolExecutor(4) as ex:
-        return dict(ex.map(one, pages[:max_pages]))
+        return {p: t for p, t in ex.map(one, pages[:max_pages]) if t and t.strip()}
 
 
 ENT = re.compile(r'בע"?מ|בע״מ|שותפות|\bLtd\b|\bLimited\b|\bLLC\b|\bInc\b|\bB\.?V\b|\bGmbH\b|\bS\.?A\b|\bL\.?P\b|'
@@ -338,7 +343,7 @@ def build_pack(rid, files, out_dir, extra=None):
         empty = {p + 1 for p in range(n) if len(re.sub(r"\s", "", raw[p])) < 40}
         if empty:
             scans = {p for p, _, w, h in image_list(path, min(empty), max(empty)) if w >= 800 and h >= 800}
-            bad = sorted(set(bad) | (empty & scans))
+            bad = sorted(set(bad) | set(sorted(empty & scans)[:150]))
         ocr = ocr_pages(path, bad)
         for p, txt in ocr.items():
             raw[p - 1] = lay[p - 1] = txt
