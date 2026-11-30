@@ -70,7 +70,11 @@ def main():
         mp = os.path.join(a.packs, rid, "manifest.json")
         if not os.path.exists(mp):
             continue
-        m = json.load(open(mp, encoding="utf-8"))
+        try:
+            m = json.load(open(mp, encoding="utf-8"))
+        except ValueError as e:
+            print(f"  {rid}: manifest פגום - מדלגים ({e})")
+            continue
         hp = str(m.get("hp") or "").lstrip("0")
         lst = sorted(items.get(hp) or [], key=lambda z: z["date"], reverse=True)[:80]
         if (m.get("reshumot") or []) == lst:
