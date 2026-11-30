@@ -47,6 +47,9 @@ def call(body):
 
 def companies(title):
     rest = title.split(" - ", 1)[1] if " - " in title else ""
+    if not rest:     # "...סיום פירוק מרצון של X בע"מ" / "...שינוי שם X בע"מ" - השם אחרי "של" / "שם" (בלי מקף)
+        m = re.search(r"(?:\sשל|\sשם(?:\s+(?:ה)?חברה)?|\sבשם)\s+(.+?)$", title)
+        rest = m.group(1) if m and not re.match(r"(?:שלוש|שתי|ארבע|חמש|\d+)\s+חברות|חברות\b", m.group(1)) else ""
     if not rest or re.search(r"החלטות\s+הממונה|בעניין\s+\d+\s+מיזוגים", rest):
         return []
     parts = re.split(r",\s*", rest)      # רק פסיק - "כלל פנסיה וגמל" (ו' בתוך שם); ה-ו' האחרונה נשארת בפריט האחרון
@@ -77,9 +80,11 @@ def main():
                     if not re.search(rx, title):
                         continue
                     key = f"{data.get('magazineNumber')}|{t.get('legislativeWorkActivity_c') or title}"
-                    if key in have:
+                    if key in have and not os.environ.get("REFRESH"):
                         continue
-                    have[key] = {"key": key, "type": typ, "title": title, "companies": companies(title),
+                    # הסוג לפי הכותרת (לא לפי השאילתה): סיום פירוק / אסיפה סופית גוברים על "פירוק מרצון"
+                    t_ = "liquidation_final" if re.search(r"סיום\s+(?:הליכי?\s+)?(?:ה)?פירוק|אסיפה\s+סופית|אסיפות\s+סופיות", title) else typ
+                    have[key] = {"key": key, "type": t_, "title": title, "companies": companies(title),
                                  "issue": data.get("magazineNumber"), "series": data.get("seriesShortName"),
                                  "date": (data.get("publishDate") or "")[:10], "page": t.get("pageNumber"),
                                  "work": t.get("legislativeWork_c"), "activity": t.get("legislativeWorkActivity_c"),

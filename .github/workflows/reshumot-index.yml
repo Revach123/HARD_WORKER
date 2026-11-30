@@ -22,6 +22,7 @@ jobs:
       - name: Index
         env:
           FULL: ${{ github.event.inputs.full }}
+          REFRESH: ${{ github.event.inputs.full == '1' && '1' || '' }}
           PYTHONUNBUFFERED: "1"
         run: python3 scripts/reshumot/index_notices.py
       - name: Push
