@@ -9,22 +9,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Probe
-        env:
-          EXTRA: ${{ github.event.inputs.extra }}
-        run: |
-          B=https://reshumot.justice.gov.il
-          curl -sS -L -m 40 -A "Mozilla/5.0" "$B/" -o index.html
-          grep -oE 'src="[^"]+\.js"' index.html | head -20
-          for js in $(grep -oE 'src="[^"]+\.js"' index.html | sed 's/src="//;s/"$//'); do
-            case "$js" in http*) u="$js";; /*) u="$B$js";; *) u="$B/$js";; esac
-            curl -sS -L -m 60 -A "Mozilla/5.0" "$u" -o b.js
-            echo "=== $u $(wc -c < b.js)"
-            grep -oE '"(/|https?://)[A-Za-z0-9_./-]*(api|Api|API)[A-Za-z0-9_./-]*"' b.js | sort -u | head -80
-            grep -oE '(get|post)\([^)]{0,120}' b.js | grep -iE 'api|search|publication|yalkut' | head -40
-            grep -oE '.{0,900}getAllPortfolios.{0,900}' b.js | grep -v "production:" | head -6
-          done
-          for u in $EXTRA; do echo "=== $u"; curl -sS -L -m 40 -A "Mozilla/5.0" -H "Accept: application/json" -w "\nstatus=%{http_code} type=%{content_type}\n" "$u" | head -c 3000; echo; done
-          for body in '{"filters":{},"freeText":"הודעה על מיזוגי חברות","searchInContent":false,"page":0,"pageSize":5,"sort":{"_score":"desc"},"lang":"heb"}' '{"filters":{},"freeText":"מיזוגי חברות","searchInContent":true,"page":0,"pageSize":5,"sort":{"_score":"desc"},"lang":"heb"}'; do
-            echo "=== POST $body"; curl -sS -m 60 -X POST -H "Content-Type: application/json" -H "Origin: https://reshumot.justice.gov.il" -d "$body" https://api.justice.gov.il/reshumot/search/portfolios | head -c 5000; echo
-          done
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: scripts/reshumot
+      - name: Probe API
+        run: python3 scripts/reshumot/probe.py "${{ github.event.inputs.extra || 'הודעה על מיזוגי חברות' }}"
