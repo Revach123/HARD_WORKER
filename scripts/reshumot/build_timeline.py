@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-build_timeline.py - אירועי רשומות לציר הזמן בדף החברה, לפי ח"פ (מאוחסן ב-Revach data/corp_events/reshumot/<3 ספרות>.json).
+build_timeline.py - אירועי רשומות לציר הזמן בדף החברה, לפי ח"פ (מאוחסן ב-Revach data/corp_events/reshumot/<4 ספרות>.json).
 
 אירועים: liq (הוחלט על פירוק מרצון / מונה מפרק), liqf (סיום פירוק - אסיפה סופית), acq (הסכמת הממונה על התחרות למיזוג /
 רכישה - עם החברות האחרות בעסקה), priv (הפיכת חברה ציבורית לפרטית).
@@ -72,7 +72,7 @@ def main():
                     ev[hp].append({"d": n["date"], "k": "priv", "t": n["title"][:200], "i": n["issue"], **({"u": src(n["issue"])} if src(n["issue"]) else {})})
     shards = defaultdict(dict)
     for hp, lst in ev.items():
-        shards[hp[:3]][hp] = sorted(lst, key=lambda e: e["d"])
+        shards[hp[:4]][hp] = sorted(lst, key=lambda e: e["d"])   # 4 ספרות - כ-70KB לקובץ (נטען לכל דף חברה)
     os.makedirs(a.out, exist_ok=True)
     for f in os.listdir(a.out):
         if f.endswith(".json") and f[:-5] not in shards:
