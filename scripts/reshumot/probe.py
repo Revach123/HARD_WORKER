@@ -60,14 +60,21 @@ d = call("search/portfolios", {"filters": {}, "freeText": q, "searchInContent": 
 r0 = d["portfolios"][0]
 print("===== FULL RESULT")
 print(json.dumps(r0, ensure_ascii=False)[:3000])
-f = r0["data"]["languages"]["heb"]["file"].lstrip("/")
-for extra in ("", "&download=true"):
-    u = API + "resolver?path=" + urllib.parse.quote(f) + extra
+heb = r0["data"]["languages"]["heb"]
+print("===== HEB KEYS", list(heb.keys()))
+for k, v in heb.items():
+    if k != "tableOfContent":
+        print("   ", k, json.dumps(v, ensure_ascii=False)[:300])
+print("===== TOC", json.dumps(heb.get("tableOfContent"), ensure_ascii=False)[:2500])
+print("===== DATA KEYS", list(r0["data"].keys()))
+f = heb["file"].lstrip("/")
+for path in (f, f + "/main.pdf", f + ".pdf", f + "/main", f + "/!main.pdf", f.replace("akn/", "") ):
+    u = API + "resolver?path=" + urllib.parse.quote(path)
     try:
         req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0", "Origin": "https://reshumot.justice.gov.il"})
         with urllib.request.urlopen(req, timeout=120) as r:
             b = r.read()
-            print(f"===== resolver{extra}: {r.status} {r.headers.get('Content-Type')} {len(b)} bytes final={r.geturl()[:200]}")
-            print(b[:1500].decode("utf-8", "replace"))
+            print(f"===== resolver {path}: {r.status} {r.headers.get('Content-Type')} {len(b)} bytes")
+            print(b[:400].decode("utf-8", "replace"))
     except Exception as e:
-        print("ERR resolver", extra, e)
+        print("ERR resolver", path, e)
