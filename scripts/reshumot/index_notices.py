@@ -94,7 +94,7 @@ def main():
     notices = sorted(have.values(), key=lambda n: (n["date"], n["key"]), reverse=True)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     json.dump({"updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "notices": notices},
-              open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+              open(OUT, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     from collections import Counter
     print(f"reshumot: {len(notices)} הודעות ({n_new} חדשות)", dict(Counter(n["type"] for n in notices)))
     return 0

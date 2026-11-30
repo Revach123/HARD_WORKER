@@ -17,6 +17,8 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
+        with:
+          token: ${{ secrets.PUSH_TOKEN }}
       - name: Index
         env:
           FULL: ${{ github.event.inputs.full }}

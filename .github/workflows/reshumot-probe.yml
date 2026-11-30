@@ -14,4 +14,4 @@ jobs:
           sparse-checkout: scripts/reshumot
       - name: Probe API
         run: |
-          python3 scripts/reshumot/probe_issue.py
+          python3 scripts/reshumot/probe_doc.py
