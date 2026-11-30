@@ -22,5 +22,7 @@ jobs:
             echo "=== $u $(wc -c < b.js)"
             grep -oE '"(/|https?://)[A-Za-z0-9_./-]*(api|Api|API)[A-Za-z0-9_./-]*"' b.js | sort -u | head -80
             grep -oE '(get|post)\([^)]{0,120}' b.js | grep -iE 'api|search|publication|yalkut' | head -40
+            grep -oE '.{0,250}(official-gazette|search/portfolios|resolver|akn-document-types|reshumotApi|searchUrl|baseUrl).{0,300}' b.js | head -25
+            grep -oE '.{0,120}\.post\(.{0,250}' b.js | head -25
           done
           for u in $EXTRA; do echo "=== $u"; curl -sS -L -m 40 -A "Mozilla/5.0" -H "Accept: application/json" -w "\nstatus=%{http_code} type=%{content_type}\n" "$u" | head -c 1500; echo; done
