@@ -93,14 +93,15 @@ REG11 = re.compile(r"Regulation[ \t]+11\b|תקנה[ \t]*[:\-–]?[ \t]*11(?!\d)|
 REG12 = re.compile(r"תקנה[ \t]*[:\-–]?[ \t]*12(?!\d)|(?<![\d.])12[ \t]*:?[ \t]*תקנה|שינויים\s+בהשקעות\s+בחברות", re.I)
 REG26 = re.compile(r"תקנה[ \t]*[:\-–]?[ \t]*26(?!\d)|(?<![\d.])26[ \t]*:?[ \t]*תקנה|הדירקטורים\s+של\s+התאגיד", re.I)
 # "תרשים חברות מוחזקות עיקריות" (לאומי), "תרשים ההחזקות", "תרשים מבנה" - כל "תרשים" שאחריו מילה על החזקות / חברות / הקבוצה
-CHART = re.compile(r"תרשים\s+(?:ה)?מתאר\s+את\s+(?:ה)?מבנה|(?:תרשים|מבנה)\s+(?:של\s+)?(?:ה)?(?:[אה]חזקות|החזקות|אחזקות|הקבוצה|התאגיד|חברות|השקעות)|תרשים\s+מבנה|"
+CHART = re.compile(r"תרשים\s+(?:ה)?מתאר\s+את\s+(?:ה)?(?:מבנה|[אה]חזקות)|עץ\s+(?:ה)?[אה]חזקות|(?:תרשים|מבנה)\s+(?:של\s+)?(?:ה)?(?:[אה]חזקות|החזקות|אחזקות|הקבוצה|התאגיד|חברות|השקעות)|תרשים\s+מבנה|"
                    r"Organi[sz]ational\s+(?:Structure|chart)|Holdings?\s+structure|Group\s+structure|Structure\s+chart|"
                    r"chart\s+of\s+(?:the\s+)?(?:holdings?|group|corporate)", re.I)
 # תרשים שממשיך בעמוד הבא ("פירוט בעמוד הבא" - אשטרום, שיכון ובינוי)
 CONT = re.compile(r"(?:פירוט|המשך|ראו|ראה|יפורט)\s+(?:ה?תרשים\s+)?ב?עמוד\s+הבא|בעמוד\s+הבא|continued\s+on\s+(?:the\s+)?next\s+page", re.I)
 NOTE = re.compile(r"זכויות\s+בישויות\s+אחרות|ישויות\s+עיקריות\s+ב(?:ה)?קבוצה|מידע\s+בדבר\s+חברות\s+(?:ה)?(?:בנות|כלולות|מוחזקות)|(?:לשותפות|לחברה|לקבוצה)\s+החזקות\s+ב(?:מספר\s+)?(?:תאגידים|חברות)|טבלת\s+(?:ה)?[אה]חזקות|נספח\s+(?:ה)?[אה]חזקות|רשימת\s+(?:ה)?תאגידים\s+(?:ה)?מוחזקים|"
                   r"רשימת\s+(?:ה)?(?:חברות|שותפויות)(?:\s+ו(?:ה)?(?:חברות|שותפויות))?\s+(?:ה)?מוחזקות|רשימת\s+(?:ה)?חברות\s+(?:ה|ב)?קבוצה|חברות\s+הקבוצה|חברות\s+מאוחדות|חברות\s+בנות\s+מהותיות|חברות\s+מוחזקות|ישויות\s+הקבוצה|השקע(?:ה|ות)\s+בחברות\s+(?:מוחזקות|כלולות|בנות)|"
-                  r"חברות\s+כלולות|פירוט\s+החברות|Principal\s+subsidiaries|Significant\s+subsidiaries|Investments?\s+in\s+(?:subsidiaries|investees|associates)", re.I)
+                  r"חברות\s+כלולות|פירוט\s+החברות|רשימת\s+(?:ה)?חברות\s+(?:ה)?מאוחדות|נספח\s+לב(?:י)?אורים|פרטים\s+על\s+(?:ה)?חברות\s+(?:ה)?מוחזקות|"
+                  r"השקעות?\s+(?:ב)?(?:נכסים\s+פיננסיים\s+)?(?:ה)?(?:נמדדים|נמדדות|מטופלות)\s+(?:ב|לפי\s+)(?:שווי\s+הוגן|שיטת\s+השווי\s+המאזני)|Principal\s+subsidiaries|Significant\s+subsidiaries|Investments?\s+in\s+(?:subsidiaries|investees|associates)", re.I)
 EXH = re.compile(r"Exhibit\s+(?:21|8)(?:\.1)?\b[^\n]{0,80}|List\s+of\s+(?:Significant\s+)?Subsidiaries|Subsidiaries\s+of\s+the\s+(?:Company|Registrant)", re.I)
 PCT = re.compile(r"\d[\d.,]*\s*%|%\s*\d")
 # ביטוי כללי שמופיע גם בגוף הטקסט (מדיניות חשבונאית, דוח סקירה): "כל אחת מחברות הקבוצה", "וחברות מאוחדות" - נחשב ביאור
@@ -216,7 +217,7 @@ def locate(pages):
             sec["reg26"].add(i)
         # כותרת תרשים בראש העמוד - עמוד תרשים גם כשיש בו עוד טקסט (דיסקונט עמ' 303: "תרשים מבנה האחזקות של בנק דיסקונט"
         # ואחריו פרק על השליטה בבנק; התרשים יכול להיות וקטורי - בלי תמונה מוטמעת)
-        if CHART.search(t) and (ent >= 3 or len(raw.strip()) < 400 or CHART.search(headb)):
+        if CHART.search(t) and (ent >= 3 or len(raw.strip()) < 400 or CHART.search(headb) or pct >= 3):
             sec["charts"].add(i)
         nums = len(re.findall(r"(?<![\d.,])(?:100(?:\.0+)?|[1-9]\d(?:\.\d+)?)(?![\d,])", t))   # טבלת אחוזים בלי % ליד כל מספר
         specific = any(not NOTE_GENERIC.fullmatch(m.group(0)) for m in NOTE.finditer(t))
@@ -338,7 +339,7 @@ def save_image(src, dst_base, seen):
     return dst
 
 
-BUILDER_VERSION = 14   # להעלות בכל שיפור בזיהוי - חבילות בלי תוצאה נבנות מחדש (work_pack_queue --rebuild-old)
+BUILDER_VERSION = 15   # להעלות בכל שיפור בזיהוי - חבילות בלי תוצאה נבנות מחדש (work_pack_queue --rebuild-old)
 
 
 # נספח שומה / הערכת שווי שמצורף לדוח שינוי (P...-01.pdf) - מאות עמודים של תשריטים ותמונות, בלי מידע על החזקות.
@@ -383,7 +384,10 @@ def build_pack(rid, files, out_dir, extra=None, optional=()):
         loc = locate(pages)
         # עמודים עם תמונה גדולה בתחילת הדוח (תרשים שאין לידו כותרת שזוהתה) - מועמדי תרשים
         imgs = image_list(path, 1, n)
-        big = {p for p, _, w, h in imgs if w >= 300 and h >= 200}
+        from collections import Counter as _C
+        _sz = _C((w, h) for _, _, w, h in imgs)
+        _rep = {sz for sz, c in _sz.items() if c >= max(5, n * 0.3)}      # אותה תמונה בכל עמוד (סמל נגישות 540x540) - לא תרשים
+        big = {p for p, _, w, h in imgs if w >= 300 and h >= 200 and (w, h) not in _rep}
         for p in big:
             raw_p = pages[p - 1][0]
             # כותרת תרשים + תמונה גדולה = תרשים, גם כשבעמוד יש עוד טקסט (נספח דסק"ש במגה אור: 923 תווים, הסעיף הבא
@@ -404,7 +408,8 @@ def build_pack(rid, files, out_dir, extra=None, optional=()):
         for p in list(loc["charts"]):
             tail = "\n".join(pages[p - 1][0].strip().splitlines()[-4:])
             # "להלן תרשים ..." בסוף העמוד - התרשים בעמוד הבא (1733108 עמ' 247-248)
-            if p < n and (CONT.search(both(pages[p - 1][0])) or re.search(r"להלן\s+(?:ה)?תרשים", both(tail))) and (p + 1) not in loc["charts"]:
+            if p < n and (CONT.search(both(pages[p - 1][0])) or re.search(r"להלן\s+(?:ה)?תרשים", both(tail)) or
+                          (CHART.search(both(tail)) and len(PCT.findall(pages[p - 1][0])) < 3)) and (p + 1) not in loc["charts"]:
                 loc["charts"].append(p + 1)
         # עמוד עם תמונה גדולה צמוד לעמוד תרשים - המשך התרשים (אשטרום עמ' 10: התרשים ממשיך בעמוד הבא, בלי כותרת)
         for p in sorted(big):
@@ -453,6 +458,12 @@ def build_pack(rid, files, out_dir, extra=None, optional=()):
         for p in table_pages:
             subprocess.run(["pdftoppm", "-f", str(p), "-l", str(p), "-r", "110", "-jpeg", "-jpegopt", "quality=80", "-singlefile", path,
                             os.path.join(root, "render", f"{name}_p{p}")], capture_output=True, timeout=180)
+        still_bad = [p for p in bad if p not in ocr]                  # עמוד משובש ש-OCR לא תיקן - רינדור לקריאה מהתמונה
+        if still_bad:
+            table_pages = sorted(set(table_pages) | set(still_bad[:40]))
+            for p in still_bad[:40]:
+                subprocess.run(["pdftoppm", "-f", str(p), "-l", str(p), "-r", "130", "-jpeg", "-jpegopt", "quality=82", "-singlefile", path,
+                                os.path.join(root, "render", f"{name}_p{p}")], capture_output=True, timeout=180)
         req = sorted({int(p) for p in (extra or {}).get(name) or [] if 1 <= int(p) <= n})
         for p in req:
             subprocess.run(["pdftoppm", "-f", str(p), "-l", str(p), "-r", "200", "-jpeg", "-jpegopt", "quality=88", "-singlefile", path,
