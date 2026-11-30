@@ -13,4 +13,4 @@ jobs:
         with:
           sparse-checkout: scripts/reshumot
       - name: Probe API
-        run: python3 scripts/reshumot/probe_js.py | head -c 30000
+        run: python3 scripts/reshumot/probe_doc.py
