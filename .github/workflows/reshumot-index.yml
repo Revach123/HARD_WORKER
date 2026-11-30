@@ -1,0 +1,32 @@
+# אינדקס ההודעות על חברות ברשומות (מיזוגים, פירוק מרצון, הפיכה לפרטית, שינוי שם) - scripts/reshumot/index_notices.py
+name: Reshumot notices index
+on:
+  workflow_dispatch:
+    inputs:
+      full: {description: "סריקה מלאה (1) או רק חדשות (0)", required: false, default: "0"}
+  schedule:
+    - cron: "29 5 * * *"
+concurrency:
+  group: reshumot-index
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - name: Index
+        env:
+          FULL: ${{ github.event.inputs.full }}
+          PYTHONUNBUFFERED: "1"
+        run: python3 scripts/reshumot/index_notices.py
+      - name: Push
+        run: |
+          git config user.name "github-actions[bot]" && git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/reshumot/notices.json
+          git diff --cached --quiet && { echo "no change"; exit 0; }
+          git commit -q -m "reshumot: company notices index"
+          for i in 1 2 3 4 5; do git push -q origin HEAD:main && exit 0; git pull -q --rebase origin main; sleep $((i*5)); done
+          exit 1
