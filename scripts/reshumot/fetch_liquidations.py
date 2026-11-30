@@ -77,8 +77,9 @@ def main():
                 txt = pdf_text(urllib.request.urlopen(loc, timeout=300).read())
                 found = parse(txt, issue, date)
                 if os.environ.get("DEBUG") and k < 2:
-                    i0 = txt.find("פירוק")
-                    print("----- SAMPLE", issue, repr(txt[max(0, i0 - 1500): i0 + 1500]))
+                    t2 = re.sub(r"[\u200e\u200f\u202a-\u202e]", "", txt)
+                    i0 = t2.rfind("אסיפה סופית")
+                    print("----- SAMPLE", issue, repr(t2[max(0, i0 - 1800): i0 + 1200]))
                 for x in found:
                     items[(x["hp"], x["type"], x["issue"])] = x
                 done.add(f)
