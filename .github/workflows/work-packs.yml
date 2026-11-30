@@ -95,10 +95,11 @@ jobs:
             ( cd ../../wp
               git add --sparse packs
               if git diff --cached --quiet; then echo "No new packs."; return 0; fi
+              bash "$GITHUB_WORKSPACE/scripts/company_ownership/check_manifests.sh" || exit 1
               git commit -q -m "work packs: $(git diff --cached --name-only | grep -c manifest.json) reports"
               for i in 1 2 3 4 5; do
                 if git push -q origin HEAD:work-packs; then return 0; fi
-                git pull -q --rebase origin work-packs || true
+                { git pull -q --rebase -X theirs origin work-packs || git rebase --abort 2>/dev/null; }
                 sleep $((i * 5))
               done
               return 1 )

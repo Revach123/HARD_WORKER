@@ -34,6 +34,7 @@ jobs:
           cd wp && git config user.name "github-actions[bot]" && git config user.email "github-actions[bot]@users.noreply.github.com"
           git add --sparse packs
           git diff --cached --quiet && { echo "no change"; exit 0; }
+          bash "$GITHUB_WORKSPACE/scripts/company_ownership/check_manifests.sh" || exit 1
           git commit -q -m "work packs: GLEIF data (auto) for $(git diff --cached --name-only | grep -c manifest.json) packs"
-          for i in 1 2 3 4 5; do git push -q origin HEAD:work-packs && exit 0; git pull -q --rebase origin work-packs || true; sleep $((i*5)); done
+          for i in 1 2 3 4 5; do git push -q origin HEAD:work-packs && exit 0; { git pull -q --rebase -X theirs origin work-packs || git rebase --abort 2>/dev/null; }; sleep $((i*5)); done
           exit 1
