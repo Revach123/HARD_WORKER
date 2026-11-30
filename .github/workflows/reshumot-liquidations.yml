@@ -5,6 +5,7 @@ on:
     inputs:
       limit: {description: "כמה חוברות להוריד", required: false, default: "250"}
       debug: {description: "הדפסת דוגמאות (1)", required: false, default: ""}
+      reparse: {description: "לפענח מחדש גם חוברות שכבר עובדו (1)", required: false, default: ""}
   schedule:
     - cron: "13 6 * * *"
 concurrency:
@@ -29,6 +30,7 @@ jobs:
         env:
           LIMIT: ${{ github.event.inputs.limit || '250' }}
           DEBUG: ${{ github.event.inputs.debug }}
+          REPARSE: ${{ github.event.inputs.reparse }}
           PYTHONUNBUFFERED: "1"
         run: |
           cd ../.. && PYTHONPATH=scripts/reshumot python3 scripts/reshumot/fetch_liquidations.py

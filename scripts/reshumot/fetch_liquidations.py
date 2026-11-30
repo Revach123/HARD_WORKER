@@ -80,7 +80,7 @@ def main():
         if n["type"] in ("liquidation", "liquidation_final") and not n["companies"] and n.get("file"):
             want.setdefault(n["file"], (n["issue"], n["date"]))
     old = json.load(open(OUT, encoding="utf-8")) if os.path.exists(OUT) else {"issues_done": [], "items": []}
-    done = set(old.get("issues_done") or [])
+    done = set() if os.environ.get("REPARSE") == "1" else set(old.get("issues_done") or [])
     items = {(x["hp"], x["type"], x["issue"]): x for x in old.get("items") or []}
     todo = sorted((f for f in want if f not in done), key=lambda f: want[f][1], reverse=True)[: int(os.environ.get("LIMIT", "250"))]
     print(f"{len(want)} חוברות עם הודעות פירוק מקובצות, {len(todo)} להורדה")
