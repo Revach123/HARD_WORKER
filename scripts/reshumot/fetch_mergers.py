@@ -21,7 +21,7 @@ NOTICES = "data/reshumot/notices.json"
 OUT = "data/reshumot/mergers.json"
 RES = "https://api.justice.gov.il/reshumot/resolver?path={}&download=true"
 NO = re.compile(r"(?<!\d)(20\d\d)\s*[-–]\s*(\d{5,6})(?!\d)")
-ENT = re.compile(r'[^\n|]{2,90}?(?:בע"?מ|בע״מ|שותפות\s+מוגבלת|ש\.?מ\.?|\bLtd\.?|\bLimited\b|\bInc\.?|\bLLC\b|\bL\.?P\.?|\bS\.?A\.?|'
+ENT = re.compile(r'[^\n|]{2,90}?(?:בע"?מ|בע״מ|שותפות\s+מוגבלת|ש\.מ\.?(?=\s|$)|\bLtd\.?|\bLimited\b|\bInc\.?|\bLLC\b|\bL\.?P\.?|\bS\.?A\.?|'
                  r'\bS\.?L\.?|\bGmbH\b|\bB\.?V\.?|\bN\.?V\.?|\bPLC\b|\bCorp(?:oration)?\.?|\bAG\b|\bS\.?p\.?A\.?|\bS\.?A\.?S\.?|\bAB\b|\bA/S\b)',
                  re.I)
 
@@ -37,6 +37,8 @@ def clean(n):
     n = re.sub(r"\s+", " ", n).strip(" ,.;:-–|")
     n = re.sub(r"\s+\.", ".", n)                                  # "ב .לוגיסטיקה" (pdftotext) -> "ב.לוגיסטיקה"
     n = re.sub(r'(?<=[^\s(])(בע"?מ|בע״מ)$', r" \1", n)                # "א.ק.בע"מ" -> "א.ק. בע"מ"
+    n = re.sub(r"\(\s*\)\s*(\d{4})", r"(\1)", n)                        # "( )2000" (כיוון כתיבה) -> "(2000)"
+    n = re.sub(r"^\d+(?=[א-ת])", "", n)                                    # "5שותפות" - מספר הערת שוליים צמוד
     n = re.sub(r"^(?:החזקה|החזקות|שליטה)\s+ב(?:חברת\s+)?|^(?:ו|ה)?(?:\d+[.)]\s+)", "", n)
     return n.strip()
 
