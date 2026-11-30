@@ -52,6 +52,7 @@ def companies(title):
         rest = m.group(1) if m and not re.match(r"(?:שלוש|שתי|ארבע|חמש|\d+)\s+חברות|חברות\b", m.group(1)) else ""
     if not rest or re.search(r"החלטות\s+הממונה|בעניין\s+\d+\s+מיזוגים", rest):
         return []
+    rest = re.sub(r"\s+ב(?:הודעה|ילקוט|רשומות)\b.*$", "", rest)       # "...X בע"מ בהודעה על שינוי שם" -> X בע"מ
     parts = re.split(r",\s*", rest)      # רק פסיק - "כלל פנסיה וגמל" (ו' בתוך שם); ה-ו' האחרונה נשארת בפריט האחרון
     return [p.strip(" .") for p in parts if len(p.strip()) >= 2][:20]
 
