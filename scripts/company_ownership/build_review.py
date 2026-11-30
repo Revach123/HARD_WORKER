@@ -124,6 +124,32 @@ def paren_hard_conflict(name, reg_name):
     return not all(any(near(x, y) for y in b) for x in a)
 
 
+def rkey(n):
+    """מפתח שם להתאמה מול רשומות - בלי צורת התאגדות, פיסוק ורווחים (כמו scripts/reshumot/attach_to_packs.py)"""
+    n = str(n or "").lower()
+    n = re.sub(r'בע"?מ|בע״מ|\(?ה?חברה\)?|ltd\.?|limited|inc\.?|llc|l\.?p\.?|plc|corp\.?|s\.?a\.?|gmbh|b\.?v\.?|n\.?v\.?|'
+               r'שותפות\s+מוגבלת|ש\.?מ\.?', " ", n)
+    n = re.sub(r"[\"'׳״`.,()\-–:;/&]", " ", n)
+    return " ".join(n.split())
+
+
+def reshumot_final(path):
+    """{מפתח שם: ההודעה} - סיום פירוק מרצון (liquidation_final), רק שמות ספציפיים (2+ מילים, 6+ תווים)"""
+    try:
+        nt = json.load(open(path, encoding="utf-8")).get("notices") or []
+    except (OSError, ValueError):
+        return {}
+    out = {}
+    for x in nt:
+        if x.get("type") != "liquidation_final":
+            continue
+        for c in x.get("companies") or []:
+            k = rkey(c)
+            if len(k) >= 6 and len(k.split()) >= 2 and (k not in out or x["date"] > out[k]["date"]):
+                out[k] = x
+    return out
+
+
 def cid_to_hp(maya_path):
     try:
         d = json.load(open(maya_path, encoding="utf-8"))
@@ -164,8 +190,11 @@ def main():
     ap.add_argument("--validator", default="", help="validate_result.py (מאגר Revach) - תוצאה שלא עברה: בלי כניסה אוטומטית")
     ap.add_argument("--registry-fixes", default="registry_fixes.json",
                     help="קישורים לרשם החברות שנמצאו חשודים (סוגריים סותרים / התאמה מקורבת) - שאלות לאישור")
+    ap.add_argument("--reshumot", default="../../data/reshumot/notices.json",
+                    help="הודעות רשומות (index_notices.py) - סיום פירוק מרצון של חברה בעץ -> שאלה")
     a = ap.parse_args()
     site = json.load(open(a.site, encoding="utf-8")).get("parents", {})
+    rs_final = reshumot_final(a.reshumot)
     c2h = cid_to_hp(a.maya) if a.maya else {}
     os.makedirs(a.out, exist_ok=True)
     reports = []
@@ -304,6 +333,24 @@ def main():
                 q["image"] = None
             q["item_id"] = f"{rid}:{q.get('id')}"
             qs.append(q)
+        # רשומות (30/11): הודעה על סיום פירוק מרצון של חברה שבעץ (באתר או בתוצאה) - שאלה "להוציא מהעץ?" (התשובה מוחלת כרגיל:
+        # "לא החזקה - פורקה" מוציאה). רק התאמת שם מדויקת, ורק חברה שאינה כבר ב-former של הדוח
+        former_k = {rkey(x.get("name")) for x in d.get("former") or []}
+        asked = set()
+        for ch in list(cur) + [{"name": h.get("name")} for h in holds]:
+            k = rkey(ch.get("name"))
+            if not k or k in asked or k in former_k or k not in rs_final:
+                continue
+            asked.add(k)
+            n = rs_final[k]
+            qid = f"rs-{n['issue']}-{len(asked)}"
+            qs.append({"id": qid, "item_id": f"{rid}:{qid}", "holding": ch.get("name"), "field": "include", "image": None,
+                       "question": f'לפי רשומות (ילקוט הפרסומים {n["issue"]}, {n["date"]}): "{n["title"][:160]}". '
+                                   f'האם "{ch.get("name")}" עדיין החזקה של הקבוצה?',
+                       "suggestion": "לא החזקה - פורקה (סיום פירוק מרצון)",
+                       "options": ["לא החזקה - פורקה (סיום פירוק מרצון)", "חברה אחרת באותו שם - להשאיר"],
+                       "reason": "הודעה רשמית על כינוס אסיפה סופית לסיום פירוק מרצון; שם החברה זהה (אחרי הסרת צורת ההתאגדות)",
+                       "source": "reshumot"})
         # חברת ביניים: חברה שמחזיקה בחברה בת היא בעצמה חברה בת. אם החזקה נכנסת וחברת האם שלה (מהדוח) לא באתר ולא נכנסת -
         # מוסיפים גם אותה מהפלט של הסוכן (גם אם סומנה לא-מאומתת בגלל שאלה על פרט אחר), אחרת הקישור בעץ נשבר (סאמיט: 110 חברות
         # תחת "Summit Properties Ltd." שחיכתה לשאלה)
