@@ -1,0 +1,39 @@
+# נתוני GLEIF (LEI וחברות הבת הרשומות) אוטומטית לכל חבילת עבודה - scripts/company_ownership/gleif_to_packs.py.
+# הסוכנים מקבלים את הרשימה בתוך החבילה (packs/<id>/gleif/children.json), בלי תלות ברשת שלהם.
+name: GLEIF auto to packs
+on:
+  workflow_dispatch:
+    inputs:
+      limit: {description: "כמה חבילות לבדוק", required: false, default: "800"}
+      only: {description: "report_id מסוימים (פסיק) - בודק מחדש", required: false, default: ""}
+  schedule:
+    - cron: "47 3 * * *"
+concurrency:
+  group: gleif-auto
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: scripts/company_ownership
+      - name: Packs
+        env:
+          T: ${{ secrets.REVACH_TOKEN }}
+        run: |
+          git clone -q --depth 1 --filter=blob:none --sparse --branch work-packs "https://x-access-token:${T}@github.com/Revach123/Revach.git" wp
+          (cd wp && git sparse-checkout set --no-cone 'packs/*/manifest.json' 'packs/*/gleif/*')
+      - name: GLEIF
+        working-directory: scripts/company_ownership
+        run: python3 gleif_to_packs.py --packs ../../wp/packs --limit "${{ github.event.inputs.limit || '800' }}" --only "${{ github.event.inputs.only }}"
+      - name: Push
+        if: always()
+        run: |
+          cd wp && git config user.name "github-actions[bot]" && git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add --sparse packs
+          git diff --cached --quiet && { echo "no change"; exit 0; }
+          git commit -q -m "work packs: GLEIF data (auto) for $(git diff --cached --name-only | grep -c manifest.json) packs"
+          for i in 1 2 3 4 5; do git push -q origin HEAD:work-packs && exit 0; git pull -q --rebase origin work-packs || true; sleep $((i*5)); done
+          exit 1
