@@ -1,0 +1,39 @@
+# הורדת החוברות עם הודעות על מיזוגי חברות ופענוח טבלאות המיזוג - scripts/reshumot/fetch_mergers.py -> data/reshumot/mergers.json
+name: Reshumot mergers
+on:
+  workflow_dispatch:
+    inputs:
+      limit: {description: "כמה חוברות להוריד", required: false, default: "400"}
+  workflow_run:
+    workflows: ["Reshumot notices index"]
+    types: [completed]
+concurrency:
+  group: reshumot-mergers
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          token: ${{ secrets.PUSH_TOKEN }}
+      - name: Setup
+        run: |
+          sudo apt-get -qq install -y poppler-utils >/dev/null
+          pip install -q playwright
+      - name: Fetch and parse
+        env:
+          LIMIT: ${{ github.event.inputs.limit || '400' }}
+          PYTHONUNBUFFERED: "1"
+        run: python3 scripts/reshumot/fetch_mergers.py
+      - name: Push
+        run: |
+          git config user.name "github-actions[bot]" && git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/reshumot/mergers.json
+          git diff --cached --quiet && { echo "no change"; exit 0; }
+          git commit -q -m "reshumot: merger notices (parsed)"
+          for i in 1 2 3 4 5; do git push -q origin HEAD:main && exit 0; git pull -q --rebase origin main; sleep $((i*5)); done
+          exit 1
