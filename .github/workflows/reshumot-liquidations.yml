@@ -1,0 +1,43 @@
+# הודעות פירוק מרצון מקובצות - שמות החברות ומספרי הרשם מגוף ההודעות (scripts/reshumot/fetch_liquidations.py)
+name: Reshumot liquidations
+on:
+  workflow_dispatch:
+    inputs:
+      limit: {description: "כמה חוברות להוריד", required: false, default: "250"}
+      debug: {description: "הדפסת דוגמאות (1)", required: false, default: ""}
+  schedule:
+    - cron: "13 6 * * *"
+concurrency:
+  group: reshumot-liquidations
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          token: ${{ secrets.PUSH_TOKEN }}
+      - name: Setup
+        run: |
+          sudo apt-get -qq install -y poppler-utils >/dev/null
+          pip install -q playwright && python3 -m playwright install --with-deps chromium >/dev/null 2>&1
+      - name: Fetch and parse
+        working-directory: scripts/reshumot
+        env:
+          LIMIT: ${{ github.event.inputs.limit || '250' }}
+          DEBUG: ${{ github.event.inputs.debug }}
+          PYTHONUNBUFFERED: "1"
+        run: |
+          cd ../.. && PYTHONPATH=scripts/reshumot python3 scripts/reshumot/fetch_liquidations.py
+      - name: Push
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]" && git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/reshumot/liquidations.json 2>/dev/null || true
+          git diff --cached --quiet && { echo "no change"; exit 0; }
+          git commit -q -m "reshumot: voluntary liquidations (grouped notices)"
+          for i in 1 2 3 4 5; do git push -q origin HEAD:main && exit 0; git pull -q --rebase -X theirs origin main; sleep $((i*5)); done
+          exit 1
