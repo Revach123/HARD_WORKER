@@ -58,7 +58,11 @@ def garbled(raw):
     letters = len(re.findall(r"[A-Za-z\u05d0-\u05ea]", x))
     ctrl = len(re.findall(r"[\x00-\x08\x0b-\x1f\x7f-\x9f\xff]", x))
     # רק תווי בקרה - טבלה מספרית רגילה (מעט אותיות) אינה משובשת, ו-OCR היה מקלקל את הטקסט התקין שלה
-    return ctrl / len(x) > 0.05 or (letters / len(x) < 0.1 and ctrl / len(x) > 0.01)
+    if ctrl / len(x) > 0.05 or (letters / len(x) < 0.1 and ctrl / len(x) > 0.01):
+        return True
+    # עמוד ארוך שנשארו בו כמעט רק ספרות ופיסוק (1731523_c0 עמ' 2-17: גופן עברי בלי מיפוי - האותיות נשמטו). טבלה כספית
+    # רגילה - יש בה כותרות ושמות סעיפים באותיות (מעל 2%)
+    return len(x) >= 300 and letters / len(x) < 0.02
 
 
 def ocr_pages(path, pages, max_pages=400):
@@ -118,7 +122,9 @@ CHART_SUB = re.compile(r"(?:^|\n)[ \t]*\.?\d{1,2}(?:\.\d{1,2}){0,3}\.?\s*(?:לה
 CHART_HOLD = re.compile(r"(?:^|\n)[ \t]*\.?\d{0,2}\.?[ \t]*(?:ה)?[אה]חזקות[ \t]+(?:ה)?(?:חברה|קבוצה|תאגיד)")
 # טבלאות החזקות נוספות: "שם החברה / סכום ההשקעה" (השקעות בפרק א'), טבלת רכישות ("החברה/הפעילות הנרכשת")
 TABLES = re.compile(r"שם\s+(?:ה)?חברה\s*/?\s*(?:ה)?סכום\s+(?:ה)?השקעה|(?:החברה|הפעילות|החברות)\s*/\s*(?:ה)?(?:פעילות|חברה)\s+(?:ה)?נרכשת|"
-                    r"חברות\s+שנרכשו|טבלת\s+(?:ה)?רכישות|Subsidiaries\s+acquired")
+                    r"חברות\s+שנרכשו|טבלת\s+(?:ה)?רכישות|Subsidiaries\s+acquired|"
+                    r"שם\s+חברת\s+(?:ה)?נכס|שיעור\s+(?:ה)?החזקה\s+של\s+(?:ה)?חברה\s+(?:ה)?בת|פרטים\s+על\s+(?:ה)?חברות\s+(?:ה)?מוחזקות|"
+                    r"השקעות\s+(?:ה)?מטופלות\s+לפי\s+שיטת\s+השווי\s+המאזני")
 # כותרת ביאור (גם כשהשמות בטבלה קצרים, בלי בע"מ - אברא "ביאור 9 - זכויות בישויות אחרות")
 NOTE_HEAD = re.compile(r"ב(?:י)?אור\s*[-–]?\s*\d{1,2}\s*[-–:]?\s*(?:" + NOTE.pattern + r"|חברות\s+(?:ה)?(?:בנות|בת)\b|מידע\s+בדבר\s+חברות)", re.I)
 # תת-כותרת "2. חברות בת" בביאור הכללי (אברא ביאור 1א2) - שורה שכולה הכותרת
@@ -158,6 +164,15 @@ def vector_chart(raw):
 
 HOLD_CHG = re.compile(r"שיעור\s+(?:ה)?החזק|חברה\s+כלולה|הגדיל[הו]?\s+את\s+(?:שיעור\s+)?(?:ה)?החזק|השלמת\s+(?:ה)?(?:רכישה|עסקה|מיזוג)|"
                       r"(?:מכר|רכש)(?:ה|ו)?\s+(?:את\s+)?(?:מלוא\s+|כל\s+)?(?:ה)?(?:החזק|זכויות|מניות)|צירו(?:ף|פי)\s+עסקים")
+
+
+def small_vector_chart(raw):
+    """תרשים וקטורי קטן (תעוזה עמ' 8: 6 תיבות) - עמוד קצר, רוב השורות קצרות, לפחות 3 אחוזים."""
+    lines = [x.strip() for x in raw.splitlines() if x.strip()]
+    if not 6 <= len(lines) < 15 or len(raw.strip()) > 900:
+        return False
+    short = sum(1 for x in lines if len(x) <= 30)
+    return short / len(lines) >= 0.6 and len(re.findall(r"%", raw)) >= 3
 
 
 def locate(pages):
@@ -323,7 +338,7 @@ def save_image(src, dst_base, seen):
     return dst
 
 
-BUILDER_VERSION = 13   # להעלות בכל שיפור בזיהוי - חבילות בלי תוצאה נבנות מחדש (work_pack_queue --rebuild-old)
+BUILDER_VERSION = 14   # להעלות בכל שיפור בזיהוי - חבילות בלי תוצאה נבנות מחדש (work_pack_queue --rebuild-old)
 
 
 # נספח שומה / הערכת שווי שמצורף לדוח שינוי (P...-01.pdf) - מאות עמודים של תשריטים ותמונות, בלי מידע על החזקות.
@@ -358,6 +373,9 @@ def build_pack(rid, files, out_dir, extra=None, optional=()):
         if empty:
             scans = {p for p, _, w, h in image_list(path, min(empty), max(empty)) if w >= 800 and h >= 800}
             bad = sorted(set(bad) | set(sorted(empty & scans)[:150]))
+        if n >= 5 and sum(len(re.sub(r"\s", "", x)) for x in raw[:n]) < 40 * n:
+            bad = sorted(set(bad) | set(range(1, min(n, 150) + 1)))     # קובץ בלי שכבת טקסט בכלל - OCR לכל הקובץ
+            print(f"  {name}: אין שכבת טקסט - OCR ל-{min(n, 150)} עמודים")
         ocr = ocr_pages(path, bad)
         for p, txt in ocr.items():
             raw[p - 1] = lay[p - 1] = txt
@@ -375,7 +393,13 @@ def build_pack(rid, files, out_dir, extra=None, optional=()):
                     loc["charts"].append(p)
         # תרשים וקטורי (בלי תמונה ובלי כותרת): הרבה שורות קצרות עם אחוזים (דלק עמ' 7 - "דלק / פטרוליום / 1 %")
         for p in range(1, min(n, 80) + 1):
-            if p not in loc["charts"] and vector_chart(pages[p - 1][0]):
+            if p not in loc["charts"] and (vector_chart(pages[p - 1][0]) or (p <= 40 and small_vector_chart(pages[p - 1][0]))):
+                loc["charts"].append(p)
+        # כותרת תרשים בשורה קצרה בכל מקום בעמוד ("GROUP STRUCTURE" - 1734136 עמ' 56, תרשים וקטורי) + אחוזים
+        for p in range(1, n + 1):
+            r_ = pages[p - 1][0]
+            if p not in loc["charts"] and len(PCT.findall(r_)) >= 3 and any(
+                    len(ln.strip()) <= 60 and CHART.search(ln) for ln in r_.splitlines()):
                 loc["charts"].append(p)
         for p in list(loc["charts"]):
             if p < n and CONT.search(both(pages[p - 1][0])) and (p + 1) not in loc["charts"]:
