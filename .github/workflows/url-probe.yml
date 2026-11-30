@@ -1,0 +1,20 @@
+# בדיקת נגישות של כתובות מרשת GitHub (לפני בניית צינור חדש) - מדפיס סטטוס, סוג תוכן ותחילת התוכן
+name: URL probe
+on:
+  workflow_dispatch:
+    inputs:
+      urls: {description: "כתובות, מופרדות ברווח", required: true}
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Probe
+        env:
+          URLS: ${{ github.event.inputs.urls }}
+        run: |
+          for u in $URLS; do
+            echo "=== $u"
+            curl -sS -L -m 40 -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" -H "Accept-Language: he" -o /tmp/o -w "status=%{http_code} type=%{content_type} size=%{size_download}\n" "$u" || true
+            head -c 600 /tmp/o | tr -d '\0' | tr '\n' ' '; echo
+          done
