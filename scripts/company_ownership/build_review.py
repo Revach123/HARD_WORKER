@@ -133,6 +133,28 @@ def rkey(n):
     return " ".join(n.split())
 
 
+def reshumot_liq_by_hp(path):
+    """{ח"פ: הודעה} מ-liquidations.json (הודעות פירוק מקובצות, עם מספר רשם) - סיום פירוק גובר על החלטה; האחרונה בזמן"""
+    try:
+        items = json.load(open(os.path.join(os.path.dirname(path), "liquidations.json"), encoding="utf-8")).get("items") or []
+    except (OSError, ValueError):
+        return {}
+    out = {}
+    rank = {"liquidation_final": 2, "liquidation": 1}
+    for x in items:
+        o = out.get(x["hp"])
+        if not o or (rank[x["type"]], x["date"]) > (rank[o["type"]], o["date"]):
+            out[x["hp"]] = x
+    return out
+
+
+def _name_ok(a, b):
+    """שם בהודעה תואם לשם בעץ - לפחות מילה משמעותית משותפת (הגנה מפני ח"פ של שכנה בטור)"""
+    ta = {w for w in rkey(a).split() if len(w) >= 3}
+    tb = {w for w in rkey(b).split() if len(w) >= 3}
+    return bool(ta & tb)
+
+
 def reshumot_final(path):
     """{מפתח שם: ההודעה} - סיום פירוק מרצון (liquidation_final), רק שמות ספציפיים (2+ מילים, 6+ תווים)"""
     try:
@@ -195,6 +217,7 @@ def main():
     a = ap.parse_args()
     site = json.load(open(a.site, encoding="utf-8")).get("parents", {})
     rs_final = reshumot_final(a.reshumot)
+    rs_hp = reshumot_liq_by_hp(a.reshumot)
     c2h = cid_to_hp(a.maya) if a.maya else {}
     os.makedirs(a.out, exist_ok=True)
     reports = []
@@ -351,6 +374,24 @@ def main():
                        "options": ["לא החזקה - פורקה (סיום פירוק מרצון)", "חברה אחרת באותו שם - להשאיר"],
                        "reason": "הודעה רשמית על כינוס אסיפה סופית לסיום פירוק מרצון; שם החברה זהה (אחרי הסרת צורת ההתאגדות)",
                        "source": "reshumot"})
+        # רשומות לפי מספר רשם (הודעות פירוק מקובצות): חברה בעץ עם ח"פ ששם החברה בהודעה תואם לה
+        for ch in cur:
+            h_ = str(ch.get("hp") or "").lstrip("0")
+            n = rs_hp.get(h_)
+            k = rkey(ch.get("name"))
+            if not n or k in asked or k in former_k or not _name_ok(n["name"], ch.get("name")):
+                continue
+            asked.add(k)
+            final = n["type"] == "liquidation_final"
+            qid = f"rsh-{h_}"
+            qs.append({"id": qid, "item_id": f"{rid}:{qid}", "holding": ch.get("name"), "field": "include", "image": None,
+                       "question": (f'לפי רשומות (ילקוט הפרסומים {n["issue"]}, {n["date"]}): '
+                                    + ("הסתיים פירוק מרצון" if final else "הוחלט על פירוק מרצון / מונה מפרק")
+                                    + f' של "{n["name"]}" (ח"פ {h_}). האם "{ch.get("name")}" עדיין החזקה של הקבוצה?'),
+                       "suggestion": "לא החזקה - פורקה (סיום פירוק מרצון)" if final else "כן - בהליכי פירוק מרצון (pending)",
+                       "options": (["לא החזקה - פורקה (סיום פירוק מרצון)", "חברה אחרת - להשאיר"] if final else
+                                   ["כן - בהליכי פירוק מרצון (pending)", "לא החזקה - הפירוק הסתיים", "חברה אחרת - להשאיר"]),
+                       "reason": "התאמה לפי מספר הרשם (ח\"פ) ושם החברה", "source": "reshumot"})
         # חברת ביניים: חברה שמחזיקה בחברה בת היא בעצמה חברה בת. אם החזקה נכנסת וחברת האם שלה (מהדוח) לא באתר ולא נכנסת -
         # מוסיפים גם אותה מהפלט של הסוכן (גם אם סומנה לא-מאומתת בגלל שאלה על פרט אחר), אחרת הקישור בעץ נשבר (סאמיט: 110 חברות
         # תחת "Summit Properties Ltd." שחיכתה לשאלה)
