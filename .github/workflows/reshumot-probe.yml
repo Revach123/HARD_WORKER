@@ -14,4 +14,5 @@ jobs:
           sparse-checkout: scripts/reshumot
       - name: Probe API
         run: |
-          python3 scripts/reshumot/probe_doc.py
+          pip install -q playwright && python3 -m playwright install --with-deps chromium >/dev/null 2>&1
+          python3 scripts/reshumot/probe_pw.py
