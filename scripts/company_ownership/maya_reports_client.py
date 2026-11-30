@@ -201,6 +201,10 @@ def pick_report_pdf_urls(report: dict) -> list[str]:
     if not pdfs:
         return []
     main = next((a for a in pdfs if re.search(r"-0*0\.pdf$", a["url"], re.I)), None) or _largest_pdf_attachment(report)
+    big = _largest_pdf_attachment(report)
+    # -00 זעיר לעומת הגדול (מכתב הסכמה של שמאי, עמוד אחד - 1730817: P1745375-00) - הדוח עצמו הוא הגדול
+    if big is not None and main is not big and (main.get("fileSize") or 0) < 0.15 * (big.get("fileSize") or 0):
+        main = big
     rest = sorted((a for a in pdfs if a is not main), key=lambda a: -(a.get("fileSize", 0) or 0))
     return [MAYA_FILES_BASE_URL + a["url"] for a in [main] + rest]
 

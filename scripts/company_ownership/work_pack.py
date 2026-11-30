@@ -402,7 +402,9 @@ def build_pack(rid, files, out_dir, extra=None, optional=()):
                     len(ln.strip()) <= 60 and CHART.search(ln) for ln in r_.splitlines()):
                 loc["charts"].append(p)
         for p in list(loc["charts"]):
-            if p < n and CONT.search(both(pages[p - 1][0])) and (p + 1) not in loc["charts"]:
+            tail = "\n".join(pages[p - 1][0].strip().splitlines()[-4:])
+            # "להלן תרשים ..." בסוף העמוד - התרשים בעמוד הבא (1733108 עמ' 247-248)
+            if p < n and (CONT.search(both(pages[p - 1][0])) or re.search(r"להלן\s+(?:ה)?תרשים", both(tail))) and (p + 1) not in loc["charts"]:
                 loc["charts"].append(p + 1)
         # עמוד עם תמונה גדולה צמוד לעמוד תרשים - המשך התרשים (אשטרום עמ' 10: התרשים ממשיך בעמוד הבא, בלי כותרת)
         for p in sorted(big):
