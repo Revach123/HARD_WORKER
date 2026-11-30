@@ -9,7 +9,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: scripts/probe
+      - name: TASE company profile
+        if: ${{ startsWith(github.event.inputs.urls, 'tase:') }}
+        run: python3 scripts/probe/tase_company.py "${{ github.event.inputs.urls }}" | sed 's/^tase://'
       - name: Probe
+        if: ${{ !startsWith(github.event.inputs.urls, 'tase:') }}
         env:
           URLS: ${{ github.event.inputs.urls }}
         run: |
