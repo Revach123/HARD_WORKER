@@ -23,7 +23,7 @@ jobs:
       - name: Setup
         run: |
           sudo apt-get -qq install -y poppler-utils >/dev/null
-          pip install -q playwright
+          pip install -q playwright && python3 -m playwright install --with-deps chromium >/dev/null 2>&1
       - name: Fetch and parse
         env:
           LIMIT: ${{ github.event.inputs.limit || '400' }}

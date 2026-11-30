@@ -81,11 +81,17 @@ def main():
     todo = [f for f in want if f not in done][: int(os.environ.get("LIMIT", "400"))]
     print(f"{len(want)} חוברות עם הודעות מיזוג, {len(todo)} להורדה")
     with sync_playwright() as pw:
-        req = pw.request.new_context(extra_http_headers={"Referer": "https://reshumot.justice.gov.il/"})
+        # הקשר של דפדפן אמיתי, אחרי פתיחת האתר (בקשה בלי דפדפן מקבלת מ-resolver תשובה ריקה)
+        br = pw.chromium.launch()
+        ctx = br.new_context(locale="he-IL")
+        pg = ctx.new_page()
+        pg.goto("https://reshumot.justice.gov.il/home", wait_until="networkidle", timeout=90000)
+        req = ctx.request
         for k, f in enumerate(todo):
             issue, date = want[f]
             try:
-                r = req.get(RES.format(urllib.parse.quote(f.lstrip("/"))), max_redirects=0, timeout=90000)
+                r = req.get(RES.format(urllib.parse.quote(f.lstrip("/"))), max_redirects=0, timeout=90000,
+                            headers={"Referer": "https://reshumot.justice.gov.il/"})
                 loc = r.headers.get("location")
                 if r.status not in (301, 302, 303, 307) or not loc:
                     print(f"  {issue}: resolver {r.status}")
@@ -98,7 +104,7 @@ def main():
                 print(f"  [{k + 1}/{len(todo)}] {issue} {date}: {len(found)} מיזוגים")
             except Exception as e:                       # noqa: BLE001
                 print(f"  {issue}: {e}")
-        req.dispose()
+        br.close()
     res = sorted(mergers.values(), key=lambda m: (m["date"], m["no"]), reverse=True)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     json.dump({"updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "issues_done": sorted(done), "mergers": res},
