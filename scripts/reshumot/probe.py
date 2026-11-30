@@ -1,5 +1,5 @@
 # חקירת ה-API של רשומות (api.justice.gov.il/reshumot): מבנה החיפוש, חוברת, ומסמך
-import json, sys, urllib.request
+import json, sys, urllib.parse, urllib.request
 API = "https://api.justice.gov.il/reshumot/"
 H = {"Content-Type": "application/json", "Accept": "application/json", "Origin": "https://reshumot.justice.gov.il",
      "Referer": "https://reshumot.justice.gov.il/", "User-Agent": "Mozilla/5.0"}
@@ -53,3 +53,21 @@ try:
                 print("ERR", prm, i, e)
 except Exception as e:
     print("ERR2", e)
+
+# ===== מבנה תוצאה מלאה + המסמך (resolver)
+d = call("search/portfolios", {"filters": {}, "freeText": q, "searchInContent": True, "page": 0, "pageSize": 2,
+                               "sort": {"_score": "desc"}, "lang": "heb"})
+r0 = d["portfolios"][0]
+print("===== FULL RESULT")
+print(json.dumps(r0, ensure_ascii=False)[:3000])
+f = r0["data"]["languages"]["heb"]["file"].lstrip("/")
+for extra in ("", "&download=true"):
+    u = API + "resolver?path=" + urllib.parse.quote(f) + extra
+    try:
+        req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0", "Origin": "https://reshumot.justice.gov.il"})
+        with urllib.request.urlopen(req, timeout=120) as r:
+            b = r.read()
+            print(f"===== resolver{extra}: {r.status} {r.headers.get('Content-Type')} {len(b)} bytes final={r.geturl()[:200]}")
+            print(b[:1500].decode("utf-8", "replace"))
+    except Exception as e:
+        print("ERR resolver", extra, e)
