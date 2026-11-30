@@ -52,6 +52,7 @@ jobs:
             scripts/reshumot
             scripts/company_ownership/check_manifests.sh
             data/reshumot
+          sparse-checkout-cone-mode: false
       - name: Revach data
         uses: actions/checkout@v5
         with:
