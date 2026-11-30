@@ -46,7 +46,8 @@ def call(body):
 
 
 def companies(title):
-    rest = title.split(" - ", 1)[1] if " - " in title else ""
+    parts_ = re.split(r"\s[-–]\s", title, maxsplit=1)
+    rest = parts_[1] if len(parts_) > 1 else ""
     if not rest:     # "...סיום פירוק מרצון של X בע"מ" / "...שינוי שם X בע"מ" - השם אחרי "של" / "שם" (בלי מקף)
         # רק "פירוק מרצון של X" / "שינוי שם X" - לא "של" בתוך שם ("חברה לרישומים של הבנק הבינלאומי" היא חברה אחרת מהבנק)
         m = re.search(r"(?:(?:מרצון|פירוק|פירוקה)\s+של|שינוי\s+(?:ה)?שם(?:\s+(?:ה)?חברה)?|בשם)\s+(.+?)$", title)
