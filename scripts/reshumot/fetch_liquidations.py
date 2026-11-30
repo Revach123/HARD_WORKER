@@ -19,32 +19,56 @@ from fetch_mergers import RES, pdf_text, clean
 
 NOTICES = "data/reshumot/notices.json"
 OUT = "data/reshumot/liquidations.json"
-# "<שם> בע"מ" ואחריו (בשורה הבאה או באותה שורה) ח"פ / מס' חברה
-PAIR = re.compile(r'([^\n()]{2,90}?(?:בע"?מ|בע״מ|ש\.מ\.?|\bLtd\.?|\bLimited\b))\s*\n?\s*\(?\s*(?:ח[."״]?\s*פ[."״]?|מס[\'׳]?\s*(?:ה)?חברה|מספר\s+חברה)\s*:?\s*'
+PAIR_UNUSED = re.compile(r'([^\n()]{2,90}?(?:בע"?מ|בע״מ|ש\.מ\.?|\bLtd\.?|\bLimited\b))\s*\n?\s*\(?\s*(?:ח[."״]?\s*פ[."״]?|מס[\'׳]?\s*(?:ה)?חברה|מספר\s+חברה)\s*:?\s*'
                   r'((?:5\d|\d{2})[\s-]?\d{3}[\s-]?\d{3}[\s-]?\d?)', re.I)
 
 
+HP_RX = re.compile(r'ח[."״]?\s*פ[."״]?\s*\)?\s*:?\s*\(?\s*(5\d[\s-]?\d{6}[\s-]?\d)(?!\d)')
+ROW = re.compile(r"(?<!\d)(5\d{8})\s{2,}(\S.{1,90}?)\s*$", re.M)          # שורת טבלה: ח"פ ואחריו שם החברה (RTL)
+HEAD_FINAL = re.compile(r"אסיפה\s+סופית|אסיפות\s+סופיות|סיום\s+(?:הליכי?\s+)?(?:ה)?פירוק")
+HEAD_LIQ = re.compile(r"פירוק\s+מרצון|מינוי\s+מפרק|לפרק\s+את\s+החברה")
+NAME_END = re.compile(r'(?:בע"?מ|בע״מ|ש\.מ\.?|\bLtd\.?|\bLimited\b|\(חל"?צ\))\s*$')
+
+
 def classify(after):
-    if re.search(r"אסיפה\s+סופית|אסיפות\s+סופיות|סיום\s+(?:הליכי?\s+)?(?:ה)?פירוק|דוח\s+(?:ה)?מפרק\s+על\s+(?:ה)?פירוק", after):
+    """הסוג לפי הכותרת הראשונה שמופיעה אחרי שם החברה (לא הכותרת של ההודעה הבאה)"""
+    f, l = HEAD_FINAL.search(after), HEAD_LIQ.search(after)
+    if f and (not l or f.start() <= l.start()):
         return "liquidation_final"
-    if re.search(r"פירוק\s+מרצון|לפרק\s+את\s+החברה|מינוי\s+מפרק|מפרק(?:ת)?\s+(?:ה)?חברה", after):
-        return "liquidation"
-    return None
+    return "liquidation" if l else None
 
 
 def parse(text, issue, date):
-    text = re.sub(r"[‎‏‪-‮]", "", text)
+    text = re.sub(r"[\u200e\u200f\u202a-\u202e]", "", text)
     out, seen = [], set()
-    for m in PAIR.finditer(text):
-        name = clean(m.group(1))
-        hp = re.sub(r"\D", "", m.group(2))
-        if len(hp) < 8 or (name, hp) in seen:
+
+    def add(name, hp, typ):
+        name = clean(re.sub(r"\s{2,}.*$", "", name.strip()))
+        if typ and len(hp) == 9 and len(name) >= 3 and (hp, typ) not in seen and re.search(r"[א-תA-Za-z]{2}", name):
+            seen.add((hp, typ))
+            out.append({"name": name, "hp": hp, "type": typ, "date": date, "issue": issue})
+    # 1. טבלאות ("הודעה על כינוס אסיפה סופית..." - ח"פ | שם החברה): הסוג לפי הכותרת האחרונה שמעל השורה
+    for m in ROW.finditer(text):
+        head = text[max(0, m.start() - 4000): m.start()]
+        hs = [(x.start(), "liquidation_final") for x in HEAD_FINAL.finditer(head)] + [(x.start(), "liquidation") for x in HEAD_LIQ.finditer(head)]
+        if hs:
+            add(m.group(2), m.group(1), max(hs)[1])
+    # 2. הודעות חופשיות: "<שם> בע"מ" ובשורה הבאה "(ח"פ 51-xxxxxx-x)"; הסוג לפי טקסט ההודעה שאחרי
+    lines = text.splitlines()
+    for i, line in enumerate(lines):
+        m = HP_RX.search(line)
+        if not m:
             continue
-        typ = classify(text[m.end(): m.end() + 700])
-        if not typ:
-            continue
-        seen.add((name, hp))
-        out.append({"name": name, "hp": hp, "type": typ, "date": date, "issue": issue})
+        hp = re.sub(r"\D", "", m.group(1))
+        name = None
+        for back in (line[:m.start()], lines[i - 1] if i else "", lines[i - 2] if i > 1 else ""):
+            cells = [c.strip() for c in re.split(r"\s{2,}", back) if c.strip()]
+            cand = [c for c in cells if NAME_END.search(c) or re.search(r'בע"?מ|בע״מ', c)]
+            if cand:
+                name = re.sub(r"^.*?(?:בפירוק:|החברה:)\s*", "", cand[-1])
+                break
+        if name:
+            add(name, hp, classify("\n".join(lines[i: i + 8])))
     return out
 
 
