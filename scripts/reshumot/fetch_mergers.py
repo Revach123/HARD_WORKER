@@ -90,7 +90,7 @@ def main():
         for k, f in enumerate(todo):
             issue, date = want[f]
             try:
-                r = req.get(RES.format(urllib.parse.quote(f.lstrip("/"))), max_redirects=0, timeout=90000,
+                r = req.get(RES.format(urllib.parse.quote(f.lstrip("/"), safe="")), max_redirects=0, timeout=90000,
                             headers={"Referer": "https://reshumot.justice.gov.il/"})
                 loc = r.headers.get("location")
                 if r.status not in (301, 302, 303, 307) or not loc:
