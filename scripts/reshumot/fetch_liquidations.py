@@ -74,7 +74,11 @@ def main():
                 if r.status not in (301, 302, 303, 307) or not loc:
                     print(f"  {issue}: resolver {r.status}")
                     continue
-                found = parse(pdf_text(urllib.request.urlopen(loc, timeout=300).read()), issue, date)
+                txt = pdf_text(urllib.request.urlopen(loc, timeout=300).read())
+                found = parse(txt, issue, date)
+                if os.environ.get("DEBUG") and k < 2:
+                    i0 = txt.find("פירוק")
+                    print("----- SAMPLE", issue, repr(txt[max(0, i0 - 1500): i0 + 1500]))
                 for x in found:
                     items[(x["hp"], x["type"], x["issue"])] = x
                 done.add(f)
