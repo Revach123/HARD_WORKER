@@ -1,0 +1,56 @@
+# שאלות שם ("מה השם הנכון של החברה") ברשימת "ממתין לאישור" - נפתרות מול רשם החברות / השותפויות (data.gov.il).
+# שם אחד בלבד מבין האפשרויות קיים ברשם (או מספר החברה שבשאלה מצביע על אחד מהם) -> תשובה ב-D1 (בלי לדרוס הכרעה קיימת).
+# אחרת השאלה נשארת פתוחה למפקח, והסיבה נרשמת ב-data/holdings/registry_name_questions.json.
+# רץ אחרי כל בניה של רשימת הסקירה; התשובות מוחלות בריצה הבאה שלה (review_apply).
+# Secrets: REVACH_TOKEN, CF_ACCOUNT_ID, CF_D1_TOKEN, PUSH_TOKEN.
+name: Registry name questions
+on:
+  workflow_run:
+    workflows: ["Holdings agent - review list"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "1 = בלי כתיבה ל-D1 (רק הדוח)"
+        required: false
+        default: "0"
+concurrency:
+  group: registry-name-questions
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  run:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          token: ${{ secrets.PUSH_TOKEN }}
+          sparse-checkout: |
+            scripts/company_ownership/registry_name_questions.py
+            data/holdings/registry_name_questions.json
+          sparse-checkout-cone-mode: false
+      - name: Fetch pending list
+        env:
+          T: ${{ secrets.REVACH_TOKEN }}
+        run: |
+          curl -sSfL --retry 3 -H "Authorization: Bearer $T" -H "Accept: application/vnd.github.raw" \
+            -o pending.json "https://api.github.com/repos/Revach123/Revach/contents/data/holdings/review/pending.json?ref=main"
+          python3 -c "import json; print(len(json.load(open('pending.json'))['reports']), 'reports')"
+      - name: Resolve name questions
+        env:
+          PENDING: pending.json
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_D1_TOKEN: ${{ secrets.CF_D1_TOKEN }}
+          DRY_RUN: ${{ github.event.inputs.dry_run || '0' }}
+        run: python3 scripts/company_ownership/registry_name_questions.py
+      - name: Push report
+        run: |
+          git config user.name "github-actions[bot]" && git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add --sparse data/holdings/registry_name_questions.json
+          git diff --cached --quiet && { echo "no change"; exit 0; }
+          git commit -q -m "registry name questions report [skip ci]"
+          for i in 1 2 3 4 5; do git push -q origin HEAD:main && exit 0; git pull -q --rebase origin main || git rebase --abort; sleep $((i*5)); done
+          exit 1
