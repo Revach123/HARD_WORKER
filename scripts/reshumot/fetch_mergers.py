@@ -35,8 +35,15 @@ def pdf_text(b):
 
 def clean(n):
     n = re.sub(r"\s+", " ", n).strip(" ,.;:-–|")
-    n = re.sub(r"^(?:ו|ה)?(?:\d+[.)]?\s+)", "", n)
-    return n
+    n = re.sub(r"\s+\.", ".", n)                                  # "ב .לוגיסטיקה" (pdftotext) -> "ב.לוגיסטיקה"
+    n = re.sub(r"^(?:החזקה|החזקות|שליטה)\s+ב(?:חברת\s+)?|^(?:ו|ה)?(?:\d+[.)]\s+)", "", n)
+    return n.strip()
+
+
+def partial(n):
+    """שם שנחתך בין שורות ("2025בע"מ", ")1983( בע"מ") - חסר את תחילתו"""
+    core = re.sub(r'בע"?מ|בע״מ|Ltd\.?|Inc\.?', "", n).strip(" ()")
+    return len(re.findall(r"[א-תA-Za-z]", core)) < 3
 
 
 def parse(text, issue, date):
@@ -53,15 +60,23 @@ def parse(text, issue, date):
             chunk = sec[line_start: max(end, m.end())]
             names = []
             # טבלה בשלוש עמודות (pdftotext -layout): תאים מופרדים ב-2+ רווחים; שם חברה = תא שמסתיים בצורת התאגדות
+            prev_cells = []
             for line in chunk.splitlines():
-                for cell in re.split(r"\s{2,}", line):
+                cells = [c for c in re.split(r"\s{2,}", line) if c.strip()]
+                for cell in cells:
                     cell = NO.sub("", cell)
                     e = ENT.search(cell)
                     if not e:
                         continue
                     n = clean(e.group(0))
-                    if 3 <= len(n) <= 120 and n not in names and not re.search(r"לפי\s+חוק|התשמ|ילקוט|עמ'|העיסוק", n):
+                    if partial(n) and prev_cells:       # המשך של השם מהשורה הקודמת (העמודה הצרה של השמות)
+                        cand = [c for c in prev_cells if not ENT.search(c) and len(c.strip()) <= 45]
+                        if cand:
+                            n = clean(cand[-1] + " " + n)
+                    if 3 <= len(n) <= 120 and n not in names and not partial(n) and \
+                            not re.search(r"לפי\s+חוק|התשמ|ילקוט|עמ'|העיסוק", n):
                         names.append(n)
+                prev_cells = cells
             if names:
                 out.append({"no": f"{m.group(1)}-{m.group(2)}", "issue": issue, "date": date, "decision": decision,
                             "companies": names[:30], "text": re.sub(r"\s+", " ", chunk)[:1200]})
@@ -76,7 +91,7 @@ def main():
         if n["type"] == "merger" and n.get("file"):
             want.setdefault(n["file"], (n["issue"], n["date"]))
     old = json.load(open(OUT, encoding="utf-8")) if os.path.exists(OUT) else {"issues_done": [], "mergers": []}
-    done = set(old.get("issues_done") or [])
+    done = set() if os.environ.get("REPARSE") == "1" else set(old.get("issues_done") or [])
     mergers = {(m["no"], m["issue"]): m for m in old.get("mergers") or []}
     todo = [f for f in want if f not in done][: int(os.environ.get("LIMIT", "400"))]
     print(f"{len(want)} חוברות עם הודעות מיזוג, {len(todo)} להורדה")
