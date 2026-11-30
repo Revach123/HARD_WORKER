@@ -16,5 +16,6 @@ jobs:
           for u in $URLS; do
             echo "=== $u"
             curl -sS -L -m 40 -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" -H "Accept-Language: he" -o /tmp/o -w "status=%{http_code} type=%{content_type} size=%{size_download}\n" "$u" || true
-            head -c 600 /tmp/o | tr -d '\0' | tr '\n' ' '; echo
+            if head -c 4 /tmp/o | grep -q "%PDF"; then sudo apt-get -qq install -y poppler-utils >/dev/null 2>&1 || true; pdfinfo /tmp/o | grep -E "Pages|Title|Creat"; pdftotext -f 1 -l 2 -layout /tmp/o - | head -60;
+            else head -c 600 /tmp/o | tr -d '\0' | tr '\n' ' '; echo; fi
           done
