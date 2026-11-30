@@ -11,7 +11,9 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          sparse-checkout: scripts/reshumot
+          sparse-checkout: |
+            scripts/reshumot
+            data/reshumot
       - name: Probe API
         run: |
           pip install -q playwright && python3 -m playwright install --with-deps chromium >/dev/null 2>&1

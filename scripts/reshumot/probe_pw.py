@@ -7,8 +7,15 @@ with sync_playwright() as pw:
     pg = ctx.new_page()
     pg.goto("https://reshumot.justice.gov.il/home", wait_until="networkidle", timeout=90000)
     print("cookies", [(c["domain"], c["name"]) for c in ctx.cookies()])
-    r = ctx.request.get(P, headers={"Referer": "https://reshumot.justice.gov.il/"}, max_redirects=0)
-    print("request.get", r.status, r.headers.get("location", "")[:150], r.headers.get("content-type"), r.body()[:80])
+    import json, urllib.parse
+    notices = json.load(open("data/reshumot/notices.json", encoding="utf-8"))["notices"]
+    files = [P] + ["https://api.justice.gov.il/reshumot/resolver?path=" + urllib.parse.quote(n["file"].lstrip("/")) + "&download=true"
+                   for n in notices if n["type"] == "merger"][:3] + \
+        ["https://api.justice.gov.il/reshumot/resolver?path=" + urllib.parse.quote(n["file"].lstrip("/")) + "&download=true"
+         for n in notices if n["type"] == "merger" and n["date"] < "2025-06-01"][:3]
+    for u in files:
+        r = ctx.request.get(u, headers={"Referer": "https://reshumot.justice.gov.il/"}, max_redirects=0)
+        print("request.get", u[-70:], r.status, r.headers.get("location", "")[:110], r.body()[:50])
     try:
         with pg.expect_download(timeout=60000) as dl:
             pg.evaluate(f"window.location.href = {P!r}")
