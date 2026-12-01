@@ -3,8 +3,8 @@
   "publication": {
    "beneficialAssocComment": [],
    "beneficialAssocTypeCode": "",
-   "category": "A",
-   "consolidatedFlag": "T",
+   "category": "C",
+   "consolidatedFlag": "",
    "correcteeDate": 0,
    "correcteeId": "",
    "correctorId": "",
@@ -12,25 +12,22 @@
    "deleteeId": "",
    "deletorId": "",
    "formRevision": null,
-   "notificationId": "ZA01-000000000SZ55",
-   "notificationSubmitter": "DSM-Firmenich AG",
-   "notificationSubmitterId": "DSMFIR",
+   "notificationId": "ZA03-000000000SYZ7",
+   "notificationSubmitter": "Amrize Ltd",
+   "notificationSubmitterId": "AMRZ",
    "onBehalfFlag": "",
-   "publicationDate": 20261128,
-   "purchaseTotalVotingRate": 5.156,
+   "publicationDate": 20261201,
+   "purchaseTotalVotingRate": 3.016,
    "relationComment": [],
    "relationTypeCode": "",
-   "saleTotalVotingRate": 0.236,
+   "saleTotalVotingRate": 0.0,
    "sesta20Flag": "T",
    "submitterComment": [],
-   "transactionDate": 20261125,
+   "transactionDate": 20261124,
    "transferDate": 0,
-   "triggerComment": [
-    "The obligation to notify was triggered by an acquisition of collateral (Share Position Obligation). With Recommendations of the Disclosure Office dated 15 July 2016, 17 June 2019, 8 July 2022 and 11 July 2025, BlackRock, Inc. was granted easing provisions from the obligation to disclose the direct shareholders according to Article 120 para. 1 FinMIA in conjunction with Article 11 let. b and Article 22 para. 1 let. e and para. 3 FinMIO-FINMA when disclosing holdings according to Article 18 para. 1 and 4 FinMIO-FINMA. However, collective investment schemes within the meaning of Article 18 para. 2 let. a FinMIO-FINMA that hold individually 3% or more of the voting rights of the relevant issuer will be mentioned in the relevant disclosure notification. Any person shall, at his/her request and without prove of interest, receive information about the direct shareholders within the meaning of Article 11 let. b an Article 22 para. 1 let. e and para. 3 FinMIO-FINMA.  Such request has to be addressed via email to the Disclosure Office: disclosure-office@six-group.com. The information will be provided in electronic format with a reference date not older than one month.  The easing provisions are granted until 15 July 2028."
-   ],
+   "triggerComment": [],
    "triggerTypeCodes": [
-    20,
-    27
+    21
    ],
    "swxListed": "T",
    "belowThresholdVotingRate": 0.0
@@ -40,13 +37,17 @@
   "groupRepresentative": "",
   "contactPerson": "",
   "beneficialNames": [
-   "BlackRock, Inc."
+   "Artisan Partners Funds, Inc."
   ],
   "beneficialAddrs": [
-   "BlackRock, Inc., New York, US"
+   "Artisan Partners Funds, Inc., Madison, WI, US"
   ],
-  "shareholderNames": [],
-  "shareholderAddrs": [],
+  "shareholderNames": [
+   "Artisan International Value Fund"
+  ],
+  "shareholderAddrs": [
+   "Artisan International Value Fund"
+  ],
   "positionsEquity": [
    {
     "deliveryTypeCode": "",
@@ -56,527 +57,11 @@
     "isin": "",
     "issuerName": "",
     "legalTransactionTypeCode": 0,
-    "notificationId": "ZA01-000000000SZ55",
-    "positionSize": "11787622",
+    "notificationId": "ZA03-000000000SYZ7",
+    "positionSize": "17096693",
     "positionSubCategory": "E",
-    "positionVotesCount": "11787622",
-    "positionVotingRate": "4.648",
-    "returnChooserTypeCode": 0,
-    "returnDate": "",
-    "securityTypeCode": "1",
-    "subscriptionRatio": ""
-   }
-  ],
-  "positionsRights": [
-   {
-    "deliveryTypeCode": "",
-    "exerciseDate": "",
-    "exercisePrice": "",
-    "furtherConditions": [
-     "Contracts for difference issued by Barclays on DSM FIRMENICH AG"
-    ],
-    "isin": "CH1216478797",
-    "issuerName": "",
-    "legalTransactionTypeCode": 0,
-    "notificationId": "ZA01-000000000SZ55",
-    "positionSize": "12986",
-    "positionSubCategory": "R",
-    "positionVotesCount": "12986",
-    "positionVotingRate": ".005",
-    "returnChooserTypeCode": 0,
-    "returnDate": "",
-    "securityTypeCode": "22",
-    "subscriptionRatio": ""
-   },
-   {
-    "deliveryTypeCode": "",
-    "exerciseDate": "",
-    "exercisePrice": "",
-    "furtherConditions": [
-     "Contracts for difference issued by Citigroup on DSM FIRMENICH AG"
-    ],
-    "isin": "CH1216478797",
-    "issuerName": "",
-    "legalTransactionTypeCode": 0,
-    "notificationId": "ZA01-000000000SZ55",
-    "positionSize": "2645",
-    "positionSubCategory": "R",
-    "positionVotesCount": "2645",
-    "positionVotingRate": ".001",
-    "returnChooserTypeCode": 0,
-    "returnDate": "",
-    "securityTypeCode": "22",
-    "subscriptionRatio": ""
-   },
-   {
-    "deliveryTypeCode": "",
-    "exerciseDate": "",
-    "exercisePrice": "",
-    "furtherConditions": [
-     "Contracts for difference issued by Goldman Sachs on DSM FIRMENICH AG"
-    ],
-    "isin": "CH1216478797",
-    "issuerName": "",
-    "legalTransactionTypeCode": 0,
-    "notificationId": "ZA01-000000000SZ55",
-    "positionSize": "609",
-    "positionSubCategory": "R",
-    "positionVotesCount": "609",
-    "positionVotingRate": "0",
-    "returnChooserTypeCode": 0,
-    "returnDate": "",
-    "securityTypeCode": "22",
-    "subscriptionRatio": ""
-   },
-   {
-    "deliveryTypeCode": "",
-    "exerciseDate": "",
-    "exercisePrice": "",
-    "furtherConditions": [
-     "Contracts for difference issued by JP Morgan on DSM FIRMENICH AG"
-    ],
-    "isin": "CH1216478797",
-    "issuerName": "",
-    "legalTransactionTypeCode": 0,
-    "notificationId": "ZA01-000000000SZ55",
-    "positionSize": "30606",
-    "positionSubCategory": "R",
-    "positionVotesCount": "30606",
-    "positionVotingRate": ".012",
-    "returnChooserTypeCode": 0,
-    "returnDate": "",
-    "securityTypeCode": "22",
-    "subscriptionRatio": ""
-   },
-   {
-    "deliveryTypeCode": "",
-    "exerciseDate": "",
-    "exercisePrice": "",
-    "furtherConditions": [
-     "Contracts for difference issued by Merrill Lynch on DSM FIRMENICH AG"
-    ],
-    "isin": "CH1216478797",
-    "issuerName": "",
-    "legalTransactionTypeCode": 0,
-    "notificationId": "ZA01-000000000SZ55",
-    "positionSize": "120",
-    "positionSubCategory": "R",
-    "positionVotesCount": "120",
-    "positionVotingRate": "0",
-    "returnChooserTypeCode": 0,
-    "returnDate": "",
-    "securityTypeCode": "22",
-    "subscriptionRatio": ""
-   },
-   {
-    "deliveryTypeCode": "",
-    "exerciseDate": "",
-    "exercisePrice": "",
-    "furtherConditions": [
-     "Contracts for difference issued by Morgan Stanley on DSM FIRMENICH AG"
-    ],
-    "isin": "CH1216478797",
-    "issuerName": "",
-    "legalTransactionTypeCode": 0,
-    "notificationId": "ZA01-000000000SZ55",
-    "positionSize": "1399",
-    "positionSubCategory": "R",
-    "positionVotesCount": "1399",
-    "positionVotingRate": ".001",
-    "returnChooserTypeCode": 0,
-    "returnDate": "",
-    "securityTypeCode": "22",
-    "subscriptionRatio": ""
-   },
-   {
-    "deliveryTypeCode": "",
-    "exerciseDate": "",
-    "exercisePrice": "",
-    "furtherConditions": [
-     "Contracts for difference issued by UBS on DSM FIRMENICH AG"
-    ],
-    "isin": "CH1216478797",
-    "issuerName": "",
-    "legalTransactionTypeCode": 0,
-    "notificationId": "ZA01-000000000SZ55",
-    "positionSize": "1196",
-    "positionSubCategory": "R",
-    "positionVotesCount": "1196",
-    "positionVotingRate": "0",
-    "returnChooserTypeCode": 0,
-    "returnDate": "",
-    "securityTypeCode": "22",
-    "subscriptionRatio": ""
-   },
-   {
-    "deliveryTypeCode": "",
-    "exerciseDate": "",
-    "exercisePrice": "",
-    "furtherConditions": [
-     "Contracts for difference issued by HSBC on DSM FIRMENICH AG"
-    ],
-    "isin": "CH1216478797",
-    "issuerName": "",
-    "legalTransactionTypeCode": 0,
-    "notificationId": "ZA01-000000000SZ55",
-    "positionSize": "208",
-    "positionSubCategory": "R",
-    "positionVotesCount": "208",
-    "positionVotingRate": "0",
-    "returnChooserTypeCode": 0,
-    "returnDate": "",
-    "securityTypeCode": "22",
-    "subscriptionRatio": ""
-   },
-   {
-    "deliveryTypeCode": "",
-    "exerciseDate": "",
-    "exercisePrice": "",
-    "furtherConditions": [
-     "Contracts for difference issued by BNP Paribas on DSM FIRMENICH AG"
-    ],
-    "isin": "CH1216478797",
-    "issuerName": "",
-    "legalTransactionTypeCode": 0,
-    "notificationId": "ZA01-000000000SZ55",
-    "positionSize": "334",
-    "positionSubCategory": "R",
-    "positionVotesCount": "334",
-    "positionVotingRate": "0",
-    "returnChooserTypeCode": 0,
-    "returnDate": "",
-    "securityTypeCode": "22",
-    "subscriptionRatio": ""
-   },
-   {
-    "deliveryTypeCode": "",
-    "exerciseDate": "",
-    "exercisePrice": "",
-    "furtherConditions": [
-     "Contracts for difference issued by Societe Generale on DSM FIRMENICH AG"
-    ],
-    "isin": "CH1216478797",
-    "issuerName": "",
-    "legalTransactionTypeCode": 0,
-    "notificationId": "ZA01-000000000SZ55",
-    "positionSize": "5301",
-    "positionSubCategory": "R",
-    "positionVotesCount": "5301",
-    "positionVotingRate": ".002",
-    "returnChooserTypeCode": 0,
-    "returnDate": "",
-    "securityTypeCode": "22",
-    "subscriptionRatio": ""
-   }
-  ],
-  "positionsLending": [],
-  "positionsLendingEquity": [
-   {
-    "deliveryTypeCode": "",
-    "exerciseDate": "",
-    "exercisePrice": "",
-    "furtherConditions": [],
-    "isin": "",
-    "issuerName": "",
-    "legalTransactionTypeCode": 3,
-    "notificationId": "ZA01-000000000SZ55",
-    "positionSize": "369648",
-    "positionSubCategory": "Q",
-    "positionVotesCount": "369648",
-    "positionVotingRate": ".146",
-    "returnChooserTypeCode": 5,
-    "returnDate": "",
-    "securityTypeCode": "1",
-    "subscriptionRatio": ""
-   }
-  ],
-  "positionsLendingRights": [],
-  "positionsSale": [
-   {
-    "deliveryTypeCode": "",
-    "exerciseDate": "",
-    "exercisePrice": "",
-    "furtherConditions": [
-     "Contracts for difference issued by Barclays on DSM FIRMENICH AG"
-    ],
-    "isin": "CH1216478797",
-    "issuerName": "",
-    "legalTransactionTypeCode": 0,
-    "notificationId": "ZA01-000000000SZ55",
-    "positionSize": "89751",
-    "positionSubCategory": "S",
-    "positionVotesCount": "89751",
-    "positionVotingRate": ".035",
-    "returnChooserTypeCode": 0,
-    "returnDate": "",
-    "securityTypeCode": "62",
-    "subscriptionRatio": ""
-   },
-   {
-    "deliveryTypeCode": "",
-    "exerciseDate": "",
-    "exercisePrice": "",
-    "furtherConditions": [
-     "Contracts for difference issued by Citigroup on DSM FIRMENICH AG"
-    ],
-    "isin": "CH1216478797",
-    "issuerName": "",
-    "legalTransactionTypeCode": 0,
-    "notificationId": "ZA01-000000000SZ55",
-    "positionSize": "6985",
-    "positionSubCategory": "S",
-    "positionVotesCount": "6985",
-    "positionVotingRate": ".003",
-    "returnChooserTypeCode": 0,
-    "returnDate": "",
-    "securityTypeCode": "62",
-    "subscriptionRatio": ""
-   },
-   {
-    "deliveryTypeCode": "",
-    "exerciseDate": "",
-    "exercisePrice": "",
-    "furtherConditions": [
-     "Contracts for difference issued by Goldman Sachs on DSM FIRMENICH AG"
-    ],
-    "isin": "CH1216478797",
-    "issuerName": "",
-    "legalTransactionTypeCode": 0,
-    "notificationId": "ZA01-000000000SZ55",
-    "positionSize": "62119",
-    "positionSubCategory": "S",
-    "positionVotesCount": "62119",
-    "positionVotingRate": ".024",
-    "returnChooserTypeCode": 0,
-    "returnDate": "",
-    "securityTypeCode": "62",
-    "subscriptionRatio": ""
-   },
-   {
-    "deliveryTypeCode": "",
-    "exerciseDate": "",
-    "exercisePrice": "",
-    "furtherConditions": [
-     "Contracts for difference issued by JP Morgan on DSM FIRMENICH AG"
-    ],
-    "isin": "CH1216478797",
-    "issuerName": "",
-    "legalTransactionTypeCode": 0,
-    "notificationId": "ZA01-000000000SZ55",
-    "positionSize": "12595",
-    "positionSubCategory": "S",
-    "positionVotesCount": "12595",
-    "positionVotingRate": ".005",
-    "returnChooserTypeCode": 0,
-    "returnDate": "",
-    "securityTypeCode": "62",
-    "subscriptionRatio": ""
-   },
-   {
-    "deliveryTypeCode": "",
-    "exerciseDate": "",
-    "exercisePrice": "",
-    "furtherConditions": [
-     "Contracts for difference issued by Merrill Lynch on DSM FIRMENICH AG"
-    ],
-    "isin": "CH1216478797",
-    "issuerName": "",
-    "legalTransactionTypeCode": 0,
-    "notificationId": "ZA01-000000000SZ55",
-    "positionSize": "50371",
-    "positionSubCategory": "S",
-    "positionVotesCount": "50371",
-    "positionVotingRate": ".02",
-    "returnChooserTypeCode": 0,
-    "returnDate": "",
-    "securityTypeCode": "62",
-    "subscriptionRatio": ""
-   },
-   {
-    "deliveryTypeCode": "",
-    "exerciseDate": "",
-    "exercisePrice": "",
-    "furtherConditions": [
-     "Contracts for difference issued by Morgan Stanley on DSM FIRMENICH AG"
-    ],
-    "isin": "CH1216478797",
-    "issuerName": "",
-    "legalTransactionTypeCode": 0,
-    "notificationId": "ZA01-000000000SZ55",
-    "positionSize": "42380",
-    "positionSubCategory": "S",
-    "positionVotesCount": "42380",
-    "positionVotingRate": ".017",
-    "returnChooserTypeCode": 0,
-    "returnDate": "",
-    "securityTypeCode": "62",
-    "subscriptionRatio": ""
-   },
-   {
-    "deliveryTypeCode": "",
-    "exerciseDate": "",
-    "exercisePrice": "",
-    "furtherConditions": [
-     "Contracts for difference issued by UBS on DSM FIRMENICH AG"
-    ],
-    "isin": "CH1216478797",
-    "issuerName": "",
-    "legalTransactionTypeCode": 0,
-    "notificationId": "ZA01-000000000SZ55",
-    "positionSize": "62",
-    "positionSubCategory": "S",
-    "positionVotesCount": "62",
-    "positionVotingRate": "0",
-    "returnChooserTypeCode": 0,
-    "returnDate": "",
-    "securityTypeCode": "62",
-    "subscriptionRatio": ""
-   },
-   {
-    "deliveryTypeCode": "",
-    "exerciseDate": "",
-    "exercisePrice": "",
-    "furtherConditions": [
-     "Contracts for difference issued by HSBC on DSM FIRMENICH AG"
-    ],
-    "isin": "CH1216478797",
-    "issuerName": "",
-    "legalTransactionTypeCode": 0,
-    "notificationId": "ZA01-000000000SZ55",
-    "positionSize": "146051",
-    "positionSubCategory": "S",
-    "positionVotesCount": "146051",
-    "positionVotingRate": ".058",
-    "returnChooserTypeCode": 0,
-    "returnDate": "",
-    "securityTypeCode": "62",
-    "subscriptionRatio": ""
-   },
-   {
-    "deliveryTypeCode": "",
-    "exerciseDate": "",
-    "exercisePrice": "",
-    "furtherConditions": [
-     "Contracts for difference issued by BNP Paribas on DSM FIRMENICH AG"
-    ],
-    "isin": "CH1216478797",
-    "issuerName": "",
-    "legalTransactionTypeCode": 0,
-    "notificationId": "ZA01-000000000SZ55",
-    "positionSize": "160597",
-    "positionSubCategory": "S",
-    "positionVotesCount": "160597",
-    "positionVotingRate": ".063",
-    "returnChooserTypeCode": 0,
-    "returnDate": "",
-    "securityTypeCode": "62",
-    "subscriptionRatio": ""
-   },
-   {
-    "deliveryTypeCode": "",
-    "exerciseDate": "",
-    "exercisePrice": "",
-    "furtherConditions": [
-     "Contracts for difference issued by Societe Generale on DSM FIRMENICH AG"
-    ],
-    "isin": "CH1216478797",
-    "issuerName": "",
-    "legalTransactionTypeCode": 0,
-    "notificationId": "ZA01-000000000SZ55",
-    "positionSize": "28947",
-    "positionSubCategory": "S",
-    "positionVotesCount": "28947",
-    "positionVotingRate": ".011",
-    "returnChooserTypeCode": 0,
-    "returnDate": "",
-    "securityTypeCode": "62",
-    "subscriptionRatio": ""
-   }
-  ],
-  "positionsTender": [],
-  "positionsDiscretionaryVoting": [
-   {
-    "deliveryTypeCode": "",
-    "exerciseDate": "",
-    "exercisePrice": "",
-    "furtherConditions": [],
-    "isin": "",
-    "issuerName": "",
-    "legalTransactionTypeCode": 0,
-    "notificationId": "ZA01-000000000SZ55",
-    "positionSize": "",
-    "positionSubCategory": "V",
-    "positionVotesCount": "1234365",
-    "positionVotingRate": ".487",
-    "returnChooserTypeCode": 0,
-    "returnDate": "",
-    "securityTypeCode": "",
-    "subscriptionRatio": ""
-   }
-  ]
- },
- {
-  "publication": {
-   "beneficialAssocComment": [],
-   "beneficialAssocTypeCode": "",
-   "category": "A",
-   "consolidatedFlag": "T",
-   "correcteeDate": 0,
-   "correcteeId": "",
-   "correctorId": "",
-   "deleteeDate": 0,
-   "deleteeId": "",
-   "deletorId": "",
-   "formRevision": null,
-   "notificationId": "ZA01-000000000SZ47",
-   "notificationSubmitter": "ARYZTA AG",
-   "notificationSubmitterId": "ARYZ",
-   "onBehalfFlag": "",
-   "publicationDate": 20261127,
-   "purchaseTotalVotingRate": 3.106,
-   "relationComment": [],
-   "relationTypeCode": "",
-   "saleTotalVotingRate": 0.387,
-   "sesta20Flag": "T",
-   "submitterComment": [],
-   "transactionDate": 20261125,
-   "transferDate": 0,
-   "triggerComment": [
-    "The obligation to notify was triggered by an acquisition of collateral (Acquisition and Share Position Obligation). With Recommendations of the Disclosure Office dated 15 July 2016, 17 June 2019, 8 July 2022 and 11 July 2025, BlackRock, Inc. was granted easing provisions from the obligation to disclose the direct shareholders according to Article 120 para. 1 FinMIA in conjunction with Article 11 let. b and Article 22 para. 1 let. e and para. 3 FinMIO-FINMA when disclosing holdings according to Article 18 para. 1 and 4 FinMIO-FINMA. However, collective investment schemes within the meaning of Article 18 para. 2 let. a FinMIO-FINMA that hold individually 3% or more of the voting rights of the relevant issuer will be mentioned in the relevant disclosure notification. Any person shall, at his/her request and without prove of interest, receive information about the direct shareholders within the meaning of Article 11 let. b an Article 22 para. 1 let. e and para. 3 FinMIO-FINMA.  Such request has to be addressed via email to the Disclosure Office: disclosure-office@six-group.com. The information will be provided in electronic format with a reference date not older than one month.  The easing provisions are granted until 15 July 2028."
-   ],
-   "triggerTypeCodes": [
-    20,
-    27
-   ],
-   "swxListed": "T",
-   "belowThresholdVotingRate": 0.0
-  },
-  "belowThresholdVotingRate": 0.0,
-  "showHistoryFlag": "T",
-  "groupRepresentative": "",
-  "contactPerson": "",
-  "beneficialNames": [
-   "BlackRock, Inc."
-  ],
-  "beneficialAddrs": [
-   "BlackRock, Inc., New York, US"
-  ],
-  "shareholderNames": [],
-  "shareholderAddrs": [],
-  "positionsEquity": [
-   {
-    "deliveryTypeCode": "",
-    "exerciseDate": "",
-    "exercisePrice": "",
-    "furtherConditions": [],
-    "isin": "",
-    "issuerName": "",
-    "legalTransactionTypeCode": 0,
-    "notificationId": "ZA01-000000000SZ47",
-    "positionSize": "678445",
-    "positionSubCategory": "E",
-    "positionVotesCount": "678445",
-    "positionVotingRate": "2.733",
+    "positionVotesCount": "17096693",
+    "positionVotingRate": "3.016",
     "returnChooserTypeCode": 0,
     "returnDate": "",
     "securityTypeCode": "1",
@@ -585,7 +70,58 @@
   ],
   "positionsRights": [],
   "positionsLending": [],
-  "positionsLendingEquity": [
+  "positionsLendingEquity": [],
+  "positionsLendingRights": [],
+  "positionsSale": [],
+  "positionsTender": [],
+  "positionsDiscretionaryVoting": []
+ },
+ {
+  "publication": {
+   "beneficialAssocComment": [],
+   "beneficialAssocTypeCode": "",
+   "category": "C",
+   "consolidatedFlag": "",
+   "correcteeDate": 0,
+   "correcteeId": "",
+   "correctorId": "",
+   "deleteeDate": 0,
+   "deleteeId": "",
+   "deletorId": "",
+   "formRevision": null,
+   "notificationId": "ZA03-000000000SZ63",
+   "notificationSubmitter": "Cembra Money Bank AG",
+   "notificationSubmitterId": "CEMBRA",
+   "onBehalfFlag": "",
+   "publicationDate": 20261201,
+   "purchaseTotalVotingRate": 3.006,
+   "relationComment": [],
+   "relationTypeCode": "",
+   "saleTotalVotingRate": 0.0,
+   "sesta20Flag": "T",
+   "submitterComment": [],
+   "transactionDate": 20261123,
+   "transferDate": 0,
+   "triggerComment": [],
+   "triggerTypeCodes": [
+    21
+   ],
+   "swxListed": "T",
+   "belowThresholdVotingRate": 0.0
+  },
+  "belowThresholdVotingRate": 0.0,
+  "showHistoryFlag": "T",
+  "groupRepresentative": "",
+  "contactPerson": "",
+  "beneficialNames": [
+   "Swisscanto Fondsleitung AG"
+  ],
+  "beneficialAddrs": [
+   "Swisscanto Fondsleitung AG, Zürich, CH"
+  ],
+  "shareholderNames": [],
+  "shareholderAddrs": [],
+  "positionsEquity": [
    {
     "deliveryTypeCode": "",
     "exerciseDate": "",
@@ -593,202 +129,25 @@
     "furtherConditions": [],
     "isin": "",
     "issuerName": "",
-    "legalTransactionTypeCode": 3,
-    "notificationId": "ZA01-000000000SZ47",
-    "positionSize": "37765",
-    "positionSubCategory": "Q",
-    "positionVotesCount": "37765",
-    "positionVotingRate": ".152",
-    "returnChooserTypeCode": 5,
+    "legalTransactionTypeCode": 0,
+    "notificationId": "ZA03-000000000SZ63",
+    "positionSize": "901891",
+    "positionSubCategory": "E",
+    "positionVotesCount": "901891",
+    "positionVotingRate": "3.006",
+    "returnChooserTypeCode": 0,
     "returnDate": "",
     "securityTypeCode": "1",
     "subscriptionRatio": ""
    }
   ],
+  "positionsRights": [],
+  "positionsLending": [],
+  "positionsLendingEquity": [],
   "positionsLendingRights": [],
-  "positionsSale": [
-   {
-    "deliveryTypeCode": "",
-    "exerciseDate": "",
-    "exercisePrice": "",
-    "furtherConditions": [
-     "Contracts for difference issued by Barclays on ARYZTA AG"
-    ],
-    "isin": "CH1425684714",
-    "issuerName": "",
-    "legalTransactionTypeCode": 0,
-    "notificationId": "ZA01-000000000SZ47",
-    "positionSize": "3756",
-    "positionSubCategory": "S",
-    "positionVotesCount": "3756",
-    "positionVotingRate": ".015",
-    "returnChooserTypeCode": 0,
-    "returnDate": "",
-    "securityTypeCode": "62",
-    "subscriptionRatio": ""
-   },
-   {
-    "deliveryTypeCode": "",
-    "exerciseDate": "",
-    "exercisePrice": "",
-    "furtherConditions": [
-     "Contracts for difference issued by Goldman Sachs on ARYZTA AG"
-    ],
-    "isin": "CH1425684714",
-    "issuerName": "",
-    "legalTransactionTypeCode": 0,
-    "notificationId": "ZA01-000000000SZ47",
-    "positionSize": "19529",
-    "positionSubCategory": "S",
-    "positionVotesCount": "19529",
-    "positionVotingRate": ".079",
-    "returnChooserTypeCode": 0,
-    "returnDate": "",
-    "securityTypeCode": "62",
-    "subscriptionRatio": ""
-   },
-   {
-    "deliveryTypeCode": "",
-    "exerciseDate": "",
-    "exercisePrice": "",
-    "furtherConditions": [
-     "Contracts for difference issued by Merrill Lynch on ARYZTA AG"
-    ],
-    "isin": "CH1425684714",
-    "issuerName": "",
-    "legalTransactionTypeCode": 0,
-    "notificationId": "ZA01-000000000SZ47",
-    "positionSize": "2642",
-    "positionSubCategory": "S",
-    "positionVotesCount": "2642",
-    "positionVotingRate": ".011",
-    "returnChooserTypeCode": 0,
-    "returnDate": "",
-    "securityTypeCode": "62",
-    "subscriptionRatio": ""
-   },
-   {
-    "deliveryTypeCode": "",
-    "exerciseDate": "",
-    "exercisePrice": "",
-    "furtherConditions": [
-     "Contracts for difference issued by Morgan Stanley on ARYZTA AG"
-    ],
-    "isin": "CH1425684714",
-    "issuerName": "",
-    "legalTransactionTypeCode": 0,
-    "notificationId": "ZA01-000000000SZ47",
-    "positionSize": "57399",
-    "positionSubCategory": "S",
-    "positionVotesCount": "57399",
-    "positionVotingRate": ".231",
-    "returnChooserTypeCode": 0,
-    "returnDate": "",
-    "securityTypeCode": "62",
-    "subscriptionRatio": ""
-   },
-   {
-    "deliveryTypeCode": "",
-    "exerciseDate": "",
-    "exercisePrice": "",
-    "furtherConditions": [
-     "Contracts for difference issued by UBS on ARYZTA AG"
-    ],
-    "isin": "CH1425684714",
-    "issuerName": "",
-    "legalTransactionTypeCode": 0,
-    "notificationId": "ZA01-000000000SZ47",
-    "positionSize": "4140",
-    "positionSubCategory": "S",
-    "positionVotesCount": "4140",
-    "positionVotingRate": ".017",
-    "returnChooserTypeCode": 0,
-    "returnDate": "",
-    "securityTypeCode": "62",
-    "subscriptionRatio": ""
-   },
-   {
-    "deliveryTypeCode": "",
-    "exerciseDate": "",
-    "exercisePrice": "",
-    "furtherConditions": [
-     "Contracts for difference issued by HSBC on ARYZTA AG"
-    ],
-    "isin": "CH1425684714",
-    "issuerName": "",
-    "legalTransactionTypeCode": 0,
-    "notificationId": "ZA01-000000000SZ47",
-    "positionSize": "1768",
-    "positionSubCategory": "S",
-    "positionVotesCount": "1768",
-    "positionVotingRate": ".007",
-    "returnChooserTypeCode": 0,
-    "returnDate": "",
-    "securityTypeCode": "62",
-    "subscriptionRatio": ""
-   },
-   {
-    "deliveryTypeCode": "",
-    "exerciseDate": "",
-    "exercisePrice": "",
-    "furtherConditions": [
-     "Contracts for difference issued by BNP Paribas on ARYZTA AG"
-    ],
-    "isin": "CH1425684714",
-    "issuerName": "",
-    "legalTransactionTypeCode": 0,
-    "notificationId": "ZA01-000000000SZ47",
-    "positionSize": "5661",
-    "positionSubCategory": "S",
-    "positionVotesCount": "5661",
-    "positionVotingRate": ".023",
-    "returnChooserTypeCode": 0,
-    "returnDate": "",
-    "securityTypeCode": "62",
-    "subscriptionRatio": ""
-   },
-   {
-    "deliveryTypeCode": "",
-    "exerciseDate": "",
-    "exercisePrice": "",
-    "furtherConditions": [
-     "Contracts for difference issued by Societe Generale on ARYZTA AG"
-    ],
-    "isin": "CH1425684714",
-    "issuerName": "",
-    "legalTransactionTypeCode": 0,
-    "notificationId": "ZA01-000000000SZ47",
-    "positionSize": "911",
-    "positionSubCategory": "S",
-    "positionVotesCount": "911",
-    "positionVotingRate": ".004",
-    "returnChooserTypeCode": 0,
-    "returnDate": "",
-    "securityTypeCode": "62",
-    "subscriptionRatio": ""
-   }
-  ],
+  "positionsSale": [],
   "positionsTender": [],
-  "positionsDiscretionaryVoting": [
-   {
-    "deliveryTypeCode": "",
-    "exerciseDate": "",
-    "exercisePrice": "",
-    "furtherConditions": [],
-    "isin": "",
-    "issuerName": "",
-    "legalTransactionTypeCode": 0,
-    "notificationId": "ZA01-000000000SZ47",
-    "positionSize": "",
-    "positionSubCategory": "V",
-    "positionVotesCount": "92669",
-    "positionVotingRate": ".373",
-    "returnChooserTypeCode": 0,
-    "returnDate": "",
-    "securityTypeCode": "",
-    "subscriptionRatio": ""
-   }
-  ]
+  "positionsDiscretionaryVoting": []
  },
  {
   "publication": {
@@ -803,24 +162,24 @@
    "deleteeId": "",
    "deletorId": "",
    "formRevision": null,
-   "notificationId": "ZA01-000000000SZ05",
+   "notificationId": "ZA01-000000000SZ96",
    "notificationSubmitter": "DocMorris AG",
    "notificationSubmitterId": "ZURROSE",
    "onBehalfFlag": "",
-   "publicationDate": 20261127,
-   "purchaseTotalVotingRate": 8.521,
+   "publicationDate": 20261201,
+   "purchaseTotalVotingRate": 8.427,
    "relationComment": [],
    "relationTypeCode": "",
-   "saleTotalVotingRate": 3.956,
+   "saleTotalVotingRate": 3.786,
    "sesta20Flag": "T",
    "submitterComment": [],
-   "transactionDate": 20261120,
+   "transactionDate": 20261125,
    "transferDate": 0,
    "triggerComment": [
     "With recommendations of the Disclosure Office dated 11 August 2016, 8 August 2019, 29 July 2022 and 11 August 2025, JPMorgan Chase & Co. was granted easing provisions from the obligation to disclose the direct shareholders according to Article 120 para. 1 FinMIA in conjunction with Article 11 lit. b and Article 22 para. 1 lit. e and para. 3 FinMIO-FINMA when disclosing holdings according to Article 18 para. 1 and 4 FinMIO-FINMA. However, collective investment schemes within the meaning of Article 18 para. 2 lit. a FinMIO-FINMA that hold individually hold 3% or more of the voting rights of the relevant issuer will be mentioned in the relevant disclosure notification. Any person shall, upon request and without proof of interest, receive information about the direct shareholders within the meaning of Article 11 lit. b and Article 22 para. 1 lit. e and para. 3 FinMIO-FINMA. Such requests must be addressed via email to the Disclosure Office: disclosure-office@six-group.com. The information will be provided within five trading days from receipt of the relevant request by JPMorgan Chase & Co and will be delivered in electronic format with a reference date not older than one month. The easing provisions are granted until 11 August 2028."
    ],
    "triggerTypeCodes": [
-    21,
+    22,
     24,
     20
    ],
@@ -839,11 +198,13 @@
   ],
   "shareholderNames": [
    "J.P. Morgan Securities plc",
-   "J.P. Morgan Securities LLC"
+   "J.P. Morgan Securities LLC",
+   "J.P. Morgan SE"
   ],
   "shareholderAddrs": [
    "J.P. Morgan Securities plc, London, GB",
-   "J.P. Morgan Securities LLC, New York, US"
+   "J.P. Morgan Securities LLC, New York, US",
+   "J.P. Morgan SE, Frankfurt, DE"
   ],
   "positionsEquity": [
    {
@@ -854,11 +215,11 @@
     "isin": "",
     "issuerName": "",
     "legalTransactionTypeCode": 0,
-    "notificationId": "ZA01-000000000SZ05",
-    "positionSize": "2259837",
+    "notificationId": "ZA01-000000000SZ96",
+    "positionSize": "2305903",
     "positionSubCategory": "E",
-    "positionVotesCount": "2259837",
-    "positionVotingRate": "4.185",
+    "positionVotesCount": "2305903",
+    "positionVotingRate": "4.27",
     "returnChooserTypeCode": 0,
     "returnDate": "",
     "securityTypeCode": "1",
@@ -871,16 +232,16 @@
     "exerciseDate": "",
     "exercisePrice": "",
     "furtherConditions": [
-     "Exercise period: 30/11/2026 - 17/06/2032"
+     "Exercise period: 30/11/2026 - 14/06/2032"
     ],
     "isin": "CH0042615283",
     "issuerName": "",
     "legalTransactionTypeCode": 0,
-    "notificationId": "ZA01-000000000SZ05",
-    "positionSize": "1289443",
+    "notificationId": "ZA01-000000000SZ96",
+    "positionSize": "1253542",
     "positionSubCategory": "R",
-    "positionVotesCount": "1289443",
-    "positionVotingRate": "2.388",
+    "positionVotesCount": "1253542",
+    "positionVotingRate": "2.321",
     "returnChooserTypeCode": 0,
     "returnDate": "",
     "securityTypeCode": "21",
@@ -896,11 +257,11 @@
     "isin": "CH1314941399",
     "issuerName": "",
     "legalTransactionTypeCode": 0,
-    "notificationId": "ZA01-000000000SZ05",
-    "positionSize": "329090",
+    "notificationId": "ZA01-000000000SZ96",
+    "positionSize": "268368",
     "positionSubCategory": "R",
-    "positionVotesCount": "329090",
-    "positionVotingRate": ".609",
+    "positionVotesCount": "268368",
+    "positionVotingRate": ".497",
     "returnChooserTypeCode": 0,
     "returnDate": "",
     "securityTypeCode": "23",
@@ -916,7 +277,7 @@
     "isin": "CH1598620149",
     "issuerName": "",
     "legalTransactionTypeCode": 0,
-    "notificationId": "ZA01-000000000SZ05",
+    "notificationId": "ZA01-000000000SZ96",
     "positionSize": "723065",
     "positionSubCategory": "R",
     "positionVotesCount": "723065",
@@ -937,11 +298,11 @@
     "isin": "",
     "issuerName": "",
     "legalTransactionTypeCode": 1,
-    "notificationId": "ZA01-000000000SZ05",
-    "positionSize": "2259837",
+    "notificationId": "ZA01-000000000SZ96",
+    "positionSize": "2305903",
     "positionSubCategory": "Q",
-    "positionVotesCount": "2259837",
-    "positionVotingRate": "4.185",
+    "positionVotesCount": "2305903",
+    "positionVotingRate": "4.27",
     "returnChooserTypeCode": 1,
     "returnDate": "",
     "securityTypeCode": "1",
@@ -960,11 +321,11 @@
     "isin": "CH0042615283",
     "issuerName": "",
     "legalTransactionTypeCode": 0,
-    "notificationId": "ZA01-000000000SZ05",
-    "positionSize": "2136072",
+    "notificationId": "ZA01-000000000SZ96",
+    "positionSize": "2044498",
     "positionSubCategory": "S",
-    "positionVotesCount": "2136072",
-    "positionVotingRate": "3.956",
+    "positionVotesCount": "2044498",
+    "positionVotingRate": "3.786",
     "returnChooserTypeCode": 0,
     "returnDate": "",
     "securityTypeCode": "61",
