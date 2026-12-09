@@ -75,6 +75,10 @@ def to_text(b):
     return re.sub(r"\n\s*\n+", "\n\n", txt).strip() + "\n"
 
 
+# דומיינים שמופיעים בהגשות של כל החברות הדואליות - לא מזהים חברה
+GENERIC = ("tase.co.il", "isa.gov.il", "gov.il", "sec.gov", "nasdaq.com", "nyse.com")
+
+
 def domain(site):
     s = str(site or "").strip().lower()
     s = re.sub(r"^https?://", "", s).split("/")[0]
@@ -126,7 +130,8 @@ def exhibit_docs(cik, acc):
     d = get(folder + "index.json")
     items = ((d or {}).get("directory") or {}).get("item") or []
     out = [folder + it["name"] for it in items
-           if re.search(r"\.(htm|html|txt)$", it.get("name", ""), re.I) and EX.search(it["name"])]
+           if re.search(r"\.(htm|html|txt)$", it.get("name", ""), re.I) and EX.search(it["name"])
+           and not re.search(r"descr", it["name"], re.I)]   # "exhibit21-...description" = Exhibit 2.1 (issue 1728505)
     return folder, out
 
 
@@ -151,7 +156,8 @@ def main():
             continue
         m = json.load(open(mp, encoding="utf-8"))
         ck = m.get("edgar_checked") or {}
-        if not m.get("sec_dual") or (ck and not only and not (a.recheck_notfound and not ck.get("found"))):
+        generic_hit = any(g in str(ck.get("how") or "") for g in GENERIC)   # התאמה לפי tase.co.il (בורסה -> טבע, issue 1726162)
+        if not m.get("sec_dual") or (ck and not only and not generic_hit and not (a.recheck_notfound and not ck.get("found"))):
             continue
         if done >= a.limit:
             break
@@ -169,7 +175,7 @@ def main():
         print(f"{rid} {m.get('company')}: site={dom or '-'} en={en or '-'}")
         cik = name = None
         how = ""
-        for q in ([f'"www.{dom}"', f'"{dom}"'] if dom else []):     # בהגשות האתר לרוב עם www. (טוקן אחד בחיפוש)
+        for q in ([f'"www.{dom}"', f'"{dom}"'] if dom and dom not in GENERIC else []):     # בהגשות האתר לרוב עם www. (טוקן אחד בחיפוש)
             cik, name, n = cik_by_query(q)
             if cik:
                 how = f"site {q} ({n} hits)"
@@ -179,7 +185,9 @@ def main():
             how = f"name {en} ({n} hits)" if cik else ""
         chk = {"at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "found": False}
         if not cik:
-            chk["note"] = "לא נמצאה ב-EDGAR (לפי אתר החברה ושם באנגלית) - כנראה לא מדווחת ל-SEC; אין צורך לחפש שוב"
+            chk["note"] = ("לא נמצאה ב-EDGAR (לפי אתר החברה ושם באנגלית) - כנראה לא מדווחת ל-SEC, ואזכורי SEC בדוח הם של צדדים"
+                           " שלישיים (רוכשת / בעל שליטה / חברת פורטפוליו). אם הדוח עצמו הוא 20-F / 10-K או מציין CIK / Commission File"
+                           " Number של החברה - זו החמצה של החיפוש: לדווח ב-issues (kind other) עם ה-CIK")
         else:
             sub, ann = latest_annual(cik)
             chk.update({"found": True, "cik": str(int(cik)), "name": (sub or {}).get("name") or name, "how": how})

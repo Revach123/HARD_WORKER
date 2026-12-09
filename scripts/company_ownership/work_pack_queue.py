@@ -26,6 +26,10 @@ import work_pack as wp
 TOP = [("ת\"א-35", 0), ("ת\"א-90", 1)]      # ת"א-125 = ת"א-35 + ת"א-90
 
 
+KEEP_KEYS = ("edgar_checked", "edgar_files", "gleif_checked", "reshumot")   # שדות מצנרות אחרות - נשמרים בבנייה מחדש
+KEEP_DIRS = ("edgar", "gleif")
+
+
 def cid_to_hp(maya_path=""):
     """companyId של מאיה -> ח.פ: רשימת החברות של מאיה (data/registry/maya_companies_full.json במאגר Revach),
     ובהיעדרה - הרשומות הקיימות של החילוץ."""
@@ -322,9 +326,11 @@ def main():
                 continue
             # חבילה של דוח שכבר חולץ, שנבנית מחדש: מה היה בה קודם - כדי לסמן לסוכן רק את מה שחדש (עמודי חלקים שהבונה
             # מוצא עכשיו ולא מצא אז, וקבצים חדשים), בלי קריאה מחדש של כל הדוח
-            old_sec, old_files, old_req = {}, set(), {}
+            old_sec, old_files, old_req, keep = {}, set(), {}, {}
             try:
                 om = json.load(open(os.path.join(a.packs_dir, r["report_id"], "manifest.json"), encoding="utf-8"))
+                # שדות שצנרות אחרות הוסיפו (EDGAR / GLEIF / רשומות) - נשמרים בבנייה מחדש (issues 1729027, 1732495, 1730108)
+                keep = {k: om[k] for k in KEEP_KEYS if k in om}
                 for f in om.get("files") or []:
                     old_files.add(f["name"])
                     # עמודים שסוכן ביקש בעבר (pack-requests קודמים) - נשמרים גם בבנייה מחדש
@@ -336,9 +342,20 @@ def main():
                 pass
             # בנייה מחדש: קבצים ישנים שלא ייבנו שוב (c4 שהוצא - 1730693) נשארים בענף, כי ה-checkout דליל. מוציאים את כל
             # תיקיית החבילה מהאינדקס; git add --sparse packs מוסיף אחר כך רק את מה שנבנה עכשיו
+            stash = tempfile.mkdtemp()
             if old_files:
-                subprocess.run(["git", "rm", "-r", "-q", "--cached", "--ignore-unmatch", "--sparse", f"packs/{r['report_id']}"],
-                               cwd=os.path.dirname(os.path.abspath(a.packs_dir)), capture_output=True)
+                # edgar/ ו-gleif/ (מצנרות אחרות) לא יוצאים מהאינדקס ולא נמחקים - רק מה שהבונה עצמו יוצר
+                repo = os.path.dirname(os.path.abspath(a.packs_dir))
+                ls = subprocess.run(["git", "ls-files", "--sparse", f"packs/{r['report_id']}"], cwd=repo,
+                                    capture_output=True, text=True).stdout.split()
+                drop = [x for x in ls if x.split("/")[2] not in KEEP_DIRS]
+                for i in range(0, len(drop), 200):
+                    subprocess.run(["git", "rm", "-q", "--cached", "--ignore-unmatch", "--sparse"] + drop[i:i + 200],
+                                   cwd=repo, capture_output=True)
+                for d in KEEP_DIRS:
+                    src = os.path.join(a.packs_dir, r["report_id"], d)
+                    if os.path.isdir(src):
+                        shutil.move(src, os.path.join(stash, d))
                 shutil.rmtree(os.path.join(a.packs_dir, r["report_id"]), ignore_errors=True)
             req_now = {k: sorted(set(v) | set((extra.get(r["report_id"]) or {}).get(k) or [])) for k, v in old_req.items()}
             req_now.update({k: v for k, v in (extra.get(r["report_id"]) or {}).items() if k not in req_now})
@@ -356,6 +373,12 @@ def main():
                             rp[f["name"]] = sorted(new)
                 man["recheck_pages"] = rp
                 man["recheck_files"] = [f["name"] for f in man["files"] if f["name"] not in old_files and "_c" not in f["name"]]
+            for d in KEEP_DIRS:
+                if os.path.isdir(os.path.join(stash, d)):
+                    shutil.move(os.path.join(stash, d), os.path.join(a.packs_dir, r["report_id"], d))
+            shutil.rmtree(stash, ignore_errors=True)
+            for k, v in keep.items():
+                man.setdefault(k, v)
         man.update({"title": e["snapshot"].get("title"), "doc_kind": wp.doc_kind(e["snapshot"].get("title"), man)})
         man.update({"company": r["company"], "company_id": r["cid"], "hp": r["hp"], "publish_date": r["publish_date"],
                     "priority": r["priority"], "index_tier": r["tier"],

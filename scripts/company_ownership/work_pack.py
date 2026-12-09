@@ -81,15 +81,23 @@ def ocr_pages(path, pages, max_pages=400):
                 r = subprocess.run(["tesseract", base + ".png", "-", "-l", "heb+eng", "--psm", "3"], capture_output=True, timeout=180)
                 return p, norm(r.stdout.decode("utf-8", "replace"))
         except Exception as ex_:
-            print(f"  OCR {os.path.basename(path)} p{p}: {type(ex_).__name__} - בלי OCR")
-            return p, None
+            try:      # ניסיון שני ב-150dpi (עמודים כבדים נכשלו ב-timeout - 1731767, 1731356)
+                with tempfile.TemporaryDirectory() as td:
+                    base = os.path.join(td, "p")
+                    subprocess.run(["pdftoppm", "-f", str(p), "-l", str(p), "-r", "150", "-gray", "-png", "-singlefile", path, base],
+                                   capture_output=True, timeout=240)
+                    r = subprocess.run(["tesseract", base + ".png", "-", "-l", "heb+eng", "--psm", "3"], capture_output=True, timeout=300)
+                    return p, norm(r.stdout.decode("utf-8", "replace"))
+            except Exception:
+                print(f"  OCR {os.path.basename(path)} p{p}: {type(ex_).__name__} - בלי OCR")
+                return p, None
     with ThreadPoolExecutor(4) as ex:
         return {p: t for p, t in ex.map(one, pages[:max_pages]) if t and t.strip()}
 
 
 ENT = re.compile(r'בע"?מ|בע״מ|שותפות|\bLtd\b|\bLimited\b|\bLLC\b|\bInc\b|\bB\.?V\b|\bGmbH\b|\bS\.?A\b|\bL\.?P\b|'
                  r'\bS\.?R\.?L\b|\bsp\.? z|\bPLC\b|\bCorp|\bAG\b|\behf\b|\bd\.o\.o', re.I)
-REG11 = re.compile(r"Regulation[ \t]+11\b|תקנה[ \t]*[:\-–]?[ \t]*11(?!\d)|(?<![\d.])11[ \t]*:?[ \t]*תקנה|רשימת\s+(?:ה)?השקעות\s+בחברות|השקעות\s+בחברות[- ]בת\s+ובחברות\s+כלולות", re.I)
+REG11 = re.compile(r"Regulation[ \t]+11\b|תקנה[ \t]*[:\-–]?[ \t]*11(?!\d)|(?<![\d.])11[ \t]*:?[ \t]*תקנה|רשימת\s+(?:ה)?השקעות\s+בחברות|השקעות\s+בחברות[- ]בת\s+ו(?:ב)?חברות\s+כלולות", re.I)
 REG12 = re.compile(r"תקנה[ \t]*[:\-–]?[ \t]*12(?!\d)|(?<![\d.])12[ \t]*:?[ \t]*תקנה|שינויים\s+בהשקעות\s+בחברות", re.I)
 REG26 = re.compile(r"תקנה[ \t]*[:\-–]?[ \t]*26(?!\d)|(?<![\d.])26[ \t]*:?[ \t]*תקנה|הדירקטורים\s+של\s+התאגיד", re.I)
 # "תרשים חברות מוחזקות עיקריות" (לאומי), "תרשים ההחזקות", "תרשים מבנה" - כל "תרשים" שאחריו מילה על החזקות / חברות / הקבוצה
@@ -99,9 +107,9 @@ CHART = re.compile(r"תרשים\s+(?:ה)?מתאר\s+את\s+(?:ה)?(?:מבנה|[�
 # תרשים שממשיך בעמוד הבא ("פירוט בעמוד הבא" - אשטרום, שיכון ובינוי)
 CONT = re.compile(r"(?:פירוט|המשך|ראו|ראה|יפורט)\s+(?:ה?תרשים\s+)?ב?עמוד\s+הבא|בעמוד\s+הבא|continued\s+on\s+(?:the\s+)?next\s+page", re.I)
 NOTE = re.compile(r"זכויות\s+בישויות\s+אחרות|ישויות\s+עיקריות\s+ב(?:ה)?קבוצה|מידע\s+בדבר\s+חברות\s+(?:ה)?(?:בנות|כלולות|מוחזקות)|(?:לשותפות|לחברה|לקבוצה)\s+החזקות\s+ב(?:מספר\s+)?(?:תאגידים|חברות)|טבלת\s+(?:ה)?[אה]חזקות|נספח\s+(?:ה)?[אה]חזקות|רשימת\s+(?:ה)?תאגידים\s+(?:ה)?מוחזקים|"
-                  r"רשימת\s+(?:ה)?(?:חברות|שותפויות)(?:\s+ו(?:ה)?(?:חברות|שותפויות))?\s+(?:ה)?מוחזקות|רשימת\s+(?:ה)?חברות\s+(?:ה|ב)?קבוצה|חברות\s+הקבוצה|חברות\s+מאוחדות|חברות\s+בנות\s+מהותיות|חברות\s+מוחזקות|ישויות\s+הקבוצה|השקע(?:ה|ות)\s+ב(?:חברות|ישויות)\s+(?:ה)?(?:מוחזקות|כלולות|בנות|מאוחדות)|פירוט\s+(?:ה)?ישויות\s+(?:ה)?מאוחדות|פרטים\s+על\s+(?:ה)?חברות\s+(?:ה)?בנות|"
+                  r"רשימת\s+(?:ה)?(?:חברות|שותפויות)(?:\s+ו(?:ה)?(?:חברות|שותפויות))?\s+(?:ה)?מוחזקות|רשימת\s+(?:ה)?חברות\s+(?:ה|ב)?קבוצה|חברות\s+הקבוצה|חברות\s+מאוחדות|חברות\s+בנות\s+מהותיות|חברות\s+מוחזקות|ישויות\s+הקבוצה|השקע(?:ה|ות)\s+ב(?:חברות|ישויות)\s+(?:ה)?(?:מוחזקות|כלולות|בנות|מאוחדות)|פירוט\s+(?:ה)?ישויות\s+(?:ה)?מאוחדות|רשימת\s+(?:ה)?חברות\s+(?:ה)?בנות|פירוטים\s+בדבר\s+חברות\s+מאוחדות|מידע\s+נוסף\s+בדבר\s+חברות\s+(?:ה)?מאוחדות|הרכב\s+(?:ה)?קבוצה|הרכב\s+(?:ה)?השקעה\s+בחברות|השקעות\s+(?:ה)?מטופלות\s+בשווי\s+הוגן|פרטים\s+על\s+(?:ה)?חברות\s+(?:ה)?בנות|"
                   r"חברות\s+כלולות|פירוט\s+החברות|רשימת\s+(?:ה)?חברות\s+(?:ה)?מאוחדות|נספח\s+לב(?:י)?אורים|פרטים\s+על\s+(?:ה)?חברות\s+(?:ה)?מוחזקות|"
-                  r"השקעות?\s+(?:ב)?(?:נכסים\s+פיננסיים\s+)?(?:ה)?(?:נמדדים|נמדדות|מטופלות)\s+(?:ב|לפי\s+)(?:שווי\s+הוגן|שיטת\s+השווי\s+המאזני)|Principal\s+subsidiaries|List\s+of\s+(?:the\s+)?(?:group\s+entities|subsidiaries)|Significant\s+subsidiaries|Investments?\s+in\s+(?:subsidiaries|investees|associates)", re.I)
+                  r"השקעות?\s+(?:ב)?(?:נכסים\s+פיננסי?ים\s+)?(?:ה)?(?:נמדדים|נמדדות|מטופלות)\s+(?:ב|לפי\s+)(?:שווי\s+הוגן|שיטת\s+השווי\s+המאזני)|Principal\s+subsidiaries|List\s+of\s+(?:the\s+)?(?:group\s+entities|subsidiaries)|Significant\s+subsidiaries|Investments?\s+in\s+(?:subsidiaries|investees|associates)", re.I)
 EXH = re.compile(r"Exhibit\s+(?:21|8)(?:\.1)?\b[^\n]{0,80}|List\s+of\s+(?:Significant\s+)?Subsidiaries|Subsidiaries\s+of\s+the\s+(?:Company|Registrant)", re.I)
 PCT = re.compile(r"\d[\d.,]*\s*%|%\s*\d")
 # ביטוי כללי שמופיע גם בגוף הטקסט (מדיניות חשבונאית, דוח סקירה): "כל אחת מחברות הקבוצה", "וחברות מאוחדות" - נחשב ביאור
@@ -127,7 +135,7 @@ TABLES = re.compile(r"שם\s+(?:ה)?חברה\s*/?\s*(?:ה)?סכום\s+(?:ה)?ה�
                     r"שם\s+חברת\s+(?:ה)?נכס|שיעור\s+(?:ה)?החזקה\s+של\s+(?:ה)?חברה\s+(?:ה)?בת|פרטים\s+על\s+(?:ה)?חברות\s+(?:ה)?מוחזקות|"
                     r"השקעות\s+(?:ה)?מטופלות\s+לפי\s+שיטת\s+השווי\s+המאזני")
 # כותרת ביאור (גם כשהשמות בטבלה קצרים, בלי בע"מ - אברא "ביאור 9 - זכויות בישויות אחרות")
-NOTE_HEAD = re.compile(r"ב(?:י)?אור\s*[-–]?\s*\d{1,2}\s*[-–:]?\s*(?:" + NOTE.pattern + r"|חברות\s+(?:ה)?(?:בנות|בת)\b|מידע\s+בדבר\s+חברות)", re.I)
+NOTE_HEAD = re.compile(r"ב(?:י)?אור\s*[-–]?\s*\d{1,2}[א-ת]?\d?\s*[-–:]?\s*(?:" + NOTE.pattern + r"|חברות\s+(?:ה)?(?:בנות|בת)\b|מידע\s+בדבר\s+חברות)", re.I)
 # תת-כותרת "2. חברות בת" בביאור הכללי (אברא ביאור 1א2) - שורה שכולה הכותרת
 SUBS_LINE = re.compile(r"^[ \t.\d()א-ו]{0,6}חברות\s+(?:ה)?(?:בת|בנות)(?:\s+ו(?:חברות\s+)?(?:קשורות|כלולות))?[ \t]*:?[ \t]*$", re.M)
 # ביאורים בדוח באנגלית (10-K / 20-F): הביאור הכללי, צירופי עסקים, השקעות, איחוד
@@ -339,7 +347,7 @@ def save_image(src, dst_base, seen):
     return dst
 
 
-BUILDER_VERSION = 16   # להעלות בכל שיפור בזיהוי - חבילות בלי תוצאה נבנות מחדש (work_pack_queue --rebuild-old)
+BUILDER_VERSION = 17   # להעלות בכל שיפור בזיהוי - חבילות בלי תוצאה נבנות מחדש (work_pack_queue --rebuild-old)
 
 
 # נספח שומה / הערכת שווי שמצורף לדוח שינוי (P...-01.pdf) - מאות עמודים של תשריטים ותמונות, בלי מידע על החזקות.
@@ -406,9 +414,10 @@ def build_pack(rid, files, out_dir, extra=None, optional=()):
                     len(ln.strip()) <= 60 and CHART.search(ln) for ln in r_.splitlines()):
                 loc["charts"].append(p)
         for p in list(loc["charts"]):
-            tail = "\n".join(pages[p - 1][0].strip().splitlines()[-4:])
+            tail = "\n".join(pages[p - 1][0].strip().splitlines()[-10:])   # כותרת + הערות שוליים / מספר עמוד (1733044, 1731066)
             # "להלן תרשים ..." בסוף העמוד - התרשים בעמוד הבא (1733108 עמ' 247-248)
             if p < n and (CONT.search(both(pages[p - 1][0])) or re.search(r"להלן\s+(?:ה)?תרשים", both(tail)) or
+                          (re.search(r"להלן\s+(?:ה)?תרשים", both(pages[p - 1][0])) and len(PCT.findall(pages[p - 1][0])) < 3) or
                           (CHART.search(both(tail)) and len(PCT.findall(pages[p - 1][0])) < 3)) and (p + 1) not in loc["charts"]:
                 loc["charts"].append(p + 1)
         # עמוד עם תמונה גדולה צמוד לעמוד תרשים - המשך התרשים (אשטרום עמ' 10: התרשים ממשיך בעמוד הבא, בלי כותרת)
@@ -460,8 +469,9 @@ def build_pack(rid, files, out_dir, extra=None, optional=()):
                             os.path.join(root, "render", f"{name}_p{p}")], capture_output=True, timeout=180)
         still_bad = [p for p in bad if p not in ocr]                  # עמוד משובש ש-OCR לא תיקן - רינדור לקריאה מהתמונה
         if still_bad:
-            table_pages = sorted(set(table_pages) | set(still_bad[:40]))
-            for p in still_bad[:40]:
+            cap = 150 if len(bad) >= 0.8 * n else 40      # קובץ שכולו משובש - כל העמודים, אחרת הביאורים לא נמצאים (1731767)
+            table_pages = sorted(set(table_pages) | set(still_bad[:cap]))
+            for p in still_bad[:cap]:
                 subprocess.run(["pdftoppm", "-f", str(p), "-l", str(p), "-r", "130", "-jpeg", "-jpegopt", "quality=82", "-singlefile", path,
                                 os.path.join(root, "render", f"{name}_p{p}")], capture_output=True, timeout=180)
         req = sorted({int(p) for p in (extra or {}).get(name) or [] if 1 <= int(p) <= n})

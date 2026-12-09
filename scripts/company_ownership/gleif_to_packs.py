@@ -46,20 +46,26 @@ def get(path, tries=3):
             time.sleep(5 * (i + 1))
 
 
+def _il(rec):
+    e = (rec.get("attributes") or {}).get("entity") or {}
+    return "IL" in {(e.get("legalAddress") or {}).get("country"), (e.get("headquartersAddress") or {}).get("country"),
+                    str(e.get("jurisdiction") or "")[:2]}
+
+
 def find_lei(hp, en_name):
     hp = str(hp or "").lstrip("0")
     forms = [hp, hp.zfill(9), f"{hp[:2]}-{hp[2:]}" if len(hp) == 9 else None, f"{hp[:2]}-{hp[2:5]}-{hp[5:]}" if len(hp) == 9 else None]
     for f in [x for x in forms if x]:
         d = get("lei-records?filter[entity.registeredAs]=" + urllib.parse.quote(f) + "&page[size]=10")
         recs = (d or {}).get("data") or []
-        recs = [r for r in recs if ((r.get("attributes") or {}).get("entity") or {}).get("legalAddress", {}).get("country") in ("IL", None)
-                or len(recs) == 1]
+        # רק ישות ישראלית: אותו מספר רשום יכול להיות SIREN צרפתי (BONITASOFT, BY CAMELEON - issues 1724934, 1726234)
+        recs = [r for r in recs if _il(r)]
         if recs:
             return recs[0], f"registeredAs {f}"
     if en_name:
         d = get("lei-records?filter[entity.legalName]=" + urllib.parse.quote(en_name) + "&page[size]=5")
         recs = (d or {}).get("data") or []
-        if len(recs) == 1:
+        if len(recs) == 1 and _il(recs[0]):
             return recs[0], f"legalName {en_name}"
     return None, ""
 
@@ -95,15 +101,20 @@ def main():
         if not os.path.exists(mp) or (only and rid not in only):
             continue
         m = json.load(open(mp, encoding="utf-8"))
-        if m.get("gleif_checked") and not only:
+        ck = m.get("gleif_checked") or {}
+        # התאמות ישנות (לפני סינון המדינה, 9/12) - נבדקות שוב פעם אחת
+        if ck and not only and not (ck.get("found") and not ck.get("il_checked")):
             continue
         if done >= a.limit:
             break
         done += 1
         en = ((m.get("edgar_checked") or {}).get("name")) or ""
         rec, how = find_lei(m.get("hp"), en)
-        chk = {"at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "found": bool(rec)}
+        chk = {"at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "found": bool(rec), "il_checked": True}
         if not rec:
+            gf = os.path.join(a.packs, rid, "gleif", "children.json")
+            if os.path.exists(gf):
+                os.remove(gf)   # התאמה קודמת שגויה (ישות זרה) - children.json שלה לא רלוונטי
             chk["note"] = "אין LEI לחברה המדווחת ב-GLEIF (לפי ח.פ" + (" ושם ב-EDGAR" if en else "") + ") - אין צורך לחפש"
         else:
             lei = rec["id"]
