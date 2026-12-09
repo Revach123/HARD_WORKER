@@ -70,6 +70,8 @@ def ocr_pages(path, pages, max_pages=400):
     if not shutil.which("tesseract") or not pages:
         return {}
     from concurrent.futures import ThreadPoolExecutor
+    # tesseract בתהליכון אחד: 4 עמודים במקביל עם OpenMP = 31 דקות ל-4 עמודים במקום 3 שניות (09/12: כל העמודים נפלו ב-timeout)
+    env = {**os.environ, "OMP_THREAD_LIMIT": "1"}
 
     def one(p):
         # עמוד שנכשל (timeout / תמונה פגומה) - בלי OCR, ולא מפיל את כל ההרצה (06:36 29/11: הרצת v13 נפלה כאן)
@@ -78,7 +80,7 @@ def ocr_pages(path, pages, max_pages=400):
                 base = os.path.join(td, "p")
                 subprocess.run(["pdftoppm", "-f", str(p), "-l", str(p), "-r", "200", "-gray", "-png", "-singlefile", path, base],
                                capture_output=True, timeout=120)
-                r = subprocess.run(["tesseract", base + ".png", "-", "-l", "heb+eng", "--psm", "3"], capture_output=True, timeout=180)
+                r = subprocess.run(["tesseract", base + ".png", "-", "-l", "heb+eng", "--psm", "3"], capture_output=True, timeout=180, env=env)
                 return p, norm(r.stdout.decode("utf-8", "replace"))
         except Exception as ex_:
             try:      # ניסיון שני ב-150dpi (עמודים כבדים נכשלו ב-timeout - 1731767, 1731356)
@@ -86,7 +88,7 @@ def ocr_pages(path, pages, max_pages=400):
                     base = os.path.join(td, "p")
                     subprocess.run(["pdftoppm", "-f", str(p), "-l", str(p), "-r", "150", "-gray", "-png", "-singlefile", path, base],
                                    capture_output=True, timeout=240)
-                    r = subprocess.run(["tesseract", base + ".png", "-", "-l", "heb+eng", "--psm", "3"], capture_output=True, timeout=300)
+                    r = subprocess.run(["tesseract", base + ".png", "-", "-l", "heb+eng", "--psm", "3"], capture_output=True, timeout=300, env=env)
                     return p, norm(r.stdout.decode("utf-8", "replace"))
             except Exception:
                 print(f"  OCR {os.path.basename(path)} p{p}: {type(ex_).__name__} - בלי OCR")
