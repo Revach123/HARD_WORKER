@@ -11,6 +11,7 @@ edgar_to_packs.py - מסמכי EDGAR לחבילות של חברות דואליו
   found: false = החברה לא נמצאה ב-EDGAR (כנראה לא מדווחת ל-SEC) - הסוכן לא צריך לחפש.
 """
 import argparse
+import shutil
 import html
 import json
 import os
@@ -103,6 +104,25 @@ def cik_by_query(q):
     return cik, names.get(cik), n
 
 
+STOP = {"ltd", "limited", "inc", "corp", "corporation", "company", "co", "the", "group", "holdings", "holding", "plc", "n.v", "nv",
+        "s.a", "sa", "technologies", "technology", "industries", "israel", "international", "global", "and", "of"}
+
+
+def _toks(s):
+    return {t for t in re.findall(r"[a-z0-9]+", str(s or "").lower()) if len(t) >= 3 and t not in STOP}
+
+
+def plausible(filer, en, dom):
+    """התאמה לפי אתר רק אם שם המגיש ב-SEC דומה לחברה: מילה משותפת עם השם באנגלית, או שם הדומיין בתוך שם המגיש.
+    (issue 1736414: האתר bladeranger.com הופיע בהגשה של PRF Technologies, שקנתה ממנה פעילות)"""
+    ft = _toks(filer)
+    if ft & _toks(en):
+        return True
+    stem = re.sub(r"[^a-z0-9]", "", (dom or "").split(".")[0].lower())
+    flat = re.sub(r"[^a-z0-9]", "", str(filer or "").lower())
+    return bool(stem) and len(stem) >= 4 and (stem in flat or any(len(t) >= 4 and t in stem for t in ft))
+
+
 def english_name(company):
     m = re.search(r"\(([A-Za-z][^()]*(?:Ltd|Limited|Inc|Corp|N\.V|plc|PLC|S\.A)[^()]*)\)", company or "") or \
         re.search(r"([A-Za-z][A-Za-z0-9 .,&'-]*(?:Ltd|Limited|Inc|Corp|N\.V|plc|PLC)\.?)", company or "")
@@ -157,6 +177,8 @@ def main():
         m = json.load(open(mp, encoding="utf-8"))
         ck = m.get("edgar_checked") or {}
         generic_hit = any(g in str(ck.get("how") or "") for g in GENERIC)   # התאמה לפי tase.co.il (בורסה -> טבע, issue 1726162)
+        # התאמות ישנות לפי אתר - נבדקות שוב פעם אחת עם בדיקת השם (issue 1736414)
+        generic_hit = generic_hit or (str(ck.get("how") or "").startswith("site") and not ck.get("site_verified"))
         if not m.get("sec_dual") or (ck and not only and not generic_hit and not (a.recheck_notfound and not ck.get("found"))):
             continue
         if done >= a.limit:
@@ -177,13 +199,20 @@ def main():
         how = ""
         for q in ([f'"www.{dom}"', f'"{dom}"'] if dom and dom not in GENERIC else []):     # בהגשות האתר לרוב עם www. (טוקן אחד בחיפוש)
             cik, name, n = cik_by_query(q)
+            if cik and not plausible(name, en, dom):
+                print(f"  site hit {name} (CIK {cik}) - השם לא תואם לחברה, לא נלקח")
+                cik = name = None
             if cik:
                 how = f"site {q} ({n} hits)"
                 break
         if not cik and en:
             cik, name, n = cik_by_query(f'"{en}"')
             how = f"name {en} ({n} hits)" if cik else ""
-        chk = {"at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "found": False}
+        chk = {"at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "found": False, "site_verified": True}
+        if ck.get("cik") and str(ck.get("cik")) != str(int(cik) if cik else ""):    # התאמה קודמת שגויה - למחוק את קבצי ה-EDGAR שלה
+            shutil.rmtree(os.path.join(a.packs, rid, "edgar"), ignore_errors=True)
+            m.pop("edgar_files", None)
+            print(f"  הוסרה התאמה קודמת: CIK {ck.get('cik')} {ck.get('name')}")
         if not cik:
             chk["note"] = ("לא נמצאה ב-EDGAR (לפי אתר החברה ושם באנגלית) - כנראה לא מדווחת ל-SEC, ואזכורי SEC בדוח הם של צדדים"
                            " שלישיים (רוכשת / בעל שליטה / חברת פורטפוליו). אם הדוח עצמו הוא 20-F / 10-K או מציין CIK / Commission File"
