@@ -379,7 +379,7 @@ def main():
             shutil.rmtree(stash, ignore_errors=True)
             for k, v in keep.items():
                 man.setdefault(k, v)
-        man.update({"title": e["snapshot"].get("title"), "doc_kind": wp.doc_kind(e["snapshot"].get("title"), man)})
+        man.update({"title": e["snapshot"].get("title"), "doc_kind": wp.doc_kind(e["snapshot"].get("title"), man, os.path.join(a.packs_dir, r["report_id"]))})
         man.update({"company": r["company"], "company_id": r["cid"], "hp": r["hp"], "publish_date": r["publish_date"],
                     "priority": r["priority"], "index_tier": r["tier"],
                     "urls": {**{f"{r['report_id']}_{i}": u for i, u in enumerate(urls)}, **html_urls}})

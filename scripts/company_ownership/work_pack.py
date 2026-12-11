@@ -304,9 +304,11 @@ SEC_DUAL = re.compile(r"נאסד\"?ק|NASDAQ|NYSE|New\s+York\s+Stock\s+Exchange|
                       r"רשות\s+ניירות\s+ערך\s+האמריקאית|\bSEC\b|EDGAR", re.I)
 SEC_FORM = re.compile(r"\b(?:20|10)[- ]?[FK]\b|\bF[- ]?20\b|\b6[- ]?K\b|Form\s+(?:20|10|6)", re.I)
 TRANSL = re.compile(r"translat|תרגום|מתורגם", re.I)
+PROSP = re.compile(r"תשקיף|prospectus", re.I)
+NOTICE_TXT = re.compile(r"Publication\s+of\s+(?:the\s+)?Annual\s+Report|הודעה\s+על\s+פרסום\s+(?:ה)?דוח|has\s+been\s+published\s+today", re.I)
 
 
-def doc_kind(title, man):
+def doc_kind(title, man, pack_dir=None):
     """סוג המסמך שבחבילה, לסוכן:
       "translation"  - תרגום (בדרך כלל חלקי) ולא הדוח המקורי (או.פי.סי: "Unofficial English translation of certain sections")
       "sec_notice"   - הודעה בלבד על הגשה ל-SEC (20-F / 10-K / 6-K), בלי רשימת החברות - הרשימה מ-EDGAR (Exhibit 8 / 21)
@@ -318,6 +320,17 @@ def doc_kind(title, man):
         return "translation"
     if SEC_FORM.search(t):
         return "sec_notice" if pages <= 15 else "sec_filing"
+    if PROSP.search(t):
+        return "prospectus"      # חברה חדשה בבורסה: התשקיף הוא המסמך היחיד עד הדוח התקופתי הראשון (1745109, 1745209)
+    first = ""
+    if pages <= 3 and pack_dir and man.get("files"):
+        import gzip
+        try:
+            first = gzip.open(os.path.join(pack_dir, "text", man["files"][0]["name"] + ".txt.gz"), "rt", encoding="utf-8").read(5000)
+        except OSError:
+            pass
+    if pages <= 3 and NOTICE_TXT.search(first):
+        return "notice"          # הודעה על פרסום הדוח במקום אחר (LSE / אתר החברה) - בלי הדוח עצמו (1736433 באטמ, 1736259 אנרג'יאן)
     return "periodic"
 
 
@@ -525,7 +538,7 @@ def main():
                     time.sleep(5)
                 files.append((f"{rid}_{i}", local))
             man = build_pack(rid, [(n, p) for n, p in files if os.path.exists(p)], a.out)
-        man.update({"title": e["snapshot"].get("title"), "doc_kind": doc_kind(e["snapshot"].get("title"), man)})
+        man.update({"title": e["snapshot"].get("title"), "doc_kind": doc_kind(e["snapshot"].get("title"), man, os.path.join(a.out, str(rid)))})
         man.update({"company": e.get("company_name"), "company_id": cid, "publish_date": e["snapshot"].get("publish_date"),
                     "urls": {f"{rid}_{i}": u for i, u in enumerate(urls)}})
         if amend:   # תיקון דוח שפורסם אחרי הדוח: הקבצים האחרונים בחבילה (הסוכן - "יום הדוח" = מועד פרסום התיקון)
