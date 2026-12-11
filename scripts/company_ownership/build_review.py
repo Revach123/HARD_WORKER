@@ -342,7 +342,8 @@ def main():
             if id(ch) not in seen:
                 changes.append({"name": ch.get("name"), "change": "remove", "old_pct": ch.get("vot"),
                                 "reason": next((x.get("reason") for x in d.get("former") or []
-                                                if tkey(x.get("name")) in {tkey(ch.get("name")), tkey(ch.get("raw"))}), None)})
+                                                if {tkey(y) for y in [x.get("name")] + list(x.get("alt_names") or []) if y}
+                                                & {tkey(ch.get("name")), tkey(ch.get("raw"))}), None)})   # גם alt_names (ברזאני 11/12)
         qs = []
         for q in d.get("questions") or []:
             q = dict(q)
