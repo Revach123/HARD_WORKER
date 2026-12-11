@@ -142,6 +142,19 @@ def latest_annual(cik):
     return d, None
 
 
+def prev_annual(sub, acc):
+    """ההגשה השנתית הקודמת (לפני acc) - Exhibit 8.1 / 21 משולב לעתים בדרך הפניה מהשנה הקודמת (issue 1732552, AudioCodes)."""
+    r = ((sub or {}).get("filings") or {}).get("recent") or {}
+    seen = False
+    for i, form in enumerate(r.get("form") or []):
+        if r["accessionNumber"][i] == acc:
+            seen = True
+            continue
+        if seen and form in FORMS and not form.endswith("/A"):
+            return {"form": form, "filed": r["filingDate"][i], "acc": r["accessionNumber"][i]}
+    return None
+
+
 EX = re.compile(r"(?:ex|exh|exhibit)[-_ ]?(?:21|8)(?:[-_.]?0?1)?(?![0-9])", re.I)   # ex21 / ora-...xex21 / exhibit_8-1 / ex81
 
 
@@ -179,6 +192,9 @@ def main():
         generic_hit = any(g in str(ck.get("how") or "") for g in GENERIC)   # התאמה לפי tase.co.il (בורסה -> טבע, issue 1726162)
         # התאמות ישנות לפי אתר - נבדקות שוב פעם אחת עם בדיקת השם (issue 1736414)
         generic_hit = generic_hit or (str(ck.get("how") or "").startswith("site") and not ck.get("site_verified"))
+        # התאמה קיימת בלי Exhibit של חברות בת - לבדוק פעם אחת את ההגשה השנתית הקודמת (issue 1732552)
+        generic_hit = generic_hit or (ck.get("found") and ck.get("form") and not ck.get("prior_checked")
+                                      and not any(x.get("role") == "subsidiaries_exhibit" for x in m.get("edgar_files") or []))
         if not m.get("sec_dual") or (ck and not only and not generic_hit and not (a.recheck_notfound and not ck.get("found"))):
             continue
         if done >= a.limit:
@@ -244,7 +260,27 @@ def main():
                     old[x["url"]] = x
                 m["edgar_files"] = list(old.values())
                 if not any(x["role"] == "subsidiaries_exhibit" for x in files):
-                    chk["note"] = "אין Exhibit 21 / 8 נפרד בהגשה - רשימת חברות הבת בתוך הדוח השנתי (Item 4.C / Item 1)"
+                    pa = prev_annual(sub, ann["acc"])
+                    pexs = exhibit_docs(cik, pa["acc"])[1] if pa else []
+                    for u in pexs[:2]:
+                        b = get(u, raw=True)
+                        if not b:
+                            continue
+                        fn = "prev_" + os.path.basename(u)
+                        open(os.path.join(ed, fn), "wb").write(b)
+                        txt = to_text(b)
+                        open(os.path.join(ed, fn + ".txt"), "w", encoding="utf-8").write(txt)
+                        x = {"file": "edgar/" + fn, "text": "edgar/" + fn + ".txt", "url": u, "chars": len(txt),
+                             "role": "subsidiaries_exhibit_prior", "filed": pa["filed"]}
+                        old[u] = x
+                        files.append(x)
+                    m["edgar_files"] = list(old.values())
+                    if pexs:
+                        chk["note"] = (f"אין Exhibit 21 / 8 בהגשה האחרונה - צורף Exhibit מההגשה השנתית הקודמת ({pa['form']} {pa['filed']}),"
+                                       " שהדוח האחרון משלב לרוב בדרך הפניה. לבדוק מול הדוח האחרון (חברות שנוספו / נמכרו מאז)")
+                    else:
+                        chk["note"] = "אין Exhibit 21 / 8 נפרד בהגשה ובהגשה הקודמת - רשימת חברות הבת בתוך הדוח השנתי (Item 4.C / Item 1)"
+                chk["prior_checked"] = True
                 print(f"  CIK {cik} {chk['name']}: {ann['form']} {ann['filed']}, {len(files)} קבצים")
         m["edgar_checked"] = chk
         json.dump(m, open(mp, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
