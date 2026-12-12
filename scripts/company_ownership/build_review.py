@@ -33,6 +33,10 @@ def tkey(n):
     return " ".join(sorted(t for t in n.split() if t and t not in ("and", "ו")))
 
 
+def _exact_key(n):
+    return " ".join(re.findall(r"[א-תA-Za-z0-9]+", str(n or "").lower()))
+
+
 def norm(n):
     """שם מנורמל בלי לוותר על הצורה המשפטית (להבחנה בין Ltd. ל-Inc.)."""
     n = str(n or "").lower().replace("״", '"').replace("׳", "'")
@@ -224,6 +228,24 @@ def main():
     reports = []
     reg_qs = []
     redo = {x[:-5] for x in os.listdir(a.redo_dir) if x.endswith(".json")} if a.redo_dir and os.path.isdir(a.redo_dir) else set()
+    # רשימת החברות שבאתר לכל חבילה (הכרעת הבעלים 12/12): הסוכן חייב לתת דין וחשבון על כל אחת (site_check בתוצאה) -
+    # data/holdings/review/site_lists/<report_id>.json. כך "הסרה בלי סיבה" לא נוצרת סתם, וכפילויות בשם אחר מזוהות.
+    if a.packs and os.path.isdir(a.packs):
+        sl_dir = os.path.join(a.out, "site_lists")
+        os.makedirs(sl_dir, exist_ok=True)
+        for mf in glob.glob(os.path.join(a.packs, "*", "manifest.json")):
+            try:
+                m = json.load(open(mf, encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            r_id = os.path.basename(os.path.dirname(mf))
+            h = str(m.get("hp") or c2h.get(str(m.get("company_id") or "")) or "").lstrip("0") or None
+            kids = (site.get(h) or {}).get("children", []) if h else []
+            if kids:
+                with open(os.path.join(sl_dir, f"{r_id}.json"), "w", encoding="utf-8") as fo:
+                    json.dump({"report_id": r_id, "hp": h, "company": m.get("company"),
+                               "site_children": [{"name": c.get("name"), "pct": c.get("vot"), "via": c.get("via"),
+                                                  "type": c.get("type")} for c in kids]}, fo, ensure_ascii=False, indent=0)
     for f in sorted(glob.glob(os.path.join(a.results, "*.json"))):
         d = json.load(open(f, encoding="utf-8"))
         rid = str(d.get("report_id") or os.path.basename(f)[:-5])
@@ -339,6 +361,38 @@ def main():
             if why:
                 seen.add(id(ch))
                 changes.append({"name": ch.get("name"), "change": "remove", "old_pct": ch.get("vot"), "verified": True, "reason": why})
+        # (12/12) שם באתר שהאתר עצמו ימזג עם החזקה של הסוכן (אותו מפתח כמו ב-review_apply.key) - אותה רשומה, לא הסרה.
+        # בלי זה "מדטכניקה בע'מ" / "מדטכניקה בע"מ" יצרו הסרה, ואישורה מחק את החברה עצמה
+        def akey(n):
+            return frozenset(t for t in re.findall(r"[א-תA-Za-z0-9]+", str(n or "").lower())
+                             if t not in {"בע", "מ", "בעמ", "ltd", "inc", "llc", "limited", "b", "v", "bv"})
+        agent_akeys = {akey(x) for h in holds for x in [h.get("name")] + list(h.get("alt_names") or []) if x} - {frozenset()}
+        # site_check של הסוכן (12/12): דין וחשבון על כל חברה שבאתר. same_as -> כפילות; former / not_company / reg26_only -> הסרה
+        # עם הסיבה והראיה; not_mentioned -> נשארת באתר (אין ראיה לשום כיוון, לא נוצר פריט)
+        sc = {}
+        for x in d.get("site_check") or []:
+            if isinstance(x, dict) and x.get("site_name"):
+                sc[_exact_key(x["site_name"])] = x
+        for ch in cur:
+            if id(ch) in seen:
+                continue
+            if {akey(ch.get("name")), akey(ch.get("raw"))} & agent_akeys:
+                seen.add(id(ch))
+                continue
+            x = sc.get(_exact_key(ch.get("name")))
+            if not x:
+                continue
+            st = str(x.get("status") or "")
+            if st == "not_mentioned" or st == "found":
+                seen.add(id(ch))
+                continue
+            why = {"same_as": f"כפילות של {x.get('same_as')}", "former": x.get("reason"),
+                   "not_company": f"לא חברה: {x.get('reason') or ''}".strip(),
+                   "reg26_only": "מופיעה רק בתפקידי נושאי משרה (תקנה 26) - אין ראיה לאחזקה"}.get(st)
+            if why and (x.get("evidence") or st == "same_as"):
+                seen.add(id(ch))
+                changes.append({"name": ch.get("name"), "change": "remove", "old_pct": ch.get("vot"), "verified": True,
+                                "reason": f"{why} (הסוכן, עמ' {x.get('page') or '?'}: {str(x.get('evidence') or '')[:200]})"})
         for ch in cur:
             if id(ch) not in seen:
                 changes.append({"name": ch.get("name"), "change": "remove", "old_pct": ch.get("vot"),
