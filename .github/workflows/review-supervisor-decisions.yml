@@ -42,6 +42,10 @@ jobs:
           now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
           n = 0
           for r in rows:
+              # "undo": מבטל הכרעה של המפקח שעוד לא הוחלה (חוזרת לפתוחה) - רק הכרעה שהמפקח עצמו כתב
+              if r.get("decision") == "undo":
+                  q("DELETE FROM holdings_review WHERE item_id = ? AND applied_at IS NULL AND note LIKE 'מפקח:%'", [r["item_id"]])
+                  continue
               if r["item_id"] in have: continue
               if r.get("decision") not in ("approve", "answer", "reject"): continue
               note = ("מפקח: " + (r.get("note") or ""))[:400]
