@@ -1323,9 +1323,10 @@
   "item_id": "1731943:g:1ca8349157",
   "report_id": "1731943",
   "kind": "gated",
-  "decision": "approve",
+  "decision": "reject",
   "value": null,
-  "note": "מדטכניקה בע'מ: כפילות של מדטכניקה בע\"מ שנוספה בדוח"
+  "note": "מדטכניקה בע'מ: אותה חברה כמו מדטכניקה בע\"מ של הסוכן - באתר יש רשומה אחת (השינוי של הסוכן התמזג אליה); הסרה הייתה מוחקת את החברה",
+  "override": true
  },
  {
   "item_id": "1732075:g:50b52b15c3",
@@ -1787,9 +1788,10 @@
   "item_id": "1733419:g:6e35a9fcb1",
   "report_id": "1733419",
   "kind": "gated",
-  "decision": "approve",
+  "decision": "reject",
   "value": null,
-  "note": "השקעה בקרן אקווה אגרו: לא שם של חברה (נכס / פרויקט / חזקה / תיאור כללי / שם חלקי) - אינו החזקה"
+  "note": "השקעה בקרן אקווה אגרו: אותה חברה כמו אקווה אגרו של הסוכן - באתר יש רשומה אחת (השינוי של הסוכן התמזג אליה); הסרה הייתה מוחקת את החברה",
+  "override": true
  },
  {
   "item_id": "1733419:g:b76d1d903e",
@@ -1851,9 +1853,10 @@
   "item_id": "1728553:g:93f94aadcf",
   "report_id": "1728553",
   "kind": "gated",
-  "decision": "approve",
+  "decision": "reject",
   "value": null,
-  "note": "Saticoy: לא שם של חברה (נכס / פרויקט / חזקה / תיאור כללי / שם חלקי) - אינו החזקה"
+  "note": "Saticoy: מוחזקת לפי הדוח - הסוכן פספס",
+  "override": true
  },
  {
   "item_id": "1728968:g:2543a9fe70",
@@ -1931,9 +1934,10 @@
   "item_id": "1733322:g:29d12a1a8c",
   "report_id": "1733322",
   "kind": "gated",
-  "decision": "reject",
+  "decision": "approve",
   "value": null,
-  "note": "סטאר נקסט (LMT): חברה בת פעילה של איסתא (הוקמה 2020 עם Lastminute.com) - נשארת"
+  "note": "סטאר נקסט (LMT): כפילות: אותה חברה רשומה באתר גם כ-סטארנקסט בע\"מ (מהסוכן).",
+  "override": true
  },
  {
   "item_id": "1734205:g:e090441525",
@@ -1971,57 +1975,64 @@
   "item_id": "1725675:g:414f3ae05d",
   "report_id": "1725675",
   "kind": "gated",
-  "decision": "undo",
+  "decision": "approve",
   "value": null,
-  "note": "לאומי גיבוי מידע ותקשורת בע\"מ: החברה מופיעה בדוח הנוכחי כמוחזקת / פעילה, בלי מכירה או חיסול - נשארת | בוטל 12/12: מוזכרת רק ברשימת תפקידי נושאי המשרה (תקנה 26) - אין ראיה לאחזקה בדוח"
+  "note": "לאומי גיבוי מידע ותקשורת בע\"מ: מופיעה רק ברשימת תפקידי נושא משרה (תקנה 26) - אין ראיה לאחזקה",
+  "override": true
  },
  {
   "item_id": "1725675:g:dcb1ec77dd",
   "report_id": "1725675",
   "kind": "gated",
-  "decision": "undo",
+  "decision": "approve",
   "value": null,
-  "note": "לאומי חברה למסחר אחזקות ופתוח בע\"מ: החברה מופיעה בדוח הנוכחי כמוחזקת / פעילה, בלי מכירה או חיסול - נשארת | בוטל 12/12: מוזכרת רק ברשימת תפקידי נושאי המשרה (תקנה 26) - אין ראיה לאחזקה בדוח"
+  "note": "לאומי חברה למסחר אחזקות ופתוח בע\"מ: מופיעה רק ברשימת תפקידי נושא משרה (תקנה 26) - אין ראיה לאחזקה",
+  "override": true
  },
  {
   "item_id": "1725675:g:058cd34ab9",
   "report_id": "1725675",
   "kind": "gated",
-  "decision": "undo",
+  "decision": "approve",
   "value": null,
-  "note": "עליה לאומי בע\"מ: החברה מופיעה בדוח הנוכחי כמוחזקת / פעילה, בלי מכירה או חיסול - נשארת | בוטל 12/12: מוזכרת רק ברשימת תפקידי נושאי המשרה (תקנה 26) - אין ראיה לאחזקה בדוח"
+  "note": "עליה לאומי בע\"מ: מופיעה רק ברשימת תפקידי נושא משרה (תקנה 26) - אין ראיה לאחזקה",
+  "override": true
  },
  {
   "item_id": "1725675:g:2dec217db4",
   "report_id": "1725675",
   "kind": "gated",
-  "decision": "undo",
+  "decision": "approve",
   "value": null,
-  "note": "לאומי החזקות ריאליות בע\"מ: החברה מופיעה בדוח הנוכחי כמוחזקת / פעילה, בלי מכירה או חיסול - נשארת | בוטל 12/12: מוזכרת רק ברשימת תפקידי נושאי המשרה (תקנה 26) - אין ראיה לאחזקה בדוח"
+  "note": "לאומי החזקות ריאליות בע\"מ: מופיעה רק ברשימת תפקידי נושא משרה (תקנה 26) - אין ראיה לאחזקה",
+  "override": true
  },
  {
   "item_id": "1725675:g:39551a6ae1",
   "report_id": "1725675",
   "kind": "gated",
-  "decision": "undo",
+  "decision": "approve",
   "value": null,
-  "note": "לאומי לפיתוח החקלאות בע\"מ: החברה מופיעה בדוח הנוכחי כמוחזקת / פעילה, בלי מכירה או חיסול - נשארת | בוטל 12/12: מוזכרת רק ברשימת תפקידי נושאי המשרה (תקנה 26) - אין ראיה לאחזקה בדוח"
+  "note": "לאומי לפיתוח החקלאות בע\"מ: מופיעה רק ברשימת תפקידי נושא משרה (תקנה 26) - אין ראיה לאחזקה",
+  "override": true
  },
  {
   "item_id": "1725675:g:4ac2ec180a",
   "report_id": "1725675",
   "kind": "gated",
-  "decision": "undo",
+  "decision": "approve",
   "value": null,
-  "note": "חברה לרישומים של בנק לאומי בע\"מ: החברה מופיעה בדוח הנוכחי כמוחזקת / פעילה, בלי מכירה או חיסול - נשארת | בוטל 12/12: מוזכרת רק ברשימת תפקידי נושאי המשרה (תקנה 26) - אין ראיה לאחזקה בדוח"
+  "note": "חברה לרישומים של בנק לאומי בע\"מ: מופיעה רק ברשימת תפקידי נושא משרה (תקנה 26) - אין ראיה לאחזקה",
+  "override": true
  },
  {
   "item_id": "1725675:g:386e9192ee",
   "report_id": "1725675",
   "kind": "gated",
-  "decision": "undo",
+  "decision": "approve",
   "value": null,
-  "note": "לאומי שירותים פיננסיים והשקעות בע\"מ: החברה מופיעה בדוח הנוכחי כמוחזקת / פעילה, בלי מכירה או חיסול - נשארת | בוטל 12/12: מוזכרת רק ברשימת תפקידי נושאי המשרה (תקנה 26) - אין ראיה לאחזקה בדוח"
+  "note": "לאומי שירותים פיננסיים והשקעות בע\"מ: מופיעה רק ברשימת תפקידי נושא משרה (תקנה 26) - אין ראיה לאחזקה",
+  "override": true
  },
  {
   "item_id": "1725675:g:27af1499b0",
@@ -2043,17 +2054,19 @@
   "item_id": "1726160:g:b346fabf43",
   "report_id": "1726160",
   "kind": "gated",
-  "decision": "reject",
+  "decision": "approve",
   "value": null,
-  "note": "ברום ברדרס לימיטד (Broom Brothers Ltd.): החברה מופיעה בדוח הנוכחי כמוחזקת / פעילה, בלי מכירה או חיסול - נשארת"
+  "note": "ברום ברדרס לימיטד (Broom Brothers Ltd.): כפילות: אותה חברה רשומה באתר גם כ-Broom Brothers Ltd. (מהסוכן).",
+  "override": true
  },
  {
   "item_id": "1728553:g:7baac2cb3f",
   "report_id": "1728553",
   "kind": "gated",
-  "decision": "reject",
+  "decision": "approve",
   "value": null,
-  "note": "רמת חובב ש.מ: החברה מופיעה בדוח הנוכחי כמוחזקת / פעילה, בלי מכירה או חיסול - נשארת"
+  "note": "רמת חובב ש.מ: כפילות: אותה חברה רשומה באתר גם כ-תחנת כוח רמת חובב שותפות מוגבלת (מהסוכן).",
+  "override": true
  },
  {
   "item_id": "1730209:g:2d052a1a83",
@@ -2067,9 +2080,10 @@
   "item_id": "1730209:g:80298233cc",
   "report_id": "1730209",
   "kind": "gated",
-  "decision": "reject",
+  "decision": "approve",
   "value": null,
-  "note": "Bedafil Limited (חברה קפריסאית): החברה מופיעה בדוח הנוכחי כמוחזקת / פעילה, בלי מכירה או חיסול - נשארת"
+  "note": "Bedafil Limited (חברה קפריסאית): כפילות: אותה חברה רשומה באתר גם כ-Bedafil Limited (מהסוכן).",
+  "override": true
  },
  {
   "item_id": "1730509:g:56d02e06fd",
@@ -2091,17 +2105,19 @@
   "item_id": "1730563:g:4d58d249eb",
   "report_id": "1730563",
   "kind": "gated",
-  "decision": "reject",
+  "decision": "approve",
   "value": null,
-  "note": "Electra M&E Polska Sp.z.o.o פולין: החברה מופיעה בדוח הנוכחי כמוחזקת / פעילה, בלי מכירה או חיסול - נשארת"
+  "note": "Electra M&E Polska Sp.z.o.o פולין: כפילות: אותה חברה רשומה באתר גם כ-Electra M&E Polska Sp.z.o.o (מהסוכן).",
+  "override": true
  },
  {
   "item_id": "1730563:g:c2b1513386",
   "report_id": "1730563",
   "kind": "gated",
-  "decision": "reject",
+  "decision": "approve",
   "value": null,
-  "note": "Electra APM Sp.z.o.o פולין: החברה מופיעה בדוח הנוכחי כמוחזקת / פעילה, בלי מכירה או חיסול - נשארת"
+  "note": "Electra APM Sp.z.o.o פולין: כפילות: אותה חברה רשומה באתר גם כ-Electra APM Sp.z.o.o (מהסוכן).",
+  "override": true
  },
  {
   "item_id": "1730563:g:15b1ca27bd",
@@ -2115,17 +2131,19 @@
   "item_id": "1731495:g:064db12169",
   "report_id": "1731495",
   "kind": "gated",
-  "decision": "reject",
+  "decision": "approve",
   "value": null,
-  "note": "חברת גניצ'ק בע\"מ: החברה מופיעה בדוח הנוכחי כמוחזקת / פעילה, בלי מכירה או חיסול - נשארת"
+  "note": "חברת גניצ'ק בע\"מ: כפילות: אותה חברה רשומה באתר גם כ-גניצ'ק בע\"מ (מהסוכן).",
+  "override": true
  },
  {
   "item_id": "1731495:g:461d0b15b4",
   "report_id": "1731495",
   "kind": "gated",
-  "decision": "reject",
+  "decision": "approve",
   "value": null,
-  "note": "חברת אנדוקיור בע\"מ: החברה מופיעה בדוח הנוכחי כמוחזקת / פעילה, בלי מכירה או חיסול - נשארת"
+  "note": "חברת אנדוקיור בע\"מ: כפילות: אותה חברה רשומה באתר גם כ-אנדוקיור בע\"מ (מהסוכן).",
+  "override": true
  },
  {
   "item_id": "1731929:g:3d34b380df",
@@ -2179,9 +2197,10 @@
   "item_id": "1733029:g:907dd61140",
   "report_id": "1733029",
   "kind": "gated",
-  "decision": "reject",
+  "decision": "approve",
   "value": null,
-  "note": "Cleveland Diagnostics Inc. (CD'X): החברה מופיעה בדוח הנוכחי כמוחזקת / פעילה, בלי מכירה או חיסול - נשארת"
+  "note": "Cleveland Diagnostics Inc. (CD'X): כפילות: אותה חברה רשומה באתר גם כ-Cleveland Diagnostics Inc. (מהסוכן).",
+  "override": true
  },
  {
   "item_id": "1733071:g:6b6cc1cd3a",
@@ -2195,9 +2214,10 @@
   "item_id": "1734205:g:e6925268d4",
   "report_id": "1734205",
   "kind": "gated",
-  "decision": "reject",
+  "decision": "approve",
   "value": null,
-  "note": "חג'ג' נכסים מניבים 33א בע\"מ: החברה מופיעה בדוח הנוכחי כמוחזקת / פעילה, בלי מכירה או חיסול - נשארת"
+  "note": "חג'ג' נכסים מניבים 33א בע\"מ: כפילות: אותה חברה רשומה באתר גם כ-קבוצת חג'ג' נכסים מניבים 33א בע\"מ (מהסוכן).",
+  "override": true
  },
  {
   "item_id": "1734205:g:43901b13e5",
@@ -2211,25 +2231,28 @@
   "item_id": "1736184:g:51f64513b9",
   "report_id": "1736184",
   "kind": "gated",
-  "decision": "reject",
+  "decision": "approve",
   "value": null,
-  "note": "רייק אספן נדל\"ן בע\"מ: החברה מופיעה בדוח הנוכחי כמוחזקת / פעילה, בלי מכירה או חיסול - נשארת"
+  "note": "רייק אספן נדל\"ן בע\"מ: השם לא מופיע בדוח (או מופיע בלי שום אמירה על החזקה) - אין ראיה",
+  "override": true
  },
  {
   "item_id": "1744789:g:a23a7b1546",
   "report_id": "1744789",
   "kind": "gated",
-  "decision": "reject",
+  "decision": "approve",
   "value": null,
-  "note": "בודן מפעלים בע\"מ: החברה מופיעה בדוח הנוכחי כמוחזקת / פעילה, בלי מכירה או חיסול - נשארת"
+  "note": "בודן מפעלים בע\"מ: השם לא מופיע בדוח (או מופיע בלי שום אמירה על החזקה) - אין ראיה",
+  "override": true
  },
  {
   "item_id": "1745101:g:885fa8208d",
   "report_id": "1745101",
   "kind": "gated",
-  "decision": "reject",
+  "decision": "approve",
   "value": null,
-  "note": "אביסרור קשת הצלחה נדל\"ן בע\"מ והחברות המאוחדות: החברה מופיעה בדוח הנוכחי כמוחזקת / פעילה, בלי מכירה או חיסול - נשארת"
+  "note": "אביסרור קשת הצלחה נדל\"ן בע\"מ והחברות המאוחדות: כפילות: אותה חברה רשומה באתר גם כ-אביסרור קשת הצלחה נדל\"ן בע\"מ (מהסוכן).",
+  "override": true
  },
  {
   "item_id": "1727704:g:05c29f8f24",
@@ -2243,9 +2266,10 @@
   "item_id": "1728295:g:5826319349",
   "report_id": "1728295",
   "kind": "gated",
-  "decision": "reject",
+  "decision": "approve",
   "value": null,
-  "note": "ביג אירופה (BIG-CEE B.V): ביג אירופה פעילה (רכשה מרכז בפולין 2025) - נשארת"
+  "note": "ביג אירופה (BIG-CEE B.V): כפילות: אותה חברה רשומה באתר גם כ-BIG CEE B.V (מהסוכן).",
+  "override": true
  },
  {
   "item_id": "1730563:g:dca7bffe7c",
@@ -2275,9 +2299,10 @@
   "item_id": "1732075:g:a32b33ec59",
   "report_id": "1732075",
   "kind": "gated",
-  "decision": "reject",
+  "decision": "approve",
   "value": null,
-  "note": "חברת קניון העיר תל אביב בע\"מ: החברה קיימת (שומה מ-2026 ממוענת אליה) - נשארת"
+  "note": "חברת קניון העיר תל אביב בע\"מ: נמכרה / מוזגה / לא הושלמה - הסוכן רשם ב-former עם סיבה, אבל בשם אחר",
+  "override": true
  },
  {
   "item_id": "1732075:g:45ba434cd6",
@@ -2291,9 +2316,10 @@
   "item_id": "1732738:g:8cae85ee4e",
   "report_id": "1732738",
   "kind": "gated",
-  "decision": "reject",
+  "decision": "approve",
   "value": null,
-  "note": "מור יותר בניה בע\"מ (לשעבר רום ארד הנדסה בע\"מ): מוחזקת דרך אור תם - נשארת"
+  "note": "מור יותר בניה בע\"מ (לשעבר רום ארד הנדסה בע\"מ): כפילות: אותה חברה רשומה באתר גם כ-מור יותר בניה בע\"מ (מהסוכן).",
+  "override": true
  },
  {
   "item_id": "1732740:g:c65ce20dbd",
@@ -2315,17 +2341,19 @@
   "item_id": "1734205:g:a0154f897e",
   "report_id": "1734205",
   "kind": "gated",
-  "decision": "reject",
+  "decision": "approve",
   "value": null,
-  "note": "חג'ג' הרצליה קרית שחקים בע\"מ: חברה בת בבעלות מלאה - נשארת"
+  "note": "חג'ג' הרצליה קרית שחקים בע\"מ: כפילות: אותה חברה רשומה באתר גם כ-קבוצת חג'ג' הרצליה קרית שחקים בע\"מ (מהסוכן).",
+  "override": true
  },
  {
   "item_id": "1738575:g:27ec99f113",
   "report_id": "1738575",
   "kind": "gated",
-  "decision": "reject",
+  "decision": "approve",
   "value": null,
-  "note": "Tower Partners Semiconductor Co., Ltd. (TPSCo): Tower מחזיקה 51% ב-TPSCo - נשארת"
+  "note": "Tower Partners Semiconductor Co., Ltd. (TPSCo): כפילות: אותה חברה רשומה באתר גם כ-Tower Partners Semiconductor Co., Ltd. (מהסוכן).",
+  "override": true
  },
  {
   "item_id": "1732958:g:4fa2be6e94",
@@ -2334,5 +2362,1165 @@
   "decision": "reject",
   "value": null,
   "note": "Mammoth Central II LLC: פעילה - תאגיד פרויקט של Doral Renewables LLC (Note 3, 31.12.2025 ו-31.3.2026) - נשארת"
+ },
+ {
+  "item_id": "1721830:g:7b509afce4",
+  "report_id": "1721830",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "אמות השקעות קונסטרקשיין בע\"מ: כפילות: אותה חברה רשומה באתר גם כ-אמות השקעות קונסטרקשן בע\"מ (מהסוכן)."
+ },
+ {
+  "item_id": "1723167:g:52110215fd",
+  "report_id": "1723167",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "Ecopia Scientific Sociedad Limitada: כפילות: אותה חברה רשומה באתר גם כ-Ecoppia Scientific Sociedad Limitada (מהסוכן)."
+ },
+ {
+  "item_id": "1725016:g:f19aeeef67",
+  "report_id": "1725016",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "Geotérmica Platanares, S.A. DE C.V.: כפילות: אותה חברה רשומה באתר גם כ-GeoPlatanares (מהסוכן)."
+ },
+ {
+  "item_id": "1725675:g:0cc78b979e",
+  "report_id": "1725675",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "ברק לאומי חתמים בע\"מ: כפילות: אותה חברה רשומה באתר גם כ-ברק לאומי חיתום בע\"מ (מהסוכן)."
+ },
+ {
+  "item_id": "1726188:g:334b29ea74",
+  "report_id": "1726188",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "Prodalim Brasil, Industria, Comercio, Importacão e Exportação Ltda.: כפילות: אותה חברה רשומה באתר גם כ-Prodalim Brasil, Indústria, Comércio, Importação e Exportação Ltda. (מהסוכן)."
+ },
+ {
+  "item_id": "1726425:g:46e562d857",
+  "report_id": "1726425",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "AFI Germany Investment GmbH: כפילות: אותה חברה רשומה באתר גם כ-AFI Germany Investment GmbH (in Liquidation) (מהסוכן)."
+ },
+ {
+  "item_id": "1726425:g:54e8f63e30",
+  "report_id": "1726425",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "AFI Germany GmbH: כפילות: אותה חברה רשומה באתר גם כ-AFI Germany GmbH (in Liquidation) (מהסוכן)."
+ },
+ {
+  "item_id": "1726425:g:ac58a98f38",
+  "report_id": "1726425",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "AFIEM Cyprus Limited: כפילות: אותה חברה רשומה באתר גם כ-AFIEM Cyprus Limited (in Liquidation) (מהסוכן)."
+ },
+ {
+  "item_id": "1727880:g:e50bb0a9ad",
+  "report_id": "1727880",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "וואן פתרונות טכנולוגיים בע\"מ (לשעבר טלדור מערכות מחשבים (1986) בע\"מ): כפילות: אותה חברה רשומה באתר גם כ-וואן פתרונות טכנולוגיים בע\"מ (מהסוכן)."
+ },
+ {
+  "item_id": "1727904:g:b5d3738f23",
+  "report_id": "1727904",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "אנגלייט-ניומד פיתוח שותפות מוגבלת: כפילות: אותה חברה רשומה באתר גם כ-אנלייט-ניומד פיתוח, שותפות מוגבלת (מהסוכן)."
+ },
+ {
+  "item_id": "1728461:g:634f8e02f8",
+  "report_id": "1728461",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "שובל ברך התחדשות עירונית בע\"מ: כפילות: אותה חברה רשומה באתר גם כ-שובל ברוך התחדשות עירונית בע\"מ (מהסוכן)."
+ },
+ {
+  "item_id": "1728461:g:0def7ef6cf",
+  "report_id": "1728461",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "שובל ברך יזמות בע\"מ: כפילות: אותה חברה רשומה באתר גם כ-שובל ברוך יזמות בע\"מ (מהסוכן)."
+ },
+ {
+  "item_id": "1728615:g:a022ba4591",
+  "report_id": "1728615",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "אמן ספיר בע\"מ: כפילות: אותה חברה רשומה באתר גם כ-אמן סנפיר בע\"מ (מהסוכן)."
+ },
+ {
+  "item_id": "1729251:g:e19d5c40a1",
+  "report_id": "1729251",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "מנרב אה\"ב בע\"מ: כפילות: אותה חברה רשומה באתר גם כ-מנרב ארה\"ב בע\"מ (מהסוכן)."
+ },
+ {
+  "item_id": "1729407:g:69c7e03a5c",
+  "report_id": "1729407",
+  "kind": "gated",
+  "decision": "reject",
+  "value": null,
+  "note": "Andromeda Solutions Korlátolt Felelősségű Társaság: אותה חברה כמו Andromeda Solutions Korlátolt Felelősségű Társa של הסוכן - באתר יש רשומה אחת (השינוי של הסוכן התמזג אליה); הסרה הייתה מוחקת את החברה"
+ },
+ {
+  "item_id": "1729434:g:07b2506ada",
+  "report_id": "1729434",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "אלמוגים התחדשות עירונית פרויקט ביאליק רעננה (ש.ר.) שותפות מוגבלת: כפילות: אותה חברה רשומה באתר גם כ-אלמוגים התחדשות רעננה פרויקט ביאליק רעננה (ש.ר) שותפות מוגבלת (מהסוכן)."
+ },
+ {
+  "item_id": "1729576:g:8ae5f280f1",
+  "report_id": "1729576",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "G City Europe Holdings Limited: כפילות: אותה חברה רשומה באתר גם כ-G City Europe Limited (מהסוכן)."
+ },
+ {
+  "item_id": "1729576:g:6442d34c20",
+  "report_id": "1729576",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "CH Targówek Sp. z o.o.: כפילות: אותה חברה רשומה באתר גם כ-CH Targowek Sp. z o.o. (מהסוכן)."
+ },
+ {
+  "item_id": "1729639:g:23b57f19b7",
+  "report_id": "1729639",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "יפ-אורה שותפות מוגבלת לשיווק: כפילות: אותה חברה רשומה באתר גם כ-יפאורה שותפות מוגבלת לשיווק (מהסוכן)."
+ },
+ {
+  "item_id": "1729864:g:7eb8a8ad12",
+  "report_id": "1729864",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "אתנה ג'י.אס3. יישומים ביטחוניים בע\"מ: כפילות: אותה חברה רשומה באתר גם כ-אתנה גי.אס.3 יישומים ביטחוניים בע\"מ (מהסוכן)."
+ },
+ {
+  "item_id": "1729864:g:a9ff97ec09",
+  "report_id": "1729864",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "Mer group integrated telecom solutions, SA de CV (MGI): כפילות: אותה חברה רשומה באתר גם כ-Mer group integrated telecom solutions, SA deCV (מהסוכן)."
+ },
+ {
+  "item_id": "1729864:g:f35d6e75af",
+  "report_id": "1729864",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "Mer Sint Maarten BV: כפילות: אותה חברה רשומה באתר גם כ-Mer Sint Maartin BV (מהסוכן)."
+ },
+ {
+  "item_id": "1729935:g:8f8bab263b",
+  "report_id": "1729935",
+  "kind": "gated",
+  "decision": "reject",
+  "value": null,
+  "note": "טופסוור (סקיוגייט) בע\"מ: אותה חברה כמו טופסטוור (סקיוגייט) בע\"מ של הסוכן - באתר יש רשומה אחת (השינוי של הסוכן התמזג אליה); הסרה הייתה מוחקת את החברה"
+ },
+ {
+  "item_id": "1729935:g:c36082d562",
+  "report_id": "1729935",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "טופסלושינס (ל.ה.ב) בע\"מ: כפילות: אותה חברה רשומה באתר גם כ-טופסולושינס (ל.ה.ב) בע\"מ (מהסוכן)."
+ },
+ {
+  "item_id": "1730043:g:e9849481eb",
+  "report_id": "1730043",
+  "kind": "gated",
+  "decision": "reject",
+  "value": null,
+  "note": "עיניים המרכז הרפואי להסרת משקפיים וניתוחים בישראל בע\"מ: אותה חברה כמו עיניים המרכז הרפואי להסרת משקפיים בע\"מ של הסוכן - באתר יש רשומה אחת (השינוי של הסוכן התמזג אליה); הסרה הייתה מוחקת את החברה"
+ },
+ {
+  "item_id": "1730209:g:ba887eba64",
+  "report_id": "1730209",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "4בוב, שותפות מוגבלת: כפילות: אותה חברה רשומה באתר גם כ-בוב 4, שותפות מוגבלת (מהסוכן)."
+ },
+ {
+  "item_id": "1730559:g:589c8c4096",
+  "report_id": "1730559",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "Livnica Preciznih Odlivak D.O.O. ADA (LPO): כפילות: אותה חברה רשומה באתר גם כ-Livnica Preciznih Odlivaka D.O.O. ADA (מהסוכן)."
+ },
+ {
+  "item_id": "1730563:g:4347820a8b",
+  "report_id": "1730563",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "Electech Holding הולנד B.V: כפילות: אותה חברה רשומה באתר גם כ-Electech Holding B.V (מהסוכן)."
+ },
+ {
+  "item_id": "1730563:g:f638484513",
+  "report_id": "1730563",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "H+V VersorgungstechnikWolfsburg GmbH: כפילות: אותה חברה רשומה באתר גם כ-H+V Versorgungstechnik Wolfsburg GmbH (מהסוכן)."
+ },
+ {
+  "item_id": "1730563:g:5e5b232e97",
+  "report_id": "1730563",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "SIA Unico לטביה: כפילות: אותה חברה רשומה באתר גם כ-SIA Unico (מהסוכן)."
+ },
+ {
+  "item_id": "1730597:g:b0b36ef4d9",
+  "report_id": "1730597",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "ספיר ים יבוא ושיווק דגים ומעדני ים (2004) בע\"מ: כפילות: אותה חברה רשומה באתר גם כ-סנפיר ים יבוא ושיווק דגים ומעדני ים (2004) בע\"מ (מהסוכן)."
+ },
+ {
+  "item_id": "1730599:g:25673287a0",
+  "report_id": "1730599",
+  "kind": "gated",
+  "decision": "reject",
+  "value": null,
+  "note": "אשטרום מודרים יזמות בע\"מ (לשעבר אשדר חברה לבנייה בע\"מ): אותה חברה כמו אשדר חברה לבנייה בע\"מ של הסוכן - באתר יש רשומה אחת (השינוי של הסוכן התמזג אליה); הסרה הייתה מוחקת את החברה"
+ },
+ {
+  "item_id": "1730599:g:1cad73fef9",
+  "report_id": "1730599",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "אשטרום מפרצים לבנייה מועשת בע\"מ: כפילות: אותה חברה רשומה באתר גם כ-אשקריט מפעלים לבנייה מתועשת בע\"מ (מהסוכן)."
+ },
+ {
+  "item_id": "1730599:g:dd003ed0ed",
+  "report_id": "1730599",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "מ.ט. מבנים בע\"מ: כפילות: אותה חברה רשומה באתר גם כ-מ. ל. ט. מבנים בע\"מ (מהסוכן)."
+ },
+ {
+  "item_id": "1730599:g:3fe51051c4",
+  "report_id": "1730599",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "אשטרום מרכז מסחרי ומלונאות בע\"מ: כפילות: אותה חברה רשומה באתר גם כ-אשטרום מרכזי מסחר ומלונאות בע\"מ (מהסוכן)."
+ },
+ {
+  "item_id": "1730633:g:140f1d696c",
+  "report_id": "1730633",
+  "kind": "gated",
+  "decision": "reject",
+  "value": null,
+  "note": "ד. רוטשטיין - חברה לבנייה ונכסים בשרון בע\"מ (לשעבר ד. רוטשטיין חברה לבנייה ונכסים בשרון בע\"מ): אותה חברה כמו ד. רוטשטיין - חברה לבנייה ונכסים בשרון בע\"מ של הסוכן - באתר יש רשומה אחת (השינוי של הסוכן התמזג אליה); הסרה הייתה מוחקת את החברה"
+ },
+ {
+  "item_id": "1730724:g:2790d66d19",
+  "report_id": "1730724",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "מותג עירוני אורבוך 26 בע\"מ: כפילות: אותה חברה רשומה באתר גם כ-מותג עירוני אוורבוך 26 בע\"מ (מהסוכן)."
+ },
+ {
+  "item_id": "1730724:g:52a8aaca4a",
+  "report_id": "1730724",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "מותג שדה בוקר בע\"מ: כפילות: אותה חברה רשומה באתר גם כ-מותג עירוני שדה בוקר בע\"מ (מהסוכן)."
+ },
+ {
+  "item_id": "1730944:g:735e920b1f",
+  "report_id": "1730944",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "סופרין פדום פיתוח בע\"מ: כפילות: אותה חברה רשומה באתר גם כ-סופרין פנדום פיתוח בע\"מ (מהסוכן)."
+ },
+ {
+  "item_id": "1730944:g:a0fe66f5f0",
+  "report_id": "1730944",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "סופרין בים בע\"מ: כפילות: אותה חברה רשומה באתר גם כ-סופרין בימ בע\"מ (מהסוכן)."
+ },
+ {
+  "item_id": "1730944:g:74a7b2abe0",
+  "report_id": "1730944",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "סופרין וייס אדראל רהל ניהול בע\"מ: כפילות: אותה חברה רשומה באתר גם כ-סופרין וייס אדראל ניהול בע\"מ (מהסוכן)."
+ },
+ {
+  "item_id": "1731047:g:388145b05b",
+  "report_id": "1731047",
+  "kind": "gated",
+  "decision": "reject",
+  "value": null,
+  "note": "EMI - עזר חברה לביטוח משכנתאות בע\"מ: אותה חברה כמו EMI של הסוכן - באתר יש רשומה אחת (השינוי של הסוכן התמזג אליה); הסרה הייתה מוחקת את החברה"
+ },
+ {
+  "item_id": "1731052:g:1f9506900b",
+  "report_id": "1731052",
+  "kind": "gated",
+  "decision": "reject",
+  "value": null,
+  "note": "בטח-תורון סוכנות לביטוח בע\"מ: אותה חברה כמו בטח – תורן סוכנות לביטוח בע\"מ של הסוכן - באתר יש רשומה אחת (השינוי של הסוכן התמזג אליה); הסרה הייתה מוחקת את החברה"
+ },
+ {
+  "item_id": "1731052:g:aedff961ad",
+  "report_id": "1731052",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "סימפס החזקות בע\"מ: כפילות: אותה חברה רשומה באתר גם כ-סימקס החזקות בע\"מ (מהסוכן)."
+ },
+ {
+  "item_id": "1731052:g:a86e28a429",
+  "report_id": "1731052",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "מקס סוכנויות לביטוח (2020) בע\"מ: כפילות: אותה חברה רשומה באתר גם כ-מקס סוכנות לביטוח (2020) בע\"מ (מהסוכן)."
+ },
+ {
+  "item_id": "1731064:g:8d407c6700",
+  "report_id": "1731064",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "Phoenix Investment House Ltd.: כפילות: אותה חברה רשומה באתר גם כ-הפניקס בית השקעות בע\"מ (מהסוכן)."
+ },
+ {
+  "item_id": "1731064:g:63260006a3",
+  "report_id": "1731064",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "Phoeniclass Ltd.: כפילות: אותה חברה רשומה באתר גם כ-פניקלאס בע\"מ (מהסוכן)."
+ },
+ {
+  "item_id": "1731064:g:a4d9d36473",
+  "report_id": "1731064",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "Oren Mizrach Insurance Agency Ltd.: כפילות: אותה חברה רשומה באתר גם כ-אורן מזרח סוכנות לביטוח בע\"מ (מהסוכן)."
+ },
+ {
+  "item_id": "1731064:g:8b2e6fb9e9",
+  "report_id": "1731064",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "Cohen Givon Insurance Agency (1994) Ltd.: כפילות: אותה חברה רשומה באתר גם כ-כהן גבעון סוכנות לביטוח (1994) בע\"מ (מהסוכן)."
+ },
+ {
+  "item_id": "1731064:g:8f2b79aba9",
+  "report_id": "1731064",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "Hagoz (2015) Ltd.: כפילות: אותה חברה רשומה באתר גם כ-חגעוז (2015) בע\"מ (מהסוכן)."
+ },
+ {
+  "item_id": "1731064:g:514ae8487f",
+  "report_id": "1731064",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "Tehuda Management Service 1999 Ltd.: כפילות: אותה חברה רשומה באתר גם כ-תהודה שירותי ניהול 1999 בע\"מ (מהסוכן)."
+ },
+ {
+  "item_id": "1731064:g:93d16343f1",
+  "report_id": "1731064",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "Safra Ltd.: כפילות: אותה חברה רשומה באתר גם כ-ספרא בע\"מ (מהסוכן)."
+ },
+ {
+  "item_id": "1731064:g:a013190a03",
+  "report_id": "1731064",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "Smart Capital Alternative Solutions S.V. Ltd.: כפילות: אותה חברה רשומה באתר גם כ-הפניקס סמארט קפיטל פתרונות אלטרנטיבים ס.ו בע\"מ (מהסוכן)."
+ },
+ {
+  "item_id": "1731064:g:bcda86b8b1",
+  "report_id": "1731064",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "T.A.I.S. Shades Life Insurance Agency (1987) Ltd.: כפילות: אותה חברה רשומה באתר גם כ-ט.א.י.ש גוונים סוכנות לביטוח (1987) בע\"מ (מהסוכן)."
+ },
+ {
+  "item_id": "1731064:g:79c4c75f3d",
+  "report_id": "1731064",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "Epsilon Investment Portfolios Management: כפילות: אותה חברה רשומה באתר גם כ-אפסילון ניהול תיקי השקעות בע\"מ (מהסוכן)."
+ },
+ {
+  "item_id": "1731064:g:7c1b7d5d42",
+  "report_id": "1731064",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "Phoenix Alternative Investment House Ltd.: כפילות: אותה חברה רשומה באתר גם כ-הפניקס אלטרנטיב בית השקעות בע\"מ (מהסוכן)."
+ },
+ {
+  "item_id": "1731064:g:8507d5b541",
+  "report_id": "1731064",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "Excellence General Partner for Management Ltd.: כפילות: אותה חברה רשומה באתר גם כ-אקסלנס שותף כללי לניהול בע\"מ (מהסוכן)."
+ },
+ {
+  "item_id": "1731064:g:60ba65dcd1",
+  "report_id": "1731064",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "Masada 3 Limited Partnership: כפילות: אותה חברה רשומה באתר גם כ-מצדה 3 שותפות מוגבלת (מהסוכן)."
+ },
+ {
+  "item_id": "1731064:g:2d6e28cf8f",
+  "report_id": "1731064",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "Bizi Finance Ltd.: כפילות: אותה חברה רשומה באתר גם כ-ביזי פיננסים בע\"מ (מהסוכן)."
+ },
+ {
+  "item_id": "1731064:g:e1c9e58df5",
+  "report_id": "1731064",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "Leader Capital Markets & Investments Limited Partnership: כפילות: אותה חברה רשומה באתר גם כ-לידר שוקי הון והשקעות שותפות מוגבלת (מהסוכן)."
+ },
+ {
+  "item_id": "1731064:g:0c67c0bdc8",
+  "report_id": "1731064",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "Phoenix Underwriting Ltd.: כפילות: אותה חברה רשומה באתר גם כ-הפניקס חיתום בע\"מ (מהסוכן)."
+ },
+ {
+  "item_id": "1731172:g:9b4bf85647",
+  "report_id": "1731172",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "הרטוב במושבה בע\"מ: כפילות: אותה חברה רשומה באתר גם כ-הרכבת במושבה בע\"מ (מהסוכן)."
+ },
+ {
+  "item_id": "1731188:g:11577313fc",
+  "report_id": "1731188",
+  "kind": "gated",
+  "decision": "reject",
+  "value": null,
+  "note": "מטלפלסט אינג'ינירינג בע\"מ (אם.פי.אי): אותה חברה כמו מטלפלסט אינג'נירינג (אם.פי.אי) בע\"מ של הסוכן - באתר יש רשומה אחת (השינוי של הסוכן התמזג אליה); הסרה הייתה מוחקת את החברה"
+ },
+ {
+  "item_id": "1731356:g:c84b0a6f72",
+  "report_id": "1731356",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "פלסטופיל הזורע 2001 בע\"מ: כפילות: אותה חברה רשומה באתר גם כ-פלסטאור הזורע 2001 בע\"מ (מהסוכן)."
+ },
+ {
+  "item_id": "1731356:g:c2719f2e0c",
+  "report_id": "1731356",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "פרדוטויף בע\"מ: כפילות: אותה חברה רשומה באתר גם כ-פרודוסייף בע\"מ (מהסוכן)."
+ },
+ {
+  "item_id": "1731356:g:288f97c549",
+  "report_id": "1731356",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "פלסטמור אריזות בע\"מ: כפילות: אותה חברה רשומה באתר גם כ-פלסמור אריזות בע\"מ (מהסוכן)."
+ },
+ {
+  "item_id": "1731531:g:721646dfde",
+  "report_id": "1731531",
+  "kind": "gated",
+  "decision": "reject",
+  "value": null,
+  "note": "מישורים פ.א.ס.אי. בע\"מ: אותה חברה כמו מישורים יו.אס.אי בע\"מ של הסוכן - באתר יש רשומה אחת (השינוי של הסוכן התמזג אליה); הסרה הייתה מוחקת את החברה"
+ },
+ {
+  "item_id": "1731563:g:834a9bdfdf",
+  "report_id": "1731563",
+  "kind": "gated",
+  "decision": "reject",
+  "value": null,
+  "note": "בוני התיכון התחדשות עירונית ישראל בע\"מ והחברות והשותפויות הבנות שלה: אותה חברה כמו בוני התיכון התחדשות עירונית ישראל בע\"מ של הסוכן - באתר יש רשומה אחת (השינוי של הסוכן התמזג אליה); הסרה הייתה מוחקת את החברה"
+ },
+ {
+  "item_id": "1731563:g:a4a1ecf11d",
+  "report_id": "1731563",
+  "kind": "gated",
+  "decision": "reject",
+  "value": null,
+  "note": "בוני התיכון התחדשות עירונית (תל אביב) שותפות מוגבלת והחברות והשותפויות הבנות שלה: אותה חברה כמו בוני התיכון התחדשות עירונית (תל אביב) שותפות מוגבלת החברות והשותפויות הבנות שלה של הסוכן - באתר יש רשומה אחת (השינוי של הסוכן התמזג אליה); הסרה הייתה מוחקת את החברה"
+ },
+ {
+  "item_id": "1731671:g:ab16af375a",
+  "report_id": "1731671",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "רימלק ישראל, שותפות מוגבלת: כפילות: אותה חברה רשומה באתר גם כ-רימילק ישראל (2025) שותפות מוגבלת (מהסוכן)."
+ },
+ {
+  "item_id": "1731753:g:750d7efd14",
+  "report_id": "1731753",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "אלגת שרותי גימור תעופתי קבוץ אלונים: כפילות: אותה חברה רשומה באתר גם כ-אלגת שרותי גימור תעופתי קיבוץ אלונים, שותפות מוגבלת (מהסוכן)."
+ },
+ {
+  "item_id": "1731943:g:f4df7bbf66",
+  "report_id": "1731943",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "Ilex South Africa (PTY) Ltd. (אילקס דרא\"פ): כפילות: אותה חברה רשומה באתר גם כ-Ilex South Africa (PTY) Ltd. (מהסוכן)."
+ },
+ {
+  "item_id": "1732015:g:6ea5b83647",
+  "report_id": "1732015",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "Crosspipe System S.A: כפילות: אותה חברה רשומה באתר גם כ-CROSSPIPE SYSTEMS S.A. (מהסוכן)."
+ },
+ {
+  "item_id": "1732265:g:e472477a33",
+  "report_id": "1732265",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "דניה סיבוס בע\"מ ע.לוזון נכסים והשקעות בע\"מ: כפילות: אותה חברה רשומה באתר גם כ-דניה סיבוס בע\"מ (מהסוכן)."
+ },
+ {
+  "item_id": "1732520:g:d6865de0fb",
+  "report_id": "1732520",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "מונוטק בע\"מ ולייף סייבר פתרונות קרינה בע\"מ: כפילות: אותה חברה רשומה באתר גם כ-מונו טק בע\"מ (מהסוכן)."
+ },
+ {
+  "item_id": "1732520:g:8d9f38e097",
+  "report_id": "1732520",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "קונסטנטין את אטש בע\"מ וק.א. בקרה בע\"מ: כפילות: אותה חברה רשומה באתר גם כ-קונסטנטין את אטש בע\"מ (מהסוכן)."
+ },
+ {
+  "item_id": "1732599:g:286549425a",
+  "report_id": "1732599",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "גבאי- גי החדשה בתא\"ק בע\"מ: כפילות: אותה חברה רשומה באתר גם כ-גבאי- ג' החדשה בת\"א בע\"מ (מהסוכן)."
+ },
+ {
+  "item_id": "1732599:g:7dd9358c26",
+  "report_id": "1732599",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "ארידניאל פינוי בינוי ירושע) בע\"מ: כפילות: אותה חברה רשומה באתר גם כ-ארידניאל פינוי בינוי בע\"מ (מהסוכן)."
+ },
+ {
+  "item_id": "1732599:g:5473005c5e",
+  "report_id": "1732599",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "קבוצת גבאי - פדלון שער העיר - מתח תקווה בע\"מ: כפילות: אותה חברה רשומה באתר גם כ-גבאי רוז שער העיר פתח תקווה בע\"מ (מהסוכן)."
+ },
+ {
+  "item_id": "1732599:g:0f894eddd4",
+  "report_id": "1732599",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "גבאי ארלוזורוב מתח תקווה בע\"מ: כפילות: אותה חברה רשומה באתר גם כ-גבאי ארלוזורוב פתח תקווה בע\"מ (מהסוכן)."
+ },
+ {
+  "item_id": "1732599:g:7f35d67545",
+  "report_id": "1732599",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "אליטמר ניהול בע\"מ: כפילות: אותה חברה רשומה באתר גם כ-אליתמר ניהול בע\"מ (מהסוכן)."
+ },
+ {
+  "item_id": "1732599:g:286549425a",
+  "report_id": "1732599",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "גבאי - גי החדשה בתא\"ק בע\"מ: כפילות: אותה חברה רשומה באתר גם כ-גבאי- ג' החדשה בת\"א בע\"מ (מהסוכן)."
+ },
+ {
+  "item_id": "1732738:g:874592601f",
+  "report_id": "1732738",
+  "kind": "gated",
+  "decision": "reject",
+  "value": null,
+  "note": "MOMO DEVELOPMENT SPOLKA Z ORGANICZONA ODPOWWIEDIZIALNOCBIA LTD: אותה חברה כמו MOMO DEVELOPMENT SPOLKA Z ORGANICZONA ODPOWWIEDIZIA LNOCBIA LTD של הסוכן - באתר יש רשומה אחת (השינוי של הסוכן התמזג אליה); הסרה הייתה מוחקת את החברה"
+ },
+ {
+  "item_id": "1732740:g:1c466d6051",
+  "report_id": "1732740",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "אגווה סול (Agua-Sol Development S.L): כפילות: אותה חברה רשומה באתר גם כ-Agua-Sol Development S.L (מהסוכן)."
+ },
+ {
+  "item_id": "1732881:g:5fdcdd6548",
+  "report_id": "1732881",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "קליר כימיקלים - יצור ושווק בע\"מ: כפילות: אותה חברה רשומה באתר גם כ-קליר כימיקלים בע\"מ (מהסוכן)."
+ },
+ {
+  "item_id": "1732881:g:b67fbf39cc",
+  "report_id": "1732881",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "שיזון שיווק 2006 בע\"מ (\"שיזון\"): כפילות: אותה חברה רשומה באתר גם כ-שינזון שיווק 2006 בע\"מ (מהסוכן)."
+ },
+ {
+  "item_id": "1733071:g:66713c3b1d",
+  "report_id": "1733071",
+  "kind": "gated",
+  "decision": "reject",
+  "value": null,
+  "note": "2005 & 2001 Sheppard Avenue East LP: אותה חברה כמו 2005 & 2001Sheppard Avenue East LP של הסוכן - באתר יש רשומה אחת (השינוי של הסוכן התמזג אליה); הסרה הייתה מוחקת את החברה"
+ },
+ {
+  "item_id": "1733108:g:4a29c4e968",
+  "report_id": "1733108",
+  "kind": "gated",
+  "decision": "reject",
+  "value": null,
+  "note": "ðכסי ד.מ.ר. (1995) בע\"מ: אותה חברה כמו נכסי ד.מ.ר. (1995) בע\"מ של הסוכן - באתר יש רשומה אחת (השינוי של הסוכן התמזג אליה); הסרה הייתה מוחקת את החברה"
+ },
+ {
+  "item_id": "1733108:g:6a5d8f4924",
+  "report_id": "1733108",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "ורידי איðווירוðמðט בע\"מ: כפילות: אותה חברה רשומה באתר גם כ-ורידיס אינווירונמנט בע\"מ (מהסוכן)."
+ },
+ {
+  "item_id": "1733108:g:f86519eb99",
+  "report_id": "1733108",
+  "kind": "gated",
+  "decision": "reject",
+  "value": null,
+  "note": "איðפיðיה בע\"מ: אותה חברה כמו אינפיניה בע\"מ של הסוכן - באתר יש רשומה אחת (השינוי של הסוכן התמזג אליה); הסרה הייתה מוחקת את החברה"
+ },
+ {
+  "item_id": "1733321:g:1a5891d892",
+  "report_id": "1733321",
+  "kind": "gated",
+  "decision": "reject",
+  "value": null,
+  "note": "אלונירג'י בע״מ: אותה חברה כמו אלונרג'י בע״מ של הסוכן - באתר יש רשומה אחת (השינוי של הסוכן התמזג אליה); הסרה הייתה מוחקת את החברה"
+ },
+ {
+  "item_id": "1733321:g:c63f096989",
+  "report_id": "1733321",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "אלונירג'י אינק: כפילות: אותה חברה רשומה באתר גם כ-אלונרג'י אינק (מהסוכן)."
+ },
+ {
+  "item_id": "1733440:g:97d7449c97",
+  "report_id": "1733440",
+  "kind": "gated",
+  "decision": "reject",
+  "value": null,
+  "note": "י.ב.ד. קאן ייעוץ בע\"מ - קבוצת קנזון: אותה חברה כמו י.ב.ד. קאן ייעוץ בע\"מ של הסוכן - באתר יש רשומה אחת (השינוי של הסוכן התמזג אליה); הסרה הייתה מוחקת את החברה"
+ },
+ {
+  "item_id": "1734205:g:d2379b1bdc",
+  "report_id": "1734205",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "חג'ג' ניהול נכסים מניבים 35 בע\"מ: כפילות: אותה חברה רשומה באתר גם כ-קבוצת חג'ג' ניהול נכסים מניבים 35 בע\"מ (מהסוכן)."
+ },
+ {
+  "item_id": "1734205:g:e25006cd58",
+  "report_id": "1734205",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "צים בהרי היכל התרבות בע\"מ: כפילות: אותה חברה רשומה באתר גם כ-צים בהרי היכל התרבות והאומנות בע\"מ (מהסוכן)."
+ },
+ {
+  "item_id": "1734205:g:9bace76964",
+  "report_id": "1734205",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "חג'ג' סומייל 122 בע\"מ: כפילות: אותה חברה רשומה באתר גם כ-קבוצת חג'ג' סומייל 122 בע\"מ (מהסוכן)."
+ },
+ {
+  "item_id": "1734205:g:48c7708331",
+  "report_id": "1734205",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "קבוצת חג'ג' פרוייקט סומייל 121 שותפות מוגבלת: כפילות: אותה חברה רשומה באתר גם כ-קבוצת חג'ג' פרויקט סומייל 121 שותפות מוגבלת (מהסוכן)."
+ },
+ {
+  "item_id": "1736363:g:c76423aa90",
+  "report_id": "1736363",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "Quantumosecurity, Ltd: כפילות: אותה חברה רשומה באתר גם כ-Quantumqsecurity Ltd (מהסוכן)."
+ },
+ {
+  "item_id": "1736364:g:445e0802f2",
+  "report_id": "1736364",
+  "kind": "gated",
+  "decision": "reject",
+  "value": null,
+  "note": "Skai (Kenshoo): אותה חברה כמו Skai של הסוכן - באתר יש רשומה אחת (השינוי של הסוכן התמזג אליה); הסרה הייתה מוחקת את החברה"
+ },
+ {
+  "item_id": "1736400:g:58a148edfc",
+  "report_id": "1736400",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "אינטו ריליינס שותף כללי בע\"מ: כפילות: אותה חברה רשומה באתר גם כ-אינטו רזיליינס שותף כללי בע\"מ (מהסוכן)."
+ },
+ {
+  "item_id": "1738575:g:80bcbea10b",
+  "report_id": "1738575",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "Tower Semiconductor Italy S.r.l. (TSIT): כפילות: אותה חברה רשומה באתר גם כ-Tower Semiconductor Italy S.r.l. (מהסוכן)."
+ },
+ {
+  "item_id": "1744182:g:87dd875d16",
+  "report_id": "1744182",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "Erice S.R.L: כפילות: אותה חברה רשומה באתר גם כ-Eriche S.R.L (מהסוכן)."
+ },
+ {
+  "item_id": "1745027:g:dcf568611f",
+  "report_id": "1745027",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "Bagira Systems CZ.s.r.o Netherlands B.V: כפילות: אותה חברה רשומה באתר גם כ-Bagira Systems CZ s.r.o (מהסוכן)."
+ },
+ {
+  "item_id": "1745121:g:1bd7b1313c",
+  "report_id": "1745121",
+  "kind": "gated",
+  "decision": "reject",
+  "value": null,
+  "note": "אקסיד אורפן (ExCEEd Orphan): אותה חברה כמו ExCEEd Orphan של הסוכן - באתר יש רשומה אחת (השינוי של הסוכן התמזג אליה); הסרה הייתה מוחקת את החברה"
+ },
+ {
+  "item_id": "1753733:g:6656be7b88",
+  "report_id": "1753733",
+  "kind": "gated",
+  "decision": "reject",
+  "value": null,
+  "note": "שותף כללי רינדיר: אותה חברה כמו שותף כללי ריינדיר של הסוכן - באתר יש רשומה אחת (השינוי של הסוכן התמזג אליה); הסרה הייתה מוחקת את החברה"
+ },
+ {
+  "item_id": "1753733:g:e177aa0912",
+  "report_id": "1753733",
+  "kind": "gated",
+  "decision": "reject",
+  "value": null,
+  "note": "שותפות רינדיר: אותה חברה כמו שותפות ריינדיר של הסוכן - באתר יש רשומה אחת (השינוי של הסוכן התמזג אליה); הסרה הייתה מוחקת את החברה"
+ },
+ {
+  "item_id": "1753733:g:ab135d9695",
+  "report_id": "1753733",
+  "kind": "gated",
+  "decision": "reject",
+  "value": null,
+  "note": "MRC פאוויר: אותה חברה כמו MRC פאוור של הסוכן - באתר יש רשומה אחת (השינוי של הסוכן התמזג אליה); הסרה הייתה מוחקת את החברה"
+ },
+ {
+  "item_id": "1761347:g:76c59c9cae",
+  "report_id": "1761347",
+  "kind": "gated",
+  "decision": "reject",
+  "value": null,
+  "note": "סולול אי וי איי פתרונות לרכב חשמלי בע\"מ: אותה חברה כמו סונול אי וי איי פתרונות לרכב חשמלי בע\"מ של הסוכן - באתר יש רשומה אחת (השינוי של הסוכן התמזג אליה); הסרה הייתה מוחקת את החברה"
+ },
+ {
+  "item_id": "1725675:g:9913becde5",
+  "report_id": "1725675",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "לאומי ושות' (נהול והחזקה) 1984 בע\"מ: מופיעה רק ברשימת תפקידי נושא משרה (תקנה 26) - אין ראיה לאחזקה"
+ },
+ {
+  "item_id": "1728283:g:1c3e8a36d3",
+  "report_id": "1728283",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "ע.מ אזורים בנין דלק ישראל: פרויקט / נכס / חזקה / כתובת - לא חברה (פרויקטים ברשימה נפרדת)"
+ },
+ {
+  "item_id": "1728283:g:b5f6d0c7d6",
+  "report_id": "1728283",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "ע.מ דלק ארזים: פרויקט / נכס / חזקה / כתובת - לא חברה (פרויקטים ברשימה נפרדת)"
+ },
+ {
+  "item_id": "1728283:g:2025469693",
+  "report_id": "1728283",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "ע.מ עפולה עמקים: פרויקט / נכס / חזקה / כתובת - לא חברה (פרויקטים ברשימה נפרדת)"
+ },
+ {
+  "item_id": "1779738:g:71b4036669",
+  "report_id": "1779738",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "סמארט וויסט: פרויקט / נכס / חזקה / כתובת - לא חברה (פרויקטים ברשימה נפרדת)"
+ },
+ {
+  "item_id": "1779738:g:733c93af03",
+  "report_id": "1779738",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "דקל תשתיות: פרויקט / נכס / חזקה / כתובת - לא חברה (פרויקטים ברשימה נפרדת)"
+ },
+ {
+  "item_id": "1779738:g:4a5d586ed6",
+  "report_id": "1779738",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "קממ: פרויקט / נכס / חזקה / כתובת - לא חברה (פרויקטים ברשימה נפרדת)"
+ },
+ {
+  "item_id": "1731671:g:578cad0db6",
+  "report_id": "1731671",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "שותפות מוגבלת עם רימילק: תיאור כללי / שם חלקי / שותף בנכס / פעילות של החברה עצמה - לא שם של חברה מוחזקת"
+ },
+ {
+  "item_id": "1728564:g:f047c7a854",
+  "report_id": "1728564",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "טים8 סורפלאס בע\"מ: נמכרה / מוזגה / לא הושלמה - הסוכן רשם ב-former עם סיבה, אבל בשם אחר"
+ },
+ {
+  "item_id": "1730563:g:58c646bcbd",
+  "report_id": "1730563",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "ETCO ניגריה: נמכרה / מוזגה / לא הושלמה - הסוכן רשם ב-former עם סיבה, אבל בשם אחר"
+ },
+ {
+  "item_id": "1727296:g:f0974ad141",
+  "report_id": "1727296",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "OPC Power Israel Ltd.: השם לא מופיע בדוח (או מופיע בלי שום אמירה על החזקה) - אין ראיה"
+ },
+ {
+  "item_id": "1728212:g:97e11a9317",
+  "report_id": "1728212",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "Mediatech Ltd.: השם לא מופיע בדוח (או מופיע בלי שום אמירה על החזקה) - אין ראיה"
+ },
+ {
+  "item_id": "1728212:g:f0c6f0c46d",
+  "report_id": "1728212",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "Adecco Technologies (1993) Ltd.: השם לא מופיע בדוח (או מופיע בלי שום אמירה על החזקה) - אין ראיה"
+ },
+ {
+  "item_id": "1728212:g:726972e9d9",
+  "report_id": "1728212",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "Emet-Elandav Components Ltd.: השם לא מופיע בדוח (או מופיע בלי שום אמירה על החזקה) - אין ראיה"
+ },
+ {
+  "item_id": "1729251:g:d01d60d2c0",
+  "report_id": "1729251",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "מבט לנגב תקופה, שותפות כללית: השם לא מופיע בדוח (או מופיע בלי שום אמירה על החזקה) - אין ראיה"
+ },
+ {
+  "item_id": "1729251:g:4c9840c9be",
+  "report_id": "1729251",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "מנרב באוסטריה שותפות כללית: השם לא מופיע בדוח (או מופיע בלי שום אמירה על החזקה) - אין ראיה"
+ },
+ {
+  "item_id": "1729251:g:14ea72445e",
+  "report_id": "1729251",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "נצר אארגמני - מנרב: השם לא מופיע בדוח (או מופיע בלי שום אמירה על החזקה) - אין ראיה"
+ },
+ {
+  "item_id": "1729407:g:fb54b2ebe9",
+  "report_id": "1729407",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "Nofar Energy B.V.: השם לא מופיע בדוח (או מופיע בלי שום אמירה על החזקה) - אין ראיה"
+ },
+ {
+  "item_id": "1729754:g:83748d185c",
+  "report_id": "1729754",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "מור קרנות נאמנות (2013) בע\"מ: השם לא מופיע בדוח (או מופיע בלי שום אמירה על החזקה) - אין ראיה"
+ },
+ {
+  "item_id": "1729864:g:c7949d8f78",
+  "report_id": "1729864",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "MER GROUP DOMINICANA S.R.L: השם לא מופיע בדוח (או מופיע בלי שום אמירה על החזקה) - אין ראיה"
+ },
+ {
+  "item_id": "1730029:g:00d18096c8",
+  "report_id": "1730029",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "נובולוג מדיקל: השם לא מופיע בדוח (או מופיע בלי שום אמירה על החזקה) - אין ראיה"
+ },
+ {
+  "item_id": "1730944:g:53267172fc",
+  "report_id": "1730944",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "סופרין פדום נכסים בע\"מ: השם לא מופיע בדוח (או מופיע בלי שום אמירה על החזקה) - אין ראיה"
+ },
+ {
+  "item_id": "1732599:g:ecac83ee46",
+  "report_id": "1732599",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "גבאי הולדינגס 47 תל אביב בע\"מ: השם לא מופיע בדוח (או מופיע בלי שום אמירה על החזקה) - אין ראיה"
+ },
+ {
+  "item_id": "1732599:g:3bb32e61c8",
+  "report_id": "1732599",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "נוף ים באר-טוב מובא ע\"י בע\"מ: השם לא מופיע בדוח (או מופיע בלי שום אמירה על החזקה) - אין ראיה"
+ },
+ {
+  "item_id": "1732599:g:ed8e6aed7a",
+  "report_id": "1732599",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "גבאי עניינים בע\"מ: השם לא מופיע בדוח (או מופיע בלי שום אמירה על החזקה) - אין ראיה"
+ },
+ {
+  "item_id": "1733322:g:5290e92e58",
+  "report_id": "1733322",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "גוליבר תיירות: השם לא מופיע בדוח (או מופיע בלי שום אמירה על החזקה) - אין ראיה"
+ },
+ {
+  "item_id": "1733322:g:b2b45aec2c",
+  "report_id": "1733322",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "פיסטור אלטיב: השם לא מופיע בדוח (או מופיע בלי שום אמירה על החזקה) - אין ראיה"
+ },
+ {
+  "item_id": "1733322:g:44a090ac05",
+  "report_id": "1733322",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "קינג אקספרס: השם לא מופיע בדוח (או מופיע בלי שום אמירה על החזקה) - אין ראיה"
+ },
+ {
+  "item_id": "1733322:g:18ccd6087c",
+  "report_id": "1733322",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "אלוץ אקספרס: השם לא מופיע בדוח (או מופיע בלי שום אמירה על החזקה) - אין ראיה"
+ },
+ {
+  "item_id": "1734205:g:04c55400b1",
+  "report_id": "1734205",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "רני צים אנרגיה חדשה: השם לא מופיע בדוח (או מופיע בלי שום אמירה על החזקה) - אין ראיה"
+ },
+ {
+  "item_id": "1771493:g:3800646a77",
+  "report_id": "1771493",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "גורדי גשם ייזום והשקעות בע\"מ: השם לא מופיע בדוח (או מופיע בלי שום אמירה על החזקה) - אין ראיה"
+ },
+ {
+  "item_id": "1776445:g:e1c52f482e",
+  "report_id": "1776445",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "מדיפארם: השם לא מופיע בדוח (או מופיע בלי שום אמירה על החזקה) - אין ראיה"
+ },
+ {
+  "item_id": "1729804:g:9deb90b8e2",
+  "report_id": "1729804",
+  "kind": "gated",
+  "decision": "reject",
+  "value": null,
+  "note": "מלונות בראון: מוחזקת לפי הדוח - הסוכן פספס"
+ },
+ {
+  "item_id": "1729864:g:ff970cf5be",
+  "report_id": "1729864",
+  "kind": "gated",
+  "decision": "reject",
+  "value": null,
+  "note": "MER INFRAESTRUCTURA COSTA RICA Srl (Truparu): מוחזקת לפי הדוח - הסוכן פספס"
+ },
+ {
+  "item_id": "1730209:g:c39a67c9eb",
+  "report_id": "1730209",
+  "kind": "gated",
+  "decision": "reject",
+  "value": null,
+  "note": "אחזקות ישראל קנדה במידטאון (2018) בע\"מ: מוחזקת לפי הדוח - הסוכן פספס"
+ },
+ {
+  "item_id": "1731064:g:8210614b8d",
+  "report_id": "1731064",
+  "kind": "gated",
+  "decision": "approve",
+  "value": null,
+  "note": "Phoenix Insurance Agencies 1989 Ltd.: כפילות: אותה חברה רשומה באתר גם כ-הפניקס ברוקרס בע\"מ (מהסוכן). = הפניקס ברוקרס בע\"מ (לשעבר הפניקס סוכנויות ביטוח 1989 בע\"מ) - כפילות"
+ },
+ {
+  "item_id": "1733357:g:71d41702be",
+  "report_id": "1733357",
+  "kind": "gated",
+  "decision": "reject",
+  "value": null,
+  "note": "נתנאל קפריסין: מוחזקת לפי הדוח - הסוכן פספס"
  }
 ]

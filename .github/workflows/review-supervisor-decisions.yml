@@ -46,6 +46,17 @@ jobs:
               if r.get("decision") == "undo":
                   q("DELETE FROM holdings_review WHERE item_id = ? AND applied_at IS NULL AND note LIKE 'מפקח:%'", [r["item_id"]])
                   continue
+              # "override": תיקון של המפקח להכרעה קיימת שלו (גם אם הוחלה) - review_apply מחיל את השינוי / מחזיר את מה שהוסר
+              if r.get("override") and r.get("decision") in ("approve", "answer", "reject"):
+                  q("""INSERT INTO holdings_review (item_id, report_id, kind, decision, value, note, decided_at)
+                       VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(item_id) DO UPDATE SET decision = excluded.decision,
+                       value = excluded.value, note = excluded.note, decided_at = excluded.decided_at, applied_at = NULL
+                       WHERE holdings_review.note LIKE 'מפקח:%' AND (holdings_review.decision <> excluded.decision
+                             OR holdings_review.note <> excluded.note)""",
+                    [r["item_id"], str(r.get("report_id") or "")[:20], r.get("kind") or "", r["decision"],
+                     None if r.get("value") is None else str(r["value"])[:400], ("מפקח: " + (r.get("note") or ""))[:400], now])
+                  n += 1
+                  continue
               if r["item_id"] in have: continue
               if r.get("decision") not in ("approve", "answer", "reject"): continue
               note = ("מפקח: " + (r.get("note") or ""))[:400]
