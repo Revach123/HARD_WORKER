@@ -11,6 +11,7 @@ build_review.py - רשימת השינויים שממתינים לאישור המ
 הרצה:  python build_review.py --results ../../ar/results --site ../../revach/data/holdings/extracted_subsidiaries.json
                               --maya ../../revach/data/registry/maya_companies_full.json --out ../../revach/data/holdings/review
 """
+import hashlib
 import argparse
 import datetime
 import glob
@@ -434,6 +435,9 @@ def main():
                 gated.append({**c, "gate": "no_reason"})   # הסרה בלי סיבה בדוח (מיזוג / מכירה / חיסול) - רק באישור
             else:
                 auto.append(c)
+        # מזהה לכל שינוי ממתין - אישור / דחייה לפי הצעה בדשבורד (בעלים 12/12), לא לכל הדוח
+        for c in gated:
+            c["item_id"] = f"{rid}:g:" + hashlib.sha1(f"{c['change']}|{norm(c.get('name'))}".encode("utf-8")).hexdigest()[:10]
         reports.append({"report_id": rid, "company": d.get("company") or man.get("company"), "hp": hp,
                         "report_date": d.get("report_date"), "publish_date": man.get("publish_date"),
                         "holdings": len(holds), "current": len(cur), "validation": val,
