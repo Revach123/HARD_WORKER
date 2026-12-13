@@ -16,6 +16,9 @@ on:
       minutes:
         description: "time budget for run (minutes)"
         default: "320"
+      step:
+        description: "feed window in days"
+        default: "2"
 
 concurrency:
   group: revach-dilution
@@ -76,6 +79,7 @@ jobs:
         env:
           CI: "true"
           MAX_MINUTES: ${{ inputs.minutes || '320' }}
+          STEP_DAYS: ${{ inputs.step || '2' }}
         run: python dilution.py "${{ inputs.mode || 'run' }}"
 
       - name: Summary (numbers only)
