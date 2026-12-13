@@ -7,6 +7,8 @@
 #   build - rebuild the site files only
 name: Revach - Dilution (T087 share-count history)
 on:
+  schedule:
+    - cron: "23 3 * * *"        # daily catch-up (GitHub may delay it - fine here)
   workflow_dispatch:
     inputs:
       mode:
@@ -18,7 +20,10 @@ on:
         default: "320"
       step:
         description: "feed window in days"
-        default: "2"
+        default: "1"
+      chain:
+        description: "how many more automatic runs the backfill may start"
+        default: "40"
 
 concurrency:
   group: revach-dilution
@@ -26,6 +31,7 @@ concurrency:
 
 permissions:
   contents: read
+  actions: write      # the backfill starts its next part itself
 
 jobs:
   run:
@@ -79,7 +85,7 @@ jobs:
         env:
           CI: "true"
           MAX_MINUTES: ${{ inputs.minutes || '320' }}
-          STEP_DAYS: ${{ inputs.step || '2' }}
+          STEP_DAYS: ${{ inputs.step || '1' }}
         run: python dilution.py "${{ inputs.mode || 'run' }}"
 
       - name: Summary (numbers only)
@@ -101,3 +107,17 @@ jobs:
             sleep $((attempt * 10))
           done
           echo "::error::Failed to push after 5 attempts."; exit 1
+
+      - name: Continue backfill
+        if: ${{ success() && (inputs.mode || 'run') == 'run' }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHAIN: ${{ inputs.chain || '40' }}
+        run: |
+          if [ -f /tmp/dilution_continue ] && [ "$CHAIN" -gt 0 ]; then
+            gh workflow run revach-dilution.yml -R "$GITHUB_REPOSITORY" -f mode=run -f chain=$((CHAIN-1)) -f minutes="${{ inputs.minutes || '320' }}"
+            echo "next part started (chain left: $((CHAIN-1)))"
+          else
+            echo "no continuation"
+          fi
