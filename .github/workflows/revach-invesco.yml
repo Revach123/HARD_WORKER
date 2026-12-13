@@ -4,8 +4,7 @@
 name: Revach - Invesco daily fetch
 
 on:
-  schedule:
-    - cron: "52 5 * * *"   # daily 05:52 UTC (moved from Revach)
+  # started by cron-job.org (job "INVESCO") on time - GitHub schedules run hours late
   workflow_dispatch: {}
 
 concurrency:

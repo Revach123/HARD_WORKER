@@ -4,8 +4,7 @@
 name: Revach - FundsCenter Daily
 
 on:
-  schedule:
-    - cron: "0 5 * * 0-4"   # Sun-Thu 05:00 UTC (moved from Revach)
+  # started by cron-job.org (job "FUNDS CENTER") on time - GitHub schedules run hours late
   workflow_dispatch: {}
 
 concurrency:
