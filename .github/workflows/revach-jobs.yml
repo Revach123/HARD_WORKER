@@ -1,0 +1,61 @@
+# Scheduled Revach jobs - run here (public repo = free Actions minutes) against a checkout of the private Revach repo.
+# This file is only a wrapper: which job runs at each time and what it does live in Revach (scripts/hw/).
+# Output is hidden (public logs); results are pushed back to Revach.
+# Secrets in THIS repo: REVACH_TOKEN, TASE_APIKEY, CF_D1_TOKEN, CF_ACCOUNT_ID.
+name: Revach - scheduled jobs
+
+on:
+  schedule:
+    # each line must match Revach scripts/hw/schedule.txt exactly
+    - cron: "25 * * * *"
+    - cron: "7,37 * * * *"
+    - cron: "30 3 * * 0-4"
+    - cron: "45 3 * * 0-4"
+    - cron: "5 4 * * *"
+    - cron: "50 4 * * *"
+    - cron: "23 */4 * * *"
+    - cron: "28 19 * * *"
+  workflow_dispatch:
+    inputs:
+      job:
+        description: "job name (Revach scripts/hw/jobs/<job>.sh)"
+        required: true
+
+concurrency:
+  # the two bond jobs write the same files - one at a time
+  group: revach-jobs-${{ (github.event.schedule == '25 * * * *' || github.event.schedule == '5 4 * * *') && 'bonds' || github.event.schedule || inputs.job }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          repository: Revach123/Revach
+          token: ${{ secrets.REVACH_TOKEN }}
+          fetch-depth: 1
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "20"
+      - name: Run
+        env:
+          SCHEDULE: ${{ github.event.schedule }}
+          JOB: ${{ inputs.job }}
+          TASE_DATAWISE_KEY: ${{ secrets.TASE_APIKEY }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_D1_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+        run: |
+          # full output stays hidden: "ok" on success, the last 15 lines on failure
+          log=$(mktemp); c=0
+          if [ -n "$SCHEDULE" ]; then bash scripts/hw/run.sh --schedule "$SCHEDULE" >"$log" 2>&1 || c=$?
+          else bash scripts/hw/run.sh "$JOB" >"$log" 2>&1 || c=$?; fi
+          if [ $c -eq 0 ]; then echo "ok ($(wc -l <"$log") log lines hidden)"; else echo "failed (exit $c) - last lines:"; tail -n 15 "$log"; fi
+          exit $c
