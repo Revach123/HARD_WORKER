@@ -25,6 +25,7 @@ name: Subsidiary extraction - full batch (resumable)
 
 permissions:
   contents: write  # נדרש כדי ש-git push יעבוד בסוף כל הרצה
+  actions: write   # starts revach-jobs.yml (sync-from-hard-worker) at the end
 
 # מונע הרצות חופפות: אם הרצה כבר פעילה (יכולה לקחת עד 350 דקות) ומישהו
 # מפעיל הרצה נוספת, הריצה החדשה תמתין בתור במקום לרוץ במקביל ולהתנגש
@@ -335,12 +336,9 @@ jobs:
       - name: Trigger sync into Revach
         if: steps.match.outcome == 'success'
         env:
-          REVACH_DISPATCH_TOKEN: ${{ secrets.REVACH_DISPATCH_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+        # runs here (revach-jobs.yml, job sync-from-hard-worker) - free minutes instead of the private Revach repo
         run: |
-          curl -fsS -X POST \
-            -H "Authorization: Bearer $REVACH_DISPATCH_TOKEN" \
-            -H "Accept: application/vnd.github+json" \
-            https://api.github.com/repos/Revach123/Revach/dispatches \
-            -d '{"event_type":"hard-worker-sync"}' \
-          && echo "sync dispatch נשלח ל-Revach." \
-          || { echo "::error::dispatch ל-Revach נכשל - REVACH_DISPATCH_TOKEN כנראה פג/חסר הרשאות. הרץ את ה-sync ידנית (workflow_dispatch) בינתיים."; exit 1; }
+          gh workflow run revach-jobs.yml -R "$GITHUB_REPOSITORY" --ref main -f job=sync-from-hard-worker \
+            && echo "sync started (revach-jobs.yml)." \
+            || { echo "::error::could not start revach-jobs.yml (sync-from-hard-worker) - run it by hand"; exit 1; }
