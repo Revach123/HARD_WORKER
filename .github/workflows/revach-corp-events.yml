@@ -27,7 +27,7 @@ on:
         description: "all = daily | offerings-monthly / capital = backfills | build = rebuild outputs from the indexes, no download"
         type: choice
         default: all
-        options: [all, build, capital, capital-ai, offerings, offerings-monthly, offerings-pdf-scan, offerings-pdf-code, offerings-pdf-ai,
+        options: [all, build, capital, capital-parties, capital-ai, offerings, offerings-monthly, offerings-pdf-scan, offerings-pdf-code, offerings-pdf-ai,
                   exits, names, names-rebuild, names-context, ai-thinking-test, groq-test]
 
 concurrency:
@@ -111,6 +111,7 @@ jobs:
               MAX_MINUTES=20 python offerings_ai.py scan      # רשימת דוחות ה-PDF - מתקדמת מעט כל יום עד שמסתיימת
               if [ -f ../../data/corp_events/t087-index.json ]; then MAX_MINUTES=30 python capital_events.py forward; fi ;;
             capital)    python capital_events.py all ;;
+            capital-parties) MAX_MINUTES=120 python capital_events.py parties ;;   # מי נכנס / יצא (ת078 / ת079) להקצאות שעוד לא נבדקו
             capital-ai) python capital_events.py ai ;;
             offerings-pdf-scan) MAX_MINUTES=60 python offerings_ai.py scan ;;
             offerings-pdf-code) MAX_MINUTES=240 OFFER_CODE_MAX=5000 python offerings_ai.py code ;;   # השלמה גורפת
