@@ -7,14 +7,12 @@
 #                      (incremental) + material capital events ת087 (forward only)
 #   manual (dispatch): any mode - long backfills, rebuilds
 #
-# Gemini: only capital_events.py, only for candidates found by the structured-field
-# filter, ONE key (GEMINI_API_KEY - no key rotation), at most AI_MAX requests per run,
-# a pause between requests, stops on quota/permission errors.
+# No Gemini in the daily run (paid key): offering PDFs are read by code (offerings_ai.py code).
+# The Gemini modes stay for manual runs only and need GEMINI_API_KEY to be set again.
 #
 # Secrets/vars in THIS repo:
 #   REVACH_TOKEN                 - Revach, Contents: Read and write (exists)
 #   CF_D1_TOKEN, CF_ACCOUNT_ID   - Cloudflare D1 (exist) - merger targets matched by name in the registry
-#   GEMINI_API_KEY               - exists
 #   vars.CF_DATABASE_ID          - company-info-db id (same as the Revach variable). Optional:
 #                                  without it the registry name match is skipped.
 name: Revach - Corp events (mergers, exits, names, offerings, capital)
@@ -29,7 +27,7 @@ on:
         description: "all = daily | offerings-monthly / capital = backfills | build = rebuild outputs from the indexes, no download"
         type: choice
         default: all
-        options: [all, build, capital, capital-ai, offerings, offerings-monthly, offerings-pdf-scan, offerings-pdf-ai,
+        options: [all, build, capital, capital-ai, offerings, offerings-monthly, offerings-pdf-scan, offerings-pdf-code, offerings-pdf-ai,
                   exits, names, names-rebuild, names-context, ai-thinking-test, groq-test]
 
 concurrency:
@@ -87,6 +85,9 @@ jobs:
 
       - run: pip install -r requirements.txt
 
+      - name: pdftotext (offering PDFs read by code)
+        run: sudo apt-get install -y -q poppler-utils
+
       - name: Run
         working-directory: scripts/company_ownership
         env:
@@ -96,7 +97,6 @@ jobs:
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
           CF_D1_TOKEN: ${{ secrets.CF_D1_TOKEN }}
           CF_DATABASE_ID: ${{ vars.CF_DATABASE_ID || secrets.CF_DATABASE_ID }}   # משתנה גלוי או סוד - מה שהוגדר
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}       # בדיקות בלבד (groq-test)
           AI_MAX: "25"
           OFFER_AI_MAX: "150"    # עד שהמכסה נגמרת (429 עוצר מיד) - כמה שיותר דוחות בכל יום
@@ -105,17 +105,16 @@ jobs:
           export SKIP_BUILD=1
           case "$MODE" in
             all)
-              if [ -f ../../data/corp_events/t087-index.json ]; then python capital_events.py ai; fi
-              # חשיבה נמוכה להנפקות: בבדיקה (30 דוחות) תוצאה זהה לחשיבה גבוהה בסכום, בבדיקת השפיות ובסוגי ני"ע; ~80% פחות עלות.
-              # פרשנות אירועי ההון נשארת בחשיבה הרגילה (בחשיבה נמוכה זיהתה פחות מיזוגים במהופך ויותר שגיאות JSON)
-              GEMINI_THINKING=low python offerings_ai.py ai   # הנפקות לפני 2024 מ-PDF - עד OFFER_AI_MAX ביום (או עד שהמכסה נגמרת)
+              # הנפקות לפני 2024 מ-PDF - קריאה בקוד (בלי Gemini), עד OFFER_CODE_MAX ביום
+              MAX_MINUTES=60 python offerings_ai.py code
               python corp_events.py all
               MAX_MINUTES=20 python offerings_ai.py scan      # רשימת דוחות ה-PDF - מתקדמת מעט כל יום עד שמסתיימת
               if [ -f ../../data/corp_events/t087-index.json ]; then MAX_MINUTES=30 python capital_events.py forward; fi ;;
             capital)    python capital_events.py all ;;
             capital-ai) python capital_events.py ai ;;
             offerings-pdf-scan) MAX_MINUTES=60 python offerings_ai.py scan ;;
-            offerings-pdf-ai)   GEMINI_THINKING=low python offerings_ai.py ai ;;
+            offerings-pdf-code) MAX_MINUTES=240 OFFER_CODE_MAX=5000 python offerings_ai.py code ;;   # השלמה גורפת
+            offerings-pdf-ai)   GEMINI_THINKING=low python offerings_ai.py ai ;;   # דורש GEMINI_API_KEY (לא מוגדר כעת)
             build)      ;;
             ai-thinking-test)   # בדיקה בלבד: מדגם שכבר פורש, חשיבה high מול low, השוואה לשמור. לא כותב לאינדקסים
               AI_TEST_N=40 python capital_events.py ai-test
