@@ -105,6 +105,9 @@ jobs:
         working-directory: scripts/company_ownership
         env:
           DATAWISE_APIKEY: ${{ secrets.TASE_APIKEY }}
+          # פרוקסי Cloudflare: datawise חוסם לפעמים את ה-IP של GitHub (403)
+          TASE_PROXY_BASE: https://revach.pages.dev/api/datawise-proxy
+          TASE_PROXY_SECRET: ${{ secrets.TASE_PROXY_SECRET_2 }}
           WORKERS: "8"
           OUTPUT_DIR: ${{ github.workspace }}/data/holdings
         run: |

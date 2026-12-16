@@ -57,6 +57,9 @@ jobs:
       - run: python scripts/tase_securities.py
         env:
           TASE_APIKEY: ${{ secrets.TASE_APIKEY }}
+          # פרוקסי Cloudflare (Revach functions/api/datawise-proxy.js): datawise חוסם לפעמים את ה-IP של GitHub (403)
+          TASE_PROXY_BASE: https://revach.pages.dev/api/datawise-proxy
+          TASE_PROXY_SECRET: ${{ secrets.TASE_PROXY_SECRET_2 }}
 
       - name: Classify
         run: |
