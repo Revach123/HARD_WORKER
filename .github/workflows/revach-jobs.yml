@@ -31,6 +31,8 @@ on:
     - cron: "41 5 12 * *"
     - cron: "17 4 8 * *"
     - cron: "0 15 1,2,3,4,5 * *"
+    - cron: "13 4,14 * 12 *"
+    - cron: "13 4 * 1-11 0"
   # also started by cron-job.org with a job name (BLACKROCK -> blackrock), and by holdings-review /
   # test-small-batch at their end (sync-from-hard-worker)
   workflow_dispatch:
