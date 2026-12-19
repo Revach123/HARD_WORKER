@@ -373,7 +373,33 @@ def main():
         for x in d.get("site_check") or []:
             if isinstance(x, dict) and x.get("site_name"):
                 sc[_exact_key(x["site_name"])] = x
+        def _same_as_target(ch, x):
+            """(19/12) same_as לשם אחר, והחברה ששמה same_as כבר באתר כרשומה נפרדת - הרשומה הזו כפילות.
+            ("Ratesti" 50% לצד "Ratesti Solar Plant S.R.L." 100%; "Attractive Scent" לצד "Attractive Scent SAS").
+            בלי רשומה נפרדת - לא הסרה (המיזוג לפי alt_names ב-review_apply מחליף את השם)."""
+            tgt = x.get("same_as")
+            if x.get("status") != "same_as" or not tgt or _exact_key(tgt) in {_exact_key(ch.get("name")), _exact_key(ch.get("raw"))}:
+                return None
+            for o in cur:
+                if o is ch or id(o) in dropped:
+                    continue
+                if _exact_key(tgt) in {_exact_key(o.get("name")), _exact_key(o.get("raw"))} or \
+                        (akey(tgt) and akey(tgt) in {akey(o.get("name")), akey(o.get("raw"))}):
+                    if ch.get("hp") and o.get("hp") and str(ch["hp"]) != str(o["hp"]):
+                        return None      # שני מספרי רשם שונים - לא מסירים על סמך הסוכן בלבד
+                    return o
+            return None
         for ch in cur:
+            x = sc.get(_exact_key(ch.get("name")))
+            o = _same_as_target(ch, x) if x and id(ch) not in dropped else None
+            if o is not None:
+                seen.add(id(ch))
+                dropped.add(id(ch))
+                changes = [c for c in changes if not (c.get("change") == "remove" and c.get("name") == ch.get("name"))]
+                changes.append({"name": ch.get("name"), "change": "remove", "old_pct": ch.get("vot"), "verified": True,
+                                "reason": f"כפילות של {o.get('name')} (הסוכן, עמ' {x.get('page') or '?'}: "
+                                          f"{str(x.get('reason') or x.get('evidence') or '')[:200]})"})
+                continue
             if id(ch) in seen:
                 continue
             if {akey(ch.get("name")), akey(ch.get("raw"))} & agent_akeys:
