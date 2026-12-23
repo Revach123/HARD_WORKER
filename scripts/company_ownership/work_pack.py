@@ -98,17 +98,20 @@ def ocr_pages(path, pages, max_pages=400):
 
 
 ENT = re.compile(r'בע"?מ|בע״מ|שותפות|\bLtd\b|\bLimited\b|\bLLC\b|\bInc\b|\bB\.?V\b|\bGmbH\b|\bS\.?A\b|\bL\.?P\b|'
-                 r'\bS\.?R\.?L\b|\bsp\.? z|\bPLC\b|\bCorp|\bAG\b|\behf\b|\bd\.o\.o', re.I)
+                 r'\bS\.?R\.?L\b|\bsp\.? z|\bPLC\b|\bCorp|\bAG\b|\behf\b|\bd\.o\.o|\bOy\b|\bApS\b|\bA/S\b|\bKft\b|\bS\.?à\.?r\.?l|\bPty\b|\bN\.?V\b', re.I)
 REG11 = re.compile(r"Regulation[ \t]+11\b|תקנה[ \t]*[:\-–]?[ \t]*11(?!\d)|(?<![\d.])11[ \t]*:?[ \t]*תקנה|רשימת\s+(?:ה)?השקעות\s+בחברות|השקעות\s+בחברות[- ]בת\s+ו(?:ב)?חברות\s+כלולות", re.I)
 REG12 = re.compile(r"תקנה[ \t]*[:\-–]?[ \t]*12(?!\d)|(?<![\d.])12[ \t]*:?[ \t]*תקנה|שינויים\s+בהשקעות\s+בחברות", re.I)
 REG26 = re.compile(r"תקנה[ \t]*[:\-–]?[ \t]*26(?!\d)|(?<![\d.])26[ \t]*:?[ \t]*תקנה|הדירקטורים\s+של\s+התאגיד", re.I)
 # "תרשים חברות מוחזקות עיקריות" (לאומי), "תרשים ההחזקות", "תרשים מבנה" - כל "תרשים" שאחריו מילה על החזקות / חברות / הקבוצה
-CHART = re.compile(r"תרשים\s+(?:ה)?מתאר\s+את\s+(?:ה)?(?:מבנה|[אה]חזקות)|עץ\s+(?:ה)?[אה]חזקות|(?:תרשים|מבנה)\s+(?:של\s+)?(?:ה)?(?:[אה]חזקות|החזקות|אחזקות|הקבוצה|התאגיד|חברות|השקעות)|תרשים\s+מבנה|"
+CHART = re.compile(r"תרשים\s+(?:ה)?מתאר\s+את\s+(?:ה)?(?:מבנה|[אה]חזקות)|עץ\s+(?:ה)?[אה]חזקות|(?:תרשים|מבנה)\s+(?:של\s+)?(?:ה)?(?:[אה]חזקות|החזקות|אחזקות|הקבוצה|התאגיד|חברות|השקעות)|תרשים\s+(?:ה)?מבנה|"
+                   # (23/12) "תרשים המבנה הארגוני" (1731798), "מבנה הפעילות של הקבוצה" (1732608), "להלן תרשים המפרט את
+                   # אופן ההחזקה" (1733073)
+                   r"מבנה\s+(?:ה)?פעילות\s+(?:של\s+)?(?:ה)?קבוצה|תרשים\s+(?:ה)?(?:מפרט|מציג)\s+את|"
                    r"Organi[sz]ational\s+(?:Structure|chart)|Holdings?\s+structure|Group\s+structure|Structure\s+chart|"
                    r"chart\s+of\s+(?:the\s+)?(?:holdings?|group|corporate)", re.I)
 # תרשים שממשיך בעמוד הבא ("פירוט בעמוד הבא" - אשטרום, שיכון ובינוי)
 CONT = re.compile(r"(?:פירוט|המשך|ראו|ראה|יפורט)\s+(?:ה?תרשים\s+)?ב?עמוד\s+הבא|בעמוד\s+הבא|continued\s+on\s+(?:the\s+)?next\s+page", re.I)
-NOTE = re.compile(r"זכויות\s+בישויות\s+אחרות|ישויות\s+עיקריות\s+ב(?:ה)?קבוצה|מידע\s+בדבר\s+חברות\s+(?:ה)?(?:בנות|כלולות|מוחזקות)|(?:לשותפות|לחברה|לקבוצה)\s+החזקות\s+ב(?:מספר\s+)?(?:תאגידים|חברות)|טבלת\s+(?:ה)?[אה]חזקות|נספח\s+(?:ה)?[אה]חזקות|רשימת\s+(?:ה)?תאגידים\s+(?:ה)?מוחזקים|"
+NOTE = re.compile(r"זכויות\s+בישויות\s+אחרות|ישויות\s+עיקריות\s+ב(?:ה)?קבוצה|מידע\s+בדבר\s+חברות\s+(?:ה)?(?:בנות|כלולות|מוחזקות)|(?:לשותפות|לחברה|לקבוצה)\s+החזקות\s+ב(?:מספר\s+)?(?:תאגידים|חברות)|טבלת\s+(?:ה)?[אה]חזקות|נספח\s+(?:ה)?[אה]חזקות|נספח\s+(?:ה)?חברות\s+(?:ה)?(?:מוחזקות|בנות|כלולות|מאוחדות)|רשימת\s+(?:ה)?תאגידים\s+(?:ה)?מוחזקים|"
                   r"רשימת\s+(?:ה)?(?:חברות|שותפויות)(?:\s+ו(?:ה)?(?:חברות|שותפויות))?\s+(?:ה)?מוחזקות|רשימת\s+(?:ה)?חברות\s+(?:ה|ב)?קבוצה|חברות\s+הקבוצה|חברות\s+מאוחדות|חברות\s+בנות\s+מהותיות|חברות\s+מוחזקות|ישויות\s+הקבוצה|השקע(?:ה|ות)\s+ב(?:חברות|ישויות)\s+(?:ה)?(?:מוחזקות|כלולות|בנות|מאוחדות)|פירוט\s+(?:ה)?ישויות\s+(?:ה)?מאוחדות|רשימת\s+(?:ה)?חברות\s+(?:ה)?בנות|פירוטים\s+בדבר\s+חברות\s+מאוחדות|מידע\s+נוסף\s+בדבר\s+חברות\s+(?:ה)?מאוחדות|הרכב\s+(?:ה)?קבוצה|הרכב\s+(?:ה)?השקעה\s+בחברות|השקעות\s+(?:ה)?מטופלות\s+בשווי\s+הוגן|פרטים\s+על\s+(?:ה)?חברות\s+(?:ה)?בנות|"
                   r"חברות\s+כלולות|פירוט\s+החברות|רשימת\s+(?:ה)?חברות\s+(?:ה)?מאוחדות|נספח\s+לב(?:י)?אורים|פרטים\s+על\s+(?:ה)?חברות\s+(?:ה)?מוחזקות|"
                   r"השקעות?\s+(?:ב)?(?:נכסים\s+פיננסי?ים\s+)?(?:ה)?(?:נמדדים|נמדדות|מטופלות)\s+(?:ב|לפי\s+)(?:שווי\s+הוגן|שיטת\s+השווי\s+המאזני)|Principal\s+subsidiaries|List\s+of\s+(?:the\s+)?(?:group\s+entities|subsidiaries)|Significant\s+subsidiaries|Investments?\s+in\s+(?:subsidiaries|investees|associates)", re.I)
@@ -123,7 +126,10 @@ AUDIT = re.compile(r"דוח\s+(?:סקירה\s+של\s+)?רואה\s+החשבון|�
 # רשימת ההחזקות מחוץ לתקנה 11 (תקנה 11 מפנה אליה): "27. חברות בנות וקשורות" בפרק א' (יוניברסל), "נספח ב' - השקעות
 # בחברות הבת מהותיות" (אפריקה מגורים), "שיעור החזקות החברה בחברות בנות"
 HOLD_LIST = re.compile(r"חברות\s+(?:ה)?(?:בנות|בת)\s+ו(?:ה)?(?:חברות\s+)?(?:ה)?(?:קשורות|כלולות)|שיעור\s+(?:ה)?החזקות\s+(?:ה)?חברה\s+בחברות|"
-                       r"השקעות\s+בחברות\s+(?:ה)?(?:בת|בנות)\s+(?:ה)?מהותיות")
+                       r"השקעות\s+בחברות\s+(?:ה)?(?:בת|בנות)\s+(?:ה)?מהותיות|"
+                       # (23/12) בתשקיף: "פרטים בדבר חברות בנות וקשורות" (1767283 עמ' 510, 1745130 סעיף 6.21 עמ' 306),
+                       # "ריכוז נתונים אודות חברות בנות"
+                       r"פרטים\s+(?:בדבר|אודות|על)\s+(?:ה)?חברות\s+(?:ה)?(?:בת|בנות)|ריכוז\s+נתונים\s+(?:אודות|על|בדבר)\s+(?:ה)?חברות\s+(?:ה)?(?:בת|בנות)")
 # הפניה מעמוד תקנה 11: "ראו נספח ב'" / "ראו סעיף 26 לפרק א'"
 REF_APPX = re.compile(r"(?:ראו|ראה|מצורף|ב)\s*נספח\s+([א-ת])(?=['׳\s.,)])")
 REF_SEC = re.compile(r"(?:ראו|ראה)\s+סעיף\s+(\d{1,2})\s*(?:ל|ב)?פרק\s+א")
@@ -139,6 +145,7 @@ TABLES = re.compile(r"שם\s+(?:ה)?חברה\s*/?\s*(?:ה)?סכום\s+(?:ה)?ה�
 # כותרת ביאור (גם כשהשמות בטבלה קצרים, בלי בע"מ - אברא "ביאור 9 - זכויות בישויות אחרות")
 NOTE_HEAD = re.compile(r"ב(?:י)?אור\s*[-–]?\s*\d{1,2}[א-ת]?\d?\s*[-–:]?\s*(?:" + NOTE.pattern + r"|חברות\s+(?:ה)?(?:בנות|בת)\b|מידע\s+בדבר\s+חברות)", re.I)
 # תת-כותרת "2. חברות בת" בביאור הכללי (אברא ביאור 1א2) - שורה שכולה הכותרת
+GROUP_LINE = re.compile(r"^[ \t.\d()א-ו]{0,6}חברות\s+(?:ה)?(?:מאוחדות|כלולות|מוחזקות)(?:\s+[^\n:]{0,30})?[ \t]*:[ \t]*$", re.M)
 SUBS_LINE = re.compile(r"^[ \t.\d()א-ו]{0,6}חברות\s+(?:ה)?(?:בת|בנות)(?:\s+ו(?:חברות\s+)?(?:קשורות|כלולות))?[ \t]*:?[ \t]*$", re.M)
 # ביאורים בדוח באנגלית (10-K / 20-F): הביאור הכללי, צירופי עסקים, השקעות, איחוד
 NOTE_EN = re.compile(r"(?:\bNOTE\s+\d{1,2}|^[ \t]*\d{1,2}\.)\s*[-–:.]?\s*[^\n]{0,60}?(?:ORGANI[SZ]ATION|DESCRIPTION\s+OF\s+(?:THE\s+)?BUSINESS|"
@@ -186,6 +193,32 @@ def small_vector_chart(raw):
     return short / len(lines) >= 0.6 and len(re.findall(r"%", raw)) >= 3
 
 
+MGMT = re.compile(r"דירקטוריון|מנכ\"?ל|מנהל\s+כללי|חטיב(?:ת|ות)\s|סמנכ\"?ל|ביקורת\s+פנימית")
+
+
+def mgmt_chart(t, ent):
+    """"תרשים המבנה הארגוני" של ההנהלה (דירקטוריון / מנכ"ל / חטיבות - 1726358 עמ' 281) ולא של החברות. רק כשזו ההתאמה
+    היחידה ואין בעמוד ישויות; "תרשים המבנה הארגוני" של חברות (1731798 עמ' 6, 1721390 עמ' 15) נשאר."""
+    ms = [m.group(0) for m in CHART.finditer(t)]
+    return bool(ms) and all(re.fullmatch(r"תרשים\s+(?:ה)?מבנה", m) for m in ms) and ent < 2 and bool(MGMT.search(t)) \
+        and bool(re.search(r"תרשים\s+(?:ה)?מבנה\s+(?:ה)?ארגוני", t))
+
+
+def chart_like(raw):
+    """עמוד שכולו תיבות תרשים: הרבה אחוזים וישויות, רוב השורות קצרות (1735693 עמ' 121-122, 1733073 עמ' 13 / 21)."""
+    lines = [x.strip() for x in raw.splitlines() if x.strip()]
+    if len(lines) < 8:
+        return False
+    t = both(raw)
+    short = sum(1 for x in lines if len(x) <= 40) / len(lines)
+    big = len(re.findall(r"\d{1,3}(?:,\d{3})+", raw))
+    longl = sum(1 for x in lines if len(x) > 60)
+    if len(ENT.findall(t)) < 3 or longl > 3:          # טבלת מלונות / פרויקטים עם אחוזים - לא תרשים
+        return False
+    return vector_chart(raw) or small_vector_chart(raw) or (
+        short >= 0.75 and len(re.findall(r"%", raw)) >= 4 and big <= 3)
+
+
 def locate(pages):
     """pages: [(raw, layout)] -> {section: [page numbers 1-based]}."""
     n = len(pages)
@@ -227,7 +260,7 @@ def locate(pages):
             sec["reg26"].add(i)
         # כותרת תרשים בראש העמוד - עמוד תרשים גם כשיש בו עוד טקסט (דיסקונט עמ' 303: "תרשים מבנה האחזקות של בנק דיסקונט"
         # ואחריו פרק על השליטה בבנק; התרשים יכול להיות וקטורי - בלי תמונה מוטמעת)
-        if CHART.search(t) and (ent >= 3 or len(raw.strip()) < 400 or CHART.search(headb) or pct >= 3):
+        if CHART.search(t) and (ent >= 3 or len(raw.strip()) < 400 or CHART.search(headb) or pct >= 3) and not mgmt_chart(t, ent):
             sec["charts"].add(i)
         nums = len(re.findall(r"(?<![\d.,])(?:100(?:\.0+)?|[1-9]\d(?:\.\d+)?)(?![\d,])", t))   # טבלת אחוזים בלי % ליד כל מספר
         specific = any(not NOTE_GENERIC.fullmatch(m.group(0)) for m in NOTE.finditer(t))
@@ -239,7 +272,7 @@ def locate(pages):
             sec["fs_notes"].add(i)      # כותרת הביאור / הנספח בראש העמוד (ישרוטל "זכויות בישויות אחרות", סקופ "רשימת חברות הקבוצה")
         if EXH.search(t) and ent >= 8:
             sec["exhibit21"].add(i)
-        if CHART_SUB.search(raw) or (CHART_HOLD.search(head) and pct >= 5):
+        if (CHART_SUB.search(raw) and not mgmt_chart(t, ent)) or (CHART_HOLD.search(head) and pct >= 5):
             sec["charts"].add(i)
         if TABLES.search(t) and (ent >= 2 or pct >= 2 or len(re.findall(r"20\d\d", t)) >= 4):
             sec["tables"].add(i)
@@ -256,7 +289,8 @@ def locate(pages):
             sec["fs_notes"].add(i)
         if audit:
             pass
-        elif NOTE_HEAD.search(t) or (SUBS_LINE.search(raw) and "ביאור" in t and ent >= 3) or (NOTE_EN.search(raw) and ent >= 2):
+        elif NOTE_HEAD.search(t) or (SUBS_LINE.search(raw) and "ביאור" in t and ent >= 3) or (NOTE_EN.search(raw) and ent >= 2) or \
+                (GROUP_LINE.search(raw) and ent >= 8):      # (23/12) "חברות מאוחדות :" ומתחת רשימה (נספח בלי אות נ, 1744222)
             sec["fs_notes"].add(i)
     # ביאור באנגלית (10-K / 20-F) נמשך עד כותרת הביאור הממוספר הבא (פאלו אלטו: ביאור 8 Acquisitions בעמ' 125-135)
     NEXT_NOTE = re.compile(r"^[ \t]*(?:NOTE\s+)?\d{1,2}\.\s+[A-Z][A-Za-z ,&'-]{3,60}$", re.M)
@@ -296,6 +330,15 @@ def locate(pages):
         for j in (i - 1, i + 1, i + 2):
             if 0 <= j < n and (len(pages[j][0].strip()) < 400 or CHART.search(both(pages[j][0]))):
                 sec["charts"].add(j)
+    # (23/12) תרשים וקטורי שנמשך כמה עמודים אחרי עמוד השער / הכותרת ("נספח מבנה ההחזקות" ואחריו 2 עמודי תרשים, 1735693)
+    for i in sorted(sec["charts"]):
+        for j in range(i + 1, min(n, i + 8)):
+            if j in sec["charts"]:
+                continue
+            if chart_like(pages[j][0]):
+                sec["charts"].add(j)
+            else:
+                break
     return {k: sorted(p + 1 for p in v) for k, v in sec.items()}
 
 
@@ -362,7 +405,7 @@ def save_image(src, dst_base, seen):
     return dst
 
 
-BUILDER_VERSION = 17   # להעלות בכל שיפור בזיהוי - חבילות בלי תוצאה נבנות מחדש (work_pack_queue --rebuild-old)
+BUILDER_VERSION = 18   # להעלות בכל שיפור בזיהוי - חבילות בלי תוצאה נבנות מחדש (work_pack_queue --rebuild-old)
 
 
 # נספח שומה / הערכת שווי שמצורף לדוח שינוי (P...-01.pdf) - מאות עמודים של תשריטים ותמונות, בלי מידע על החזקות.
