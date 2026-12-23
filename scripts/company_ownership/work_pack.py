@@ -122,7 +122,7 @@ REG26 = re.compile(r"תקנה[ \t]*[:\-–]?[ \t]*26(?!\d)|(?<![\d.])26[ \t]*:?[
 CHART = re.compile(r"תרשים\s+(?:ה)?מתאר\s+את\s+(?:ה)?(?:מבנה|[אה]חזקות)|עץ\s+(?:ה)?[אה]חזקות|(?:תרשים|מבנה)\s+(?:של\s+)?(?:ה)?(?:[אה]חזקות|החזקות|אחזקות|הקבוצה|התאגיד|חברות|השקעות)|תרשים\s+(?:ה)?מבנה|"
                    # (23/12) "תרשים המבנה הארגוני" (1731798), "מבנה הפעילות של הקבוצה" (1732608), "להלן תרשים המפרט את
                    # אופן ההחזקה" (1733073)
-                   r"מבנה\s+(?:ה)?פעילות\s+(?:של\s+)?(?:ה)?קבוצה|תרשים\s+(?:ה)?(?:מפרט|מציג)\s+את|"
+                   r"מבנה\s+(?:ה)?פעילות\s+(?:של\s+)?(?:ה)?(?:קבוצה|חברה|תאגיד)|תרשים\s+(?:ה)?(?:מפרט|מציג)\s+את|"
                    r"Organi[sz]ational\s+(?:Structure|chart)|Holdings?\s+structure|Group\s+structure|Structure\s+chart|"
                    r"chart\s+of\s+(?:the\s+)?(?:holdings?|group|corporate)", re.I)
 # תרשים שממשיך בעמוד הבא ("פירוט בעמוד הבא" - אשטרום, שיכון ובינוי)
@@ -156,6 +156,7 @@ CHART_HOLD = re.compile(r"(?:^|\n)[ \t]*\.?\d{0,2}\.?[ \t]*(?:ה)?[אה]חזקו
 # טבלאות החזקות נוספות: "שם החברה / סכום ההשקעה" (השקעות בפרק א'), טבלת רכישות ("החברה/הפעילות הנרכשת")
 TABLES = re.compile(r"שם\s+(?:ה)?חברה\s*/?\s*(?:ה)?סכום\s+(?:ה)?השקעה|(?:החברה|הפעילות|החברות)\s*/\s*(?:ה)?(?:פעילות|חברה)\s+(?:ה)?נרכשת|"
                     r"חברות\s+שנרכשו|טבלת\s+(?:ה)?רכישות|Subsidiaries\s+acquired|"
+                    r"(?:ה)?מחזיקים\s+(?:ה)?נוספים\s+ב(?:חברות|תאגידים)|"     # (23/12) טבלת 6.1.7(ב) - 1744222 עמ' 191, 1726223 עמ' 11
                     r"שם\s+חברת\s+(?:ה)?נכס|שיעור\s+(?:ה)?החזקה\s+של\s+(?:ה)?חברה\s+(?:ה)?בת|פרטים\s+על\s+(?:ה)?חברות\s+(?:ה)?מוחזקות|"
                     r"השקעות\s+(?:ה)?מטופלות\s+לפי\s+שיטת\s+השווי\s+המאזני")
 # כותרת ביאור (גם כשהשמות בטבלה קצרים, בלי בע"מ - אברא "ביאור 9 - זכויות בישויות אחרות")
@@ -209,17 +210,6 @@ def small_vector_chart(raw):
     return short / len(lines) >= 0.6 and len(re.findall(r"%", raw)) >= 3
 
 
-MGMT = re.compile(r"דירקטוריון|מנכ\"?ל|מנהל\s+כללי|חטיב(?:ת|ות)\s|סמנכ\"?ל|ביקורת\s+פנימית")
-
-
-def mgmt_chart(t, ent):
-    """"תרשים המבנה הארגוני" של ההנהלה (דירקטוריון / מנכ"ל / חטיבות - 1726358 עמ' 281) ולא של החברות. רק כשזו ההתאמה
-    היחידה ואין בעמוד ישויות; "תרשים המבנה הארגוני" של חברות (1731798 עמ' 6, 1721390 עמ' 15) נשאר."""
-    ms = [m.group(0) for m in CHART.finditer(t)]
-    return bool(ms) and all(re.fullmatch(r"תרשים\s+(?:ה)?מבנה", m) for m in ms) and ent < 2 and bool(MGMT.search(t)) \
-        and bool(re.search(r"תרשים\s+(?:ה)?מבנה\s+(?:ה)?ארגוני", t))
-
-
 def chart_like(raw):
     """עמוד שכולו תיבות תרשים: הרבה אחוזים וישויות, רוב השורות קצרות (1735693 עמ' 121-122, 1733073 עמ' 13 / 21)."""
     lines = [x.strip() for x in raw.splitlines() if x.strip()]
@@ -228,11 +218,10 @@ def chart_like(raw):
     t = both(raw)
     short = sum(1 for x in lines if len(x) <= 40) / len(lines)
     big = len(re.findall(r"\d{1,3}(?:,\d{3})+", raw))
-    longl = sum(1 for x in lines if len(x) > 60)
-    if len(ENT.findall(t)) < 3 or longl > 3:          # טבלת מלונות / פרויקטים עם אחוזים - לא תרשים
-        return False
+    # (23/12, הבעלים: "עדיף לקחת סיכון להוסיף דפים לא קשורים, מאשר לפספס דף חשוב") - בלי סינון נוסף; טבלת מחזיקים /
+    # פרויקטים עם אחוזים שאחרי תרשים נכנסת גם היא
     return vector_chart(raw) or small_vector_chart(raw) or (
-        short >= 0.75 and len(re.findall(r"%", raw)) >= 4 and big <= 3)
+        short >= 0.75 and len(re.findall(r"%", raw)) >= 4 and len(ENT.findall(t)) >= 3 and big <= 3)
 
 
 def locate(pages):
@@ -276,7 +265,7 @@ def locate(pages):
             sec["reg26"].add(i)
         # כותרת תרשים בראש העמוד - עמוד תרשים גם כשיש בו עוד טקסט (דיסקונט עמ' 303: "תרשים מבנה האחזקות של בנק דיסקונט"
         # ואחריו פרק על השליטה בבנק; התרשים יכול להיות וקטורי - בלי תמונה מוטמעת)
-        if CHART.search(t) and (ent >= 3 or len(raw.strip()) < 400 or CHART.search(headb) or pct >= 3) and not mgmt_chart(t, ent):
+        if CHART.search(t) and (ent >= 3 or len(raw.strip()) < 400 or CHART.search(headb) or pct >= 3) :
             sec["charts"].add(i)
         nums = len(re.findall(r"(?<![\d.,])(?:100(?:\.0+)?|[1-9]\d(?:\.\d+)?)(?![\d,])", t))   # טבלת אחוזים בלי % ליד כל מספר
         specific = any(not NOTE_GENERIC.fullmatch(m.group(0)) for m in NOTE.finditer(t))
@@ -288,7 +277,7 @@ def locate(pages):
             sec["fs_notes"].add(i)      # כותרת הביאור / הנספח בראש העמוד (ישרוטל "זכויות בישויות אחרות", סקופ "רשימת חברות הקבוצה")
         if EXH.search(t) and ent >= 8:
             sec["exhibit21"].add(i)
-        if (CHART_SUB.search(raw) and not mgmt_chart(t, ent)) or (CHART_HOLD.search(head) and pct >= 5):
+        if CHART_SUB.search(raw) or (CHART_HOLD.search(head) and pct >= 5):
             sec["charts"].add(i)
         if TABLES.search(t) and (ent >= 2 or pct >= 2 or len(re.findall(r"20\d\d", t)) >= 4):
             sec["tables"].add(i)
