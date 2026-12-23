@@ -1,0 +1,24 @@
+name: review-decide
+# החלטות מפקח בדשבורד ההחזקות (holdings_review) + בדיקת שמות ברשם. ידני בלבד.
+on:
+  workflow_dispatch:
+    inputs:
+      decisions: {description: "JSON list of decisions", required: false, default: "[]"}
+      lookup: {description: "registry numbers to print", required: false, default: ""}
+permissions:
+  contents: read
+jobs:
+  decide:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/company_ownership/review_decide.py
+          sparse-checkout-cone-mode: false
+      - env:
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_D1_TOKEN: ${{ secrets.CF_D1_TOKEN }}
+          DECISIONS: ${{ inputs.decisions }}
+          LOOKUP: ${{ inputs.lookup }}
+        run: python3 scripts/company_ownership/review_decide.py
