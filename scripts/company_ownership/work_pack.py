@@ -65,6 +65,22 @@ def garbled(raw):
     return len(x) >= 300 and letters / len(x) < 0.02
 
 
+def blank_page(path, p):
+    """עמוד ריק (לבן) כשמציירים אותו ב-30dpi: פחות מ-0.3% פיקסלים כהים. שגיאה - נחשב לא ריק (עדיף OCR מיותר)."""
+    try:
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as td:
+            base = os.path.join(td, "b")
+            subprocess.run(["pdftoppm", "-f", str(p), "-l", str(p), "-r", "30", "-gray", "-png", "-singlefile", path, base],
+                           capture_output=True, timeout=60)
+            im = Image.open(base + ".png").convert("L")
+            px = im.getdata()
+            dark = sum(1 for v in px if v < 160)
+            return dark / max(1, len(px)) < 0.003
+    except Exception:
+        return False
+
+
 def ocr_pages(path, pages, max_pages=400):
     """OCR (tesseract heb+eng) לעמודים שהטקסט שלהם משובש: {page: text}. בלי tesseract - {}."""
     if not shutil.which("tesseract") or not pages:
@@ -405,7 +421,7 @@ def save_image(src, dst_base, seen):
     return dst
 
 
-BUILDER_VERSION = 18   # להעלות בכל שיפור בזיהוי - חבילות בלי תוצאה נבנות מחדש (work_pack_queue --rebuild-old)
+BUILDER_VERSION = 19   # להעלות בכל שיפור בזיהוי - חבילות בלי תוצאה נבנות מחדש (work_pack_queue --rebuild-old)
 
 
 # נספח שומה / הערכת שווי שמצורף לדוח שינוי (P...-01.pdf) - מאות עמודים של תשריטים ותמונות, בלי מידע על החזקות.
@@ -439,6 +455,9 @@ def build_pack(rid, files, out_dir, extra=None, optional=()):
         empty = {p + 1 for p in range(n) if len(re.sub(r"\s", "", raw[p])) < 40}
         if empty:
             scans = {p for p, _, w, h in image_list(path, min(empty), max(empty)) if w >= 800 and h >= 800}
+            # (23/12) עמוד בלי טקסט שאינו ריק כשמציירים אותו - תמונה קטנה / כמה אריחים / טקסט שהומר לקווים (1732551 עמ' 198-213:
+            # דוחות כספיים של חברה כלולה, בלי OCR). עמוד ריק באמת (מפריד) - לא
+            scans |= {p for p in sorted(empty - scans)[:300] if not blank_page(path, p)}
             bad = sorted(set(bad) | set(sorted(empty & scans)[:150]))
         if n >= 5 and sum(len(re.sub(r"\s", "", x)) for x in raw[:n]) < 40 * n:
             bad = sorted(set(bad) | set(range(1, min(n, 150) + 1)))     # קובץ בלי שכבת טקסט בכלל - OCR לכל הקובץ
