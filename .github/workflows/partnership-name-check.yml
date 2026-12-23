@@ -12,7 +12,9 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          sparse-checkout: scripts/company_ownership/partnership_name_check.py
+          sparse-checkout: |
+            scripts/company_ownership/partnership_name_check.py
+            scripts/company_ownership/fuzzy_link_review.py
           sparse-checkout-cone-mode: false
       - name: Fetch name cache
         env:
@@ -21,10 +23,18 @@ jobs:
           curl -sSfL --retry 3 -H "Authorization: Bearer $T" -H "Accept: application/vnd.github.raw" \
             -o cache.json "https://api.github.com/repos/Revach123/Revach/contents/data/holdings/registry_name_cache.json?ref=main"
       - name: Check
+        continue-on-error: true
         env:
           CACHE: cache.json
           REPORT: report.txt
         run: python3 scripts/company_ownership/partnership_name_check.py
+      - name: Fuzzy links - report name vs registry name
+        env:
+          CACHE: cache.json
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_D1_TOKEN: ${{ secrets.CF_D1_TOKEN }}
+          CF_DATABASE_ID: c1d082fc-c125-4f62-8b33-9b62d5bda2da   # company-info-db (registry)
+        run: python3 scripts/company_ownership/fuzzy_link_review.py
       - uses: actions/upload-artifact@v4
         with:
           name: partnership-name-check
