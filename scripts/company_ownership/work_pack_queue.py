@@ -190,6 +190,27 @@ def claimed_now(results_dir, hours=6):
     return out
 
 
+def fix_doc_kind(packs_dir, done):
+    """(23/12) חבילות שנבנו לפני שזיהוי סוג המסמך נוסף (11/12) נשארו "periodic" גם כשהכותרת היא "תשקיף..." (1744930,
+    1767283, 1745070, 1744222, 1745130, 1744743, 1767223). מחשבים מחדש בכל ריצה. רק משדרגים מ-periodic לסוג מפורש
+    (בענף יש כאן רק manifest.json, בלי טקסט - "notice" שצריך את הטקסט לא ייקבע כאן, וסוג קיים לא מוחלף ב-periodic)."""
+    n = 0
+    for rid in sorted(done):
+        fp = os.path.join(packs_dir, rid, "manifest.json")
+        try:
+            m = json.load(open(fp, encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        k = wp.doc_kind(m.get("title"), m, os.path.join(packs_dir, rid))
+        if (m.get("doc_kind") or "periodic") == "periodic" and k not in ("periodic", "notice"):
+            m["doc_kind"] = k
+            with open(fp, "w", encoding="utf-8") as f:
+                json.dump(m, f, ensure_ascii=False, indent=1)
+            n += 1
+    if n:
+        print(f"DOC_KIND: {n} חבילות עודכנו (periodic -> סוג לפי הכותרת)")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--n", type=int, default=20, help="כמה חבילות חדשות לבנות בהרצה")
@@ -214,6 +235,7 @@ def main():
     rows = priorities(plan, a.indices, a.site, a.maya)
     done = {d for d in os.listdir(a.packs_dir) if os.path.exists(os.path.join(a.packs_dir, d, "manifest.json"))} \
         if os.path.isdir(a.packs_dir) else set()
+    fix_doc_kind(a.packs_dir, done)
     extra = {}
     if a.requests_dir and os.path.isdir(a.requests_dir):
         for fn in sorted(os.listdir(a.requests_dir)):
