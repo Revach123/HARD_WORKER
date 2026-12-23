@@ -1,0 +1,31 @@
+# בדיקה חד-פעמית: שמות שותפויות מהדוחות שלא נמצאו ברשם השותפויות - מועמדים לפי כללים מקלים. רק דוח בלוג, בלי כתיבה.
+# Secrets: REVACH_TOKEN
+name: Partnership name check
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: scripts/company_ownership/partnership_name_check.py
+          sparse-checkout-cone-mode: false
+      - name: Fetch name cache
+        env:
+          T: ${{ secrets.REVACH_TOKEN }}
+        run: |
+          curl -sSfL --retry 3 -H "Authorization: Bearer $T" -H "Accept: application/vnd.github.raw" \
+            -o cache.json "https://api.github.com/repos/Revach123/Revach/contents/data/holdings/registry_name_cache.json?ref=main"
+      - name: Check
+        env:
+          CACHE: cache.json
+          REPORT: report.txt
+        run: python3 scripts/company_ownership/partnership_name_check.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: partnership-name-check
+          path: report.txt
