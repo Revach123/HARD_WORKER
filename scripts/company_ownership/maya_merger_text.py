@@ -1,6 +1,7 @@
 """אבחון (קריאה בלבד): דוחות של חברה במאיה סביב תאריך, והשורות שמתארות את כיוון המיזוג.
 argv: company_id from(YYYY-MM-DD) to(YYYY-MM-DD). רץ מתוך scripts/company_ownership של Revach (t077_core)."""
-import re, subprocess, sys, tempfile, time, html
+import os, re, subprocess, sys, tempfile, time, html
+sys.path.insert(0, os.getcwd())
 import t077_core as C
 
 cid, d0, d1 = sys.argv[1], sys.argv[2], sys.argv[3]
