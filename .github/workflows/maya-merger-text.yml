@@ -1,0 +1,33 @@
+name: maya-merger-text
+# אבחון (קריאה בלבד): כיוון מיזוג מתוך דוחות החברה במאיה. לא כותב כלום.
+on:
+  workflow_dispatch:
+    inputs:
+      company: {description: "Maya companyId", required: true}
+      from: {description: "YYYY-MM-DD", required: true}
+      to: {description: "YYYY-MM-DD", required: true}
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/company_ownership/maya_merger_text.py
+          sparse-checkout-cone-mode: false
+          path: hw
+      - uses: actions/checkout@v5
+        with:
+          repository: Revach123/Revach
+          token: ${{ secrets.REVACH_TOKEN }}
+          sparse-checkout: |
+            scripts
+            requirements.txt
+          path: rv
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.11"}
+      - run: pip install -q -r rv/requirements.txt && sudo apt-get install -y -q poppler-utils >/dev/null
+      - working-directory: rv/scripts/company_ownership
+        run: python3 ../../../hw/scripts/company_ownership/maya_merger_text.py "${{ inputs.company }}" "${{ inputs.from }}" "${{ inputs.to }}"
