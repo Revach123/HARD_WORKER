@@ -37,11 +37,13 @@ on:
         default: "true"
 
 concurrency:
-  group: work-packs
+  # (24/12) שרשרת rebuild_done רצה בקבוצה משלה, כדי לא לעכב בקשות עמודים של הסוכנים ובניית חבילות חדשות
+  group: work-packs${{ (github.event.inputs.rebuild_done || '0') != '0' && '-rebuild' || '' }}
   cancel-in-progress: false
 
 permissions:
   contents: read
+  actions: write      # rebuild_done ממשיך את עצמו (הפעלה חדשה לפני מגבלת הזמן)
 
 jobs:
   run:
@@ -98,6 +100,7 @@ jobs:
           WITH_CHANGES: ${{ github.event.inputs.with_changes || 'true' }}
           REBUILD_DONE: ${{ github.event.inputs.rebuild_done || '0' }}
           REBUILD_DRY: ${{ github.event.inputs.rebuild_dry || 'false' }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p ../../wp/packs
           cd ../../wp && git config user.name "github-actions[bot]" && git config user.email "github-actions[bot]@users.noreply.github.com" && cd -
@@ -143,7 +146,7 @@ jobs:
               step=$(( left < 20 ? left : 20 ))
               : > /tmp/done_rb.txt
               python work_pack_queue.py --n 0 --rebuild-done "$step" --results-dir ../../ar/results --done-rebuilt /tmp/done_rb.txt $args
-              [ -s /tmp/done_rb.txt ] || { echo "REBUILD-DONE: nothing left"; break; }
+              [ -s /tmp/done_rb.txt ] || { echo "REBUILD-DONE: nothing left"; left=0; break; }
               python rebuild_compare.py --list /tmp/done_rb.txt --packs-dir ../../wp/packs --results-dir ../../ar/results --redo-dir ../../ar/redo
               [ "$REBUILD_DRY" = "true" ] && { echo "DRY: not pushed"; exit 0; }
               push || exit 1
@@ -153,7 +156,16 @@ jobs:
                 git diff --cached --quiet || git commit -q -m "rebuilt packs with new findings -> redo ($(git diff --cached --name-only | wc -l))"
                 for i in 1 2 3 4 5; do git push -q origin HEAD:agent-results && break; git pull -q --rebase origin agent-results || true; sleep $((i * 5)); done )
               left=$(( left - step ))
+              # ברצף עד שאין חבילות ישנות: לפני מגבלת הזמן (350 דק') - הפעלה חדשה של אותו workflow עם היתרה
+              if [ "$left" -gt 0 ] && [ "$SECONDS" -gt 17400 ]; then
+                gh workflow run work-packs.yml --repo "$GITHUB_REPOSITORY" --ref main -f n=0 -f rebuild_old=false \
+                  -f rebuild_done="$left" -f with_changes="$WITH_CHANGES" && echo "REBUILD-DONE: continued in a new run ($left left)"
+                break
+              fi
             done
+            # כמה עבודה נשארה לסוכנים (לחשבון): חבילות בלי תוצאה + redo פתוחים
+            ( cd ../../ar && git pull -q origin agent-results 2>/dev/null || true
+              echo "QUEUE-STATUS: packs $(ls ../wp/packs | wc -l), results $(ls results/*.json 2>/dev/null | wc -l), redo $(ls redo/*.json 2>/dev/null | wc -l)" )
             exit 0
           fi
           # עדכון דוחות שכבר חולצו בדוחות השינוי: בנייה מחדש עם manifest.changes, ו-redo מסוג changes (בסיס = התוצאה הקיימת)

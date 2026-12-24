@@ -285,7 +285,8 @@ def main():
             except (OSError, ValueError):
                 return None
         cand = [r for r in rows if r["report_id"] in done and r["report_id"] in has_result and r["report_id"] not in busy
-                and not os.path.exists(os.path.join(redo_dir, r["report_id"] + ".json"))]
+                and not os.path.exists(os.path.join(redo_dir, r["report_id"] + ".json"))
+                and not os.path.exists(os.path.join(os.path.dirname(redo_dir), "pack-requests", r["report_id"] + ".json"))]
         cand = [(bver(r["report_id"]), i, r) for i, r in enumerate(cand)]
         todo = [r for v, i, r in sorted(x for x in cand if x[0] is not None and x[0] < wp.BUILDER_VERSION)][:a.rebuild_done]
         print(f"REBUILD-DONE: {len(todo)} חבילות של דוחות שחולצו נבנות מחדש (הישנות קודם)")
