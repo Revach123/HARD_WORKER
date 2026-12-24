@@ -8,13 +8,21 @@ cid, d0, d1 = sys.argv[1], sys.argv[2], sys.argv[3]
 s = C.new_session()
 KW = re.compile(r"תתמזג|התמזג|ימוזג|מוזג|לתוך|נקלט|הקולטת|קולטת|הנעלמת|יחוסל|תחוסל|חברת היעד|חברת בת מתמזגת|חברה שורדת|השורדת|משולש|מיזוג הופכי")
 seen = set()
-for form in ("ת053", "ת062", "ת460", "ת121", "ת103"):
+rows = []
+for off in range(0, 400, 20):
     try:
-        page, s = C.fetch_feed_page(s, d0 + "T00:00:00", d1 + "T23:59:59", 0, 50, form_id=form, company_id=cid)
+        page, s = C.fetch_feed_page(s, d0 + "T21:00:00.000Z", d1 + "T21:00:00.000Z", off, 20, form_id=None, company_id=int(cid))
     except Exception as e:
-        print(f"{form}: {e}"); continue
-    rows = page if isinstance(page, list) else (page or {}).get("reports") or (page or {}).get("data") or []
+        print("feed:", e); break
+    got = page if isinstance(page, list) else (page or {}).get("reports") or (page or {}).get("data") or []
+    if not got:
+        break
+    rows += got
+    time.sleep(0.4)
+print(f"reports: {len(rows)}")
+if True:
     for r in rows:
+        form = r.get("formId")
         if r.get("id") in seen:
             continue
         seen.add(r.get("id"))
