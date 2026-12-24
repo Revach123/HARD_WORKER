@@ -5,6 +5,7 @@ on:
     inputs:
       decisions: {description: "JSON list of decisions", required: false, default: "[]"}
       lookup: {description: "registry numbers to print", required: false, default: ""}
+      full: {description: "print full registry rows", required: false, default: ""}
 permissions:
   contents: read
 jobs:
@@ -21,4 +22,5 @@ jobs:
           CF_D1_TOKEN: ${{ secrets.CF_D1_TOKEN }}
           DECISIONS: ${{ inputs.decisions }}
           LOOKUP: ${{ inputs.lookup }}
+          FULL: ${{ inputs.full }}
         run: python3 scripts/company_ownership/review_decide.py

@@ -17,8 +17,10 @@ def q(db, sql, params):
 REG, SEC = "c1d082fc-c125-4f62-8b33-9b62d5bda2da", "cfacee10-f755-4f6a-9a00-9c741b7218c3"
 for n in [x for x in os.environ.get("LOOKUP", "").replace(",", " ").split() if x]:
     for t in ("companies", "partnerships"):
-        for r in q(REG, f"SELECT id, name, status FROM {t} WHERE id = ?", [n]):
+        for r in q(REG, f"SELECT * FROM {t} WHERE id = ?", [n]):
             print(f"REG {n} | {t} | {r.get('name')} | {r.get('status')}")
+            if os.environ.get("FULL"):
+                print("ROW " + json.dumps(r, ensure_ascii=False))
 now = datetime.now(timezone.utc).isoformat(timespec="seconds")
 for d in json.loads(os.environ.get("DECISIONS") or "[]"):
     q(SEC, "INSERT INTO holdings_review (item_id, report_id, kind, decision, value, note, decided_at) VALUES (?, ?, ?, ?, ?, ?, ?) "
