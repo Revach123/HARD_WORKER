@@ -420,7 +420,7 @@ def save_image(src, dst_base, seen):
     return dst
 
 
-BUILDER_VERSION = 20   # להעלות בכל שיפור בזיהוי - חבילות בלי תוצאה נבנות מחדש (work_pack_queue --rebuild-old)
+BUILDER_VERSION = 21   # להעלות בכל שיפור בזיהוי - חבילות בלי תוצאה נבנות מחדש (work_pack_queue --rebuild-old)
 
 
 # נספח שומה / הערכת שווי שמצורף לדוח שינוי (P...-01.pdf) - מאות עמודים של תשריטים ותמונות, בלי מידע על החזקות.
@@ -495,6 +495,15 @@ def build_pack(rid, files, out_dir, extra=None, optional=()):
             if p < n and (CONT.search(both(pages[p - 1][0])) or re.search(r"להלן\s+(?:ה)?תרשים", both(tail)) or
                           (re.search(r"להלן\s+(?:ה)?תרשים", both(pages[p - 1][0])) and len(PCT.findall(pages[p - 1][0])) < 3) or
                           (CHART.search(both(tail)) and len(PCT.findall(pages[p - 1][0])) < 3)) and (p + 1) not in loc["charts"]:
+                loc["charts"].append(p + 1)
+        # (24/12) עמוד שמסתיים ב"כדלקמן:" / "להלן:" והעמוד הבא כמעט בלי טקסט - העמוד הבא הוא תמונה (תרשים / טבלה) של
+        # מה שהוצג (1732651 עמ' 24-25: "מבנה ההחזקות ב-IPM ... נכון למועד הדוח הינו כדלקמן:", ובעמ' 25 תרשים כתמונה)
+        for p in range(1, n):
+            last = [ln.strip() for ln in pages[p - 1][0].splitlines() if ln.strip()][-6:]     # כולל שורות כותרת תחתונה ("20", "פרק א")
+            # תחילת העמוד הבא עד כותרת הסעיף הבא ("9.2.3") - כמעט בלי טקסט = תמונה (בעמ' 25: רק "קיסטון פאוור בע"מ" לפני 9.2.3)
+            head = re.split(r"\n\s*\d{1,2}(?:\.\d{1,2}){1,3}\.?\s*\n", "\n" + pages[p][0], maxsplit=1)[0]
+            if (p + 1) not in loc["charts"] and any(re.search(r"(?:כדלקמן|להלן)\s*:?\s*$", ln) or re.match(r"\s*:?\s*(?:ןמקלדכ|ןלהל)", ln) for ln in last) \
+                    and len(re.sub(r"\s", "", head)) < 200 and not blank_page(path, p + 1):
                 loc["charts"].append(p + 1)
         # עמוד עם תמונה גדולה צמוד לעמוד תרשים - המשך התרשים (אשטרום עמ' 10: התרשים ממשיך בעמוד הבא, בלי כותרת)
         for p in sorted(big):
