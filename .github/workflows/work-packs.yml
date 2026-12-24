@@ -23,6 +23,14 @@ on:
         description: "כמה דוחות שכבר חולצו לעדכן בדוחות השינוי (בנייה מחדש + redo מסוג changes) - 0 = בלי"
         required: false
         default: "0"
+      rebuild_done:
+        description: "(24/12) כמה דוחות שכבר חולצו וחבילתם מבונה ישן לבנות מחדש ולהשוות (redo רק כשנמצא שם חדש) - 0 = בלי"
+        required: false
+        default: "0"
+      rebuild_dry:
+        description: "rebuild_done בלי דחיפה (סבב אחד, רק הדפסת ההשוואה)"
+        required: false
+        default: "false"
       with_changes:
         description: "לצרף לחבילה את דוחות השינוי (רבעוניים + דיווחים מיידיים על אירועים בהחזקות) שפורסמו אחרי הדוח השנתי"
         required: false
@@ -88,6 +96,8 @@ jobs:
           REPORTS: ${{ github.event.inputs.reports }}
           CHANGES_FOR_DONE: ${{ github.event.inputs.changes_for_done || '0' }}
           WITH_CHANGES: ${{ github.event.inputs.with_changes || 'true' }}
+          REBUILD_DONE: ${{ github.event.inputs.rebuild_done || '0' }}
+          REBUILD_DRY: ${{ github.event.inputs.rebuild_dry || 'false' }}
         run: |
           mkdir -p ../../wp/packs
           cd ../../wp && git config user.name "github-actions[bot]" && git config user.email "github-actions[bot]@users.noreply.github.com" && cd -
@@ -125,6 +135,26 @@ jobs:
                 git commit -q -m "pack requests handled: $(wc -l < /tmp/done_req.txt) packs rebuilt with requested pages -> redo"
                 for i in 1 2 3 4 5; do git push -q origin HEAD:agent-results && break; git pull -q --rebase origin agent-results || true; sleep $((i * 5)); done )
             fi
+          fi
+          # (24/12) חבילות של דוחות שחולצו מבונה ישן: בנייה מחדש מאותם קבצים, השוואה, redo רק כשיש שם חדש
+          if [ "${REBUILD_DONE:-0}" -gt 0 ]; then
+            left=$REBUILD_DONE
+            while [ "$left" -gt 0 ]; do
+              step=$(( left < 20 ? left : 20 ))
+              : > /tmp/done_rb.txt
+              python work_pack_queue.py --n 0 --rebuild-done "$step" --results-dir ../../ar/results --done-rebuilt /tmp/done_rb.txt $args
+              [ -s /tmp/done_rb.txt ] || { echo "REBUILD-DONE: nothing left"; break; }
+              python rebuild_compare.py --list /tmp/done_rb.txt --packs-dir ../../wp/packs --results-dir ../../ar/results --redo-dir ../../ar/redo
+              [ "$REBUILD_DRY" = "true" ] && { echo "DRY: not pushed"; exit 0; }
+              push || exit 1
+              ( cd ../../ar
+                git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
+                git add --sparse redo
+                git diff --cached --quiet || git commit -q -m "rebuilt packs with new findings -> redo ($(git diff --cached --name-only | wc -l))"
+                for i in 1 2 3 4 5; do git push -q origin HEAD:agent-results && break; git pull -q --rebase origin agent-results || true; sleep $((i * 5)); done )
+              left=$(( left - step ))
+            done
+            exit 0
           fi
           # עדכון דוחות שכבר חולצו בדוחות השינוי: בנייה מחדש עם manifest.changes, ו-redo מסוג changes (בסיס = התוצאה הקיימת)
           if [ "${CHANGES_FOR_DONE:-0}" -gt 0 ]; then

@@ -231,6 +231,11 @@ def main():
                     help="N דוחות שכבר חולצו (יש results/) בלי דוחות שינוי בחבילה - לפי סדר העדיפות: בנייה מחדש עם דוחות השינוי, "
                          "ורשימתם ל---done-changes (ה-workflow יוצר redo מסוג changes)")
     ap.add_argument("--done-changes", default="", help="קובץ פלט: report_id שנבנו מחדש עם דוחות שינוי (redo מסוג changes)")
+    ap.add_argument("--rebuild-done", type=int, default=0,
+                    help="(24/12) N דוחות שכבר חולצו וחבילתם מגרסה ישנה של הבונה: בנייה מחדש מאותם קבצים בדיוק (כתובות ה-manifest "
+                         "הישן - אותם שמות קבצים, כדי שהציטוטים בתוצאה יישארו נכונים), ורשימתם ל---done-rebuilt. "
+                         "rebuild_compare.py מחליט אם לפתוח redo")
+    ap.add_argument("--done-rebuilt", default="", help="קובץ פלט: report_id שנבנו מחדש ב---rebuild-done")
     a = ap.parse_args()
     plan = json.load(open(a.plan, encoding="utf-8"))
     rows = priorities(plan, a.indices, a.site, a.maya)
@@ -268,6 +273,22 @@ def main():
                 and pick_changes(by_cid0[r["cid"]])][:a.changes_for_done]
         a.with_changes = True
         print(f"CHANGES-FOR-DONE: {len(todo)} דוחות שחולצו נבנים מחדש עם דוחות השינוי")
+    elif a.rebuild_done:
+        has_result = {x[:-5] for x in os.listdir(a.results_dir) if x.endswith(".json")} \
+            if a.results_dir and os.path.isdir(a.results_dir) else set()
+        redo_dir = os.path.join(os.path.dirname(os.path.abspath(a.results_dir)), "redo") if a.results_dir else ""
+        busy = claimed_now(a.results_dir)
+
+        def bver(rid):
+            try:
+                return json.load(open(os.path.join(a.packs_dir, rid, "manifest.json"), encoding="utf-8")).get("builder") or 0
+            except (OSError, ValueError):
+                return None
+        cand = [r for r in rows if r["report_id"] in done and r["report_id"] in has_result and r["report_id"] not in busy
+                and not os.path.exists(os.path.join(redo_dir, r["report_id"] + ".json"))]
+        cand = [(bver(r["report_id"]), i, r) for i, r in enumerate(cand)]
+        todo = [r for v, i, r in sorted(x for x in cand if x[0] is not None and x[0] < wp.BUILDER_VERSION)][:a.rebuild_done]
+        print(f"REBUILD-DONE: {len(todo)} חבילות של דוחות שחולצו נבנות מחדש (הישנות קודם)")
     elif a.rebuild_old:
         def old(rid):
             try:
@@ -297,6 +318,21 @@ def main():
         urls = [e["snapshot"]["pdf_url"]] + list(e["snapshot"].get("extra_pdfs") or []) + \
             [u for x in amend for u in [x["pdf_url"]] + list(x.get("extra_pdfs") or [])]
         chg = pick_changes(e) if a.with_changes else []
+        om_pre = None
+        if a.rebuild_done:
+            # אותם קבצים בדיוק כמו בחבילה הקיימת (התוצאה מצטטת file / page שלהם)
+            try:
+                om_pre = json.load(open(os.path.join(a.packs_dir, r["report_id"], "manifest.json"), encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            ou = om_pre.get("urls") or {}
+            mains = sorted((int(m.group(1)), u) for k, u in ou.items()
+                           for m in [re.fullmatch(re.escape(r["report_id"]) + r"_(\d+)", k)] if m)
+            if not mains:
+                continue
+            urls = [u for _, u in mains]
+            amend = []
+            chg = [dict(c, pdf_url=ou[c["file"]], _file=c["file"]) for c in om_pre.get("changes") or [] if ou.get(c["file"])]
         chg_files = {}
         html_urls = {}
         with tempfile.TemporaryDirectory() as td:
@@ -317,12 +353,15 @@ def main():
             # דוח רבעוני שמחולק לכמה קבצים (דוח הדירקטוריון / הדוחות הכספיים / נספחים): הראשי (-00) ועד 2 קבצים נוספים,
             # כל אחד c<k> משלו עם אותו report_id ב-manifest.changes ("part")
             items = []
-            for c in chg:
+            for c in (chg if om_pre is not None else []):
+                items.append(c)
+            for c in (chg if om_pre is None else []):
                 items.append(dict(c, part=0))
                 if (c.get("kind") or "periodic") != "immediate":
                     items += [dict(c, pdf_url=u, part=j + 1) for j, u in enumerate((c.get("extra_pdfs") or [])[:2])]
             for k, c in enumerate(items):
-                local = os.path.join(td, f"{r['report_id']}_c{k}.pdf")
+                fname = c.get("_file") or f"{r['report_id']}_c{k}"
+                local = os.path.join(td, f"{fname}.pdf")
                 for attempt in range(4):
                     try:
                         with open(local, "wb") as f:
@@ -332,14 +371,17 @@ def main():
                         print(f"  {r['report_id']}_c{k}: הורדה נכשלה ({type(ex).__name__}) - ניסיון {attempt + 1}")
                         time.sleep(15)
                 if os.path.exists(local) and os.path.getsize(local) > 0:
-                    files.append((f"{r['report_id']}_c{k}", local))
-                    chg_files[f"{r['report_id']}_c{k}"] = c
+                    files.append((fname, local))
+                    chg_files[fname] = c
                 time.sleep(5)
             # דוח ב-iXBRL / HTML: ה-PDF הוא רק נספח (בזק - עבודת EY, 36 עמ'). ממירים את ה-HTML ל-PDF (Chrome headless)
             # ומוסיפים כקובץ נוסף בחבילה - כך יש טקסט, עמודים ותמונות כמו בכל דוח
-            for j, o in enumerate(e["snapshot"].get("other_files") or []):
-                if not re.search(r"x?html?|xbrl|zip", str(o.get("type") or "") + " " + o["url"], re.I):
-                    continue
+            other = [(j, o) for j, o in enumerate(e["snapshot"].get("other_files") or [])
+                     if re.search(r"x?html?|xbrl|zip", str(o.get("type") or "") + " " + o["url"], re.I)]
+            if om_pre is not None:
+                other = [(int(k.rsplit("_h", 1)[1]), {"url": u}) for k, u in (om_pre.get("urls") or {}).items()
+                         if re.fullmatch(re.escape(r["report_id"]) + r"_h\d+", k)]
+            for j, o in other:
                 pdf = html_to_pdf(o["url"], os.path.join(td, f"{r['report_id']}_h{j}"))
                 if pdf:
                     files.append((f"{r['report_id']}_h{j}", pdf))
@@ -419,8 +461,17 @@ def main():
                 n_f = 1 + len(x.get("extra_pdfs") or [])
                 man["amendments"].append(dict(x, files=[f"{r['report_id']}_{k + j}" for j in range(n_f)]))
                 k += n_f
+        if om_pre is not None:
+            if om_pre.get("amendments"):
+                man["amendments"] = om_pre["amendments"]
+            for k, v in om_pre.items():
+                if k not in man and k not in ("recheck_pages", "recheck_files"):
+                    man[k] = v
         with open(os.path.join(a.packs_dir, r["report_id"], "manifest.json"), "w", encoding="utf-8") as f:
             json.dump(man, f, ensure_ascii=False, indent=1)
+        if om_pre is not None and a.done_rebuilt:
+            with open(a.done_rebuilt, "a", encoding="utf-8") as f:
+                f.write(r["report_id"] + "\n")
         if a.changes_for_done and a.done_changes and man.get("changes"):
             with open(a.done_changes, "a", encoding="utf-8") as f:
                 f.write(r["report_id"] + "\n")
