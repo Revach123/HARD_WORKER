@@ -30,7 +30,7 @@ SUFFIX = (r"בע[\"״'׳]?מ(?![\"״'׳\w])|שותפות\s+מוגבלת|\(?ש\.?
           r"AG(?=\s|$|,)|Pty|S\.?p\.?A\.?|SE(?=\s|$|,)|A/S|AB(?=\s|$|,)|Oy|SAS|SARL|LTD|LLC|LP")
 NAME = re.compile(r"((?:[^\s\d%:;|•·\-–—()][^\s%:;|•·]*\s+){1,5}?)(?:\(\d{4}\)\s+)?(?:" + SUFFIX + r")", re.M)
 SKIP = re.compile(r"בנק|נאמנות|נאמנויות|נאמנים|רו\"ח|רואי\s+חשבון|KPMG|BDO|Deloitte|PwC|Ernst|קסלמן|סומך|בריטמן|קוסט|"
-                  r"PricewaterhouseCoopers|member\s+firm|Consulting|הבורסה|בורסה|רשות\s+ניירות|מסלקת|חברה\s+לרישומים|Bank|Trust(?:ee)?s?\b|Clearing|Registr", re.I)
+                  r"PricewaterhouseCoopers|member\s+firm|Consulting|ייעוץ|יועצים|שמא(?:ות|י)|הערכות?\s+שווי|Valuation|Advisory|Research|Survey|RAND\b|דיבידנד|הבורסה|בורסה|רשות\s+ניירות|מסלקת|חברה\s+לרישומים|Bank|Trust(?:ee)?s?\b|Clearing|Registr", re.I)
 # צדדים שכנגד נפוצים (ספק / לקוח / מלווה / גוף ממשלתי) - לא החזקה, אלא אם זו החברה המדווחת עצמה
 COUNTER = re.compile(r"חברת\s+החשמל|ניהול\s+המערכת|נמל\s+(?:אשדוד|חיפה|אילת)|מקורות|נתיבי|רכבת\s+ישראל|קצא\"?א|נתג\"?ז|"
                      r"אגודה\s+שיתופית|מנורה|הראל|הפניקס|מגדל|כלל\s|לאומי|דיסקונט|הפועלים|מזרחי|הבינלאומי|אלטשולר|מור\s|"
