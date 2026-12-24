@@ -97,6 +97,11 @@ def names_in(text, company=""):
     return out
 
 
+BIO = re.compile(r"ניסיון\s+(?:עסקי|תעסוקתי)|השכלה|תקנה\s+26\b|דירקטור(?:ית)?\s+(?:חיצוני|בלתי\s+תלוי)|מכהן\s+כ|בחמש\s+השנים\s+האחרונות")
+TABU = re.compile(r"הערת\s+אזהרה|נסח\s+(?:טאבו|רישום)|לשכת\s+רישום\s+המקרקעין")
+MIXED = re.compile(r"[\u05d0-\u05ea].*\b[a-z]{2,5}\b|\b[a-z]{2,5}\b.*[\u05d0-\u05ea]")   # עברית + מילה לטינית קטנה = OCR שבור
+
+
 def covered(core, blob):
     """השם כבר בתוצאה - גם בלי אות שימוש בתחילתו (במ.ג.י.ע -> מ.ג.י.ע, לטריגולד -> טריגולד)."""
     if core in blob:
@@ -157,8 +162,11 @@ def compare(rid, packs_dir, results_dir):
         charts = {int(p) for p in sec.get("charts") or []}
         for p in sorted(cand):
             t = txt[p - 1] if 0 < p <= len(txt) else ""
+            # (24/12) עמודי ביוגרפיות נושאי משרה (תקנה 26) ונסחי טאבו / הערות אזהרה - לא מקור להחזקות
+            if p not in charts and (len(BIO.findall(t)) >= 2 or TABU.search(t)):
+                continue
             hit = [full for core, full in names_in(t, str(man.get("company") or "") + "|" + full_company(res))
-                   if not covered(core, blob)]
+                   if not covered(core, blob) and not MIXED.search(full)]
             if not hit and p in charts and len(re.sub(r"\s", "", t)) < 40:
                 hit = ["(עמוד תרשים בלי טקסט - תמונה)"]
             if hit:
