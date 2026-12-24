@@ -354,6 +354,9 @@ SEC_FORM = re.compile(r"\b(?:20|10)[- ]?[FK]\b|\bF[- ]?20\b|\b6[- ]?K\b|Form\s+(
 TRANSL = re.compile(r"translat|תרגום|מתורגם", re.I)
 PROSP = re.compile(r"תשקיף|prospectus", re.I)
 NOTICE_TXT = re.compile(r"Publication\s+of\s+(?:the\s+)?Annual\s+Report|הודעה\s+על\s+פרסום\s+(?:ה)?דוח|has\s+been\s+published\s+today", re.I)
+# (24/12) כותרת שאומרת שהדוח פורסם במקום אחר (אנרג'יאן 1736259: "הדוח הכספי לשנת 2025 ... פורסם באתר החברה"); מצגת למשקיעים (1741853)
+NOTICE_TITLE = re.compile(r"פורס(?:ם|מו|מה)\s+באתר|published\s+on\s+the\s+(?:company'?s\s+)?website", re.I)
+PRESENT = re.compile(r"^\s*מצגת|מצגת\s+(?:ל)?(?:שוק\s+ההון|משקיעים|למשקיעים)|investor\s+presentation", re.I)
 
 
 def doc_kind(title, man, pack_dir=None):
@@ -361,13 +364,20 @@ def doc_kind(title, man, pack_dir=None):
       "translation"  - תרגום (בדרך כלל חלקי) ולא הדוח המקורי (או.פי.סי: "Unofficial English translation of certain sections")
       "sec_notice"   - הודעה בלבד על הגשה ל-SEC (20-F / 10-K / 6-K), בלי רשימת החברות - הרשימה מ-EDGAR (Exhibit 8 / 21)
       "sec_filing"   - הטופס עצמו (20-F / 10-K) - רשימת החברות ב-Exhibit 8 / 21, לרוב רק הפניה אליו
+      "notice"       - הודעה על פרסום הדוח במקום אחר
+      "presentation" - מצגת למשקיעים
       "periodic"     - דוח תקופתי רגיל"""
     t = title or ""
-    pages = sum(f.get("pages") or 0 for f in man.get("files") or [])
+    # עמודי המסמך הראשי בלבד (files[0]) - דוחות שינוי / תיקונים מצורפים לא הופכים הודעה של עמוד אחד ל"דוח" (1736259: 1 + 49)
+    pages = ((man.get("files") or [{}])[0].get("pages") or 0) if man.get("files") else 0
     if TRANSL.search(t):
         return "translation"
     if SEC_FORM.search(t):
         return "sec_notice" if pages <= 15 else "sec_filing"
+    if NOTICE_TITLE.search(t) and pages <= 5:
+        return "notice"
+    if PRESENT.search(t):
+        return "presentation"    # מצגת למשקיעים ולא דוח (1741853 קבוצת נגב - הפכה למדווחת רק עם הנפקת אג"ח)
     if PROSP.search(t):
         return "prospectus"      # חברה חדשה בבורסה: התשקיף הוא המסמך היחיד עד הדוח התקופתי הראשון (1745109, 1745209)
     first = ""

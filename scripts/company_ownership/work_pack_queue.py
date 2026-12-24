@@ -202,7 +202,8 @@ def fix_doc_kind(packs_dir, done):
         except (OSError, ValueError):
             continue
         k = wp.doc_kind(m.get("title"), m, os.path.join(packs_dir, rid))
-        if (m.get("doc_kind") or "periodic") == "periodic" and k not in ("periodic", "notice"):
+        # notice: רק כשנקבע מהכותרת (בענף אין טקסט) - NOTICE_TITLE (24/12)
+        if (m.get("doc_kind") or "periodic") == "periodic" and k != "periodic":
             m["doc_kind"] = k
             with open(fp, "w", encoding="utf-8") as f:
                 json.dump(m, f, ensure_ascii=False, indent=1)
