@@ -151,6 +151,18 @@ CHG_PERIODIC = re.compile(r"דו[\"״]?ח\s+(?:ה)?רבעון|חצי\s+שנתי|
 CHG_EVENT = re.compile(r"רכיש|מכיר|מיזוג|מימוש|השלמת\s+(?:ה)?עסק|הקמת|פירוק|חיסול|הצעת\s+רכש|שינוי\s+(?:ב)?(?:שיעור\s+)?(?:ה)?החזק|"
                        r"השקעה\s+ב|הסכם\s+(?:ל)?(?:רכישת|מכירת)|acquisit|merger|divest|disposal", re.I)
 CHG_SKIP = re.compile(r"מועד\s+פרסום|פרסום\s+(?:ה)?דוחות|מצגת|תרגום|translat|\b8-?K\b|שיחת\s+(?:ה)?(?:ועידה|משקיעים)|פרטי\s+התקשרות", re.I)    # 8-K = הודעה לעיתונות שחוזרת על ה-10-Q
+# (24/12) דוח רבעוני בשם אחר - אנגלית / "דוחות כספיים ליום" (כ-150 דוחות לא צורפו: "Quarterly Report as of March 31, 2026",
+# "Financial Statements Q1 2026", "FINANCIAL STATEMENTS AS OF JUNE 30, 2026", "6K - דוחות כספיים ליום 30 ביוני 2026").
+# רק לחברה שאין לה דוחות רבעון בשם הרגיל (שלא ייקרא אותו רבעון פעמיים - לאומי: עברית + אנגלית)
+CHG_PERIODIC_ALT = re.compile(r"Quarterly\s+(?:Financial\s+)?(?:Report|Statements)|Financial\s+(?:Statements|Report)|"
+                              r"Interim\s+(?:Condensed\s+)?(?:Consolidated\s+)?(?:Financial|Report)|"
+                              r"(?:^|\s)(?:20\d\d\s+)?Q[1-4](?:[\s.,/]*20\d\d)?\s+Financial|"
+                              r"דו[\"״]?ח(?:ות)?\s+כספי(?:ים)?\s+(?:\S+\s+){0,2}ליום|\b6-?K\b.*כספי", re.I)
+# לא דוח החברה עצמה / לא הדוח: מצגת, הודעה על מועד, שיחת משקיעים, דוח של חברה בת / אם, יחס כושר פירעון, דיווח מקדים
+CHG_ALT_SKIP = re.compile(r"Presentation|prestation|Notice|intends?\s+to\s+publish|will\s+publish|to\s+report|Conference|"
+                          r"Call\s+Report|Solvency|דיווח\s+מקדים|צפויה\s+לפרסם|שיחו?ת|כושר\s+פירעון|הערכות|וולונטרי|"
+                          r"חב(?:רת|')\s*(?:ה)?(?:בת|אם)|החברה\s+האם|\((?:ה)?אם\)|של\s+הקרן|מוחזקות|טעות", re.I)
+CHG_OTHER_CO = re.compile(r"חב(?:רת|')\s*(?:ה)?(?:בת|אם)|החברה\s+האם|\((?:ה)?אם\)", re.I)
 MAX_CHANGES = 8
 
 
@@ -161,8 +173,12 @@ def pick_changes(e):
     """דוחות השינוי לחבילה, מהישן לחדש: עד MAX_CHANGES דוחות רבעוניים אחרונים + עד MAX_IMMEDIATE דיווחים מיידיים על
     אירוע בהחזקות (kind "immediate" - נבחרו כבר לפי כותרת ב-report_selector). בלי כותרת בתוכנית (תוכנית ישנה) - לא מצרפים."""
     ch = [c for c in e.get("changes") or [] if c.get("title") and c.get("pdf_url") and not CHG_SKIP.search(c["title"])]
-    per = [c for c in ch if c.get("kind") != "immediate" and CHG_PERIODIC.search(c["title"])]
-    imm = [c for c in ch if c.get("kind") == "immediate" or (not CHG_PERIODIC.search(c["title"]) and CHG_EVENT.search(c["title"]))]
+    # דוח של חברה בת / אם ("דוחות כספיים של חברת הבת CTY לרבעון 1") אינו דוח הרבעון של החברה (ג'י סיטי - הרבעונים שלה באנגלית)
+    per = [c for c in ch if c.get("kind") != "immediate" and CHG_PERIODIC.search(c["title"]) and not CHG_OTHER_CO.search(c["title"])]
+    alt = [] if per else [c for c in ch if c.get("kind") != "immediate" and not CHG_PERIODIC.search(c["title"])
+                          and CHG_PERIODIC_ALT.search(c["title"]) and not CHG_ALT_SKIP.search(c["title"])]
+    per = per or alt
+    imm = [c for c in ch if c not in per and (c.get("kind") == "immediate" or (not CHG_PERIODIC.search(c["title"]) and CHG_EVENT.search(c["title"])))]
     key = lambda c: c.get("publish_date") or ""
     return sorted(sorted(per, key=key)[-MAX_CHANGES:] + sorted(imm, key=key)[-MAX_IMMEDIATE:], key=key)
 
@@ -287,8 +303,20 @@ def main():
         cand = [r for r in rows if r["report_id"] in done and r["report_id"] in has_result and r["report_id"] not in busy
                 and not os.path.exists(os.path.join(redo_dir, r["report_id"] + ".json"))
                 and not os.path.exists(os.path.join(os.path.dirname(redo_dir), "pack-requests", r["report_id"] + ".json"))]
-        cand = [(bver(r["report_id"]), i, r) for i, r in enumerate(cand)]
-        todo = [r for v, i, r in sorted(x for x in cand if x[0] is not None and x[0] < wp.BUILDER_VERSION)][:a.rebuild_done]
+        by_cid1 = {str(c): e for c, e in plan.items()}
+
+        def missing_chg(r):
+            """(24/12) דוחות שינוי שנבחרים עכשיו (pick_changes) ואינם בחבילה - פורסמו אחרי הבנייה / לא צורפו מעולם"""
+            try:
+                m = json.load(open(os.path.join(a.packs_dir, r["report_id"], "manifest.json"), encoding="utf-8"))
+            except (OSError, ValueError):
+                return 0
+            have = {str(c.get("report_id")) for c in m.get("changes") or []}
+            return len({str(c["report_id"]) for c in pick_changes(by_cid1.get(r["cid"]) or {})} - have)
+        # קודם חבילות שחסרים בהן דוחות שינוי (עבודה קצרה לסוכן), אחר כך בונה ישן - הישנות קודם
+        cand = [(0 if missing_chg(r) else 1, bver(r["report_id"]), i, r) for i, r in enumerate(cand)]
+        todo = [r for k, v, i, r in sorted(x for x in cand if x[1] is not None and (x[0] == 0 or x[1] < wp.BUILDER_VERSION))][:a.rebuild_done]
+        a.with_changes = True
         print(f"REBUILD-DONE: {len(todo)} חבילות של דוחות שחולצו נבנות מחדש (הישנות קודם)")
     elif a.rebuild_old:
         def old(rid):
@@ -334,6 +362,18 @@ def main():
             urls = [u for _, u in mains]
             amend = []
             chg = [dict(c, pdf_url=ou[c["file"]], _file=c["file"]) for c in om_pre.get("changes") or [] if ou.get(c["file"])]
+            # דוחות שינוי חדשים (לא בחבילה) - בשמות קבצים חדשים אחרי האחרון, כדי לא לשנות שמות קיימים
+            have = {str(c.get("report_id")) for c in om_pre.get("changes") or []}
+            nxt = 1 + max([int(m.group(1)) for k in ou for m in [re.fullmatch(re.escape(r["report_id"]) + r"_c(\d+)", k)] if m] or [-1])
+            for c in pick_changes(e):
+                if str(c["report_id"]) in have:
+                    continue
+                parts = [(0, c["pdf_url"])]
+                if (c.get("kind") or "periodic") != "immediate":
+                    parts += [(j + 1, u) for j, u in enumerate((c.get("extra_pdfs") or [])[:2])]
+                for part, u in parts:
+                    chg.append(dict(c, pdf_url=u, part=part, _file=f"{r['report_id']}_c{nxt}", _new=True))
+                    nxt += 1
         chg_files = {}
         html_urls = {}
         with tempfile.TemporaryDirectory() as td:

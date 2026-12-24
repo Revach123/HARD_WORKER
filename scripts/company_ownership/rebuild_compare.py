@@ -132,8 +132,12 @@ def compare(rid, packs_dir, results_dir):
         return None
     blob = norm(json.dumps(res, ensure_ascii=False) + " " + str(man.get("company") or ""))
     found, pages = {}, {}
+    # (24/12) דוחות שינוי שצורפו עכשיו (לא היו בחבילה) - redo מסוג changes, בלי קשר לשמות
+    new_chg = [f["name"] for f in man.get("files") or [] if "_c" in f["name"] and f["name"] not in oldf]
     for f in man.get("files") or []:
         nm = f["name"]
+        if nm in new_chg:
+            continue
         sec = f.get("sections") or {}
         new_all = {int(p) for k in SEC for p in sec.get(k) or []}
         o = oldf.get(nm)
@@ -161,7 +165,7 @@ def compare(rid, packs_dir, results_dir):
                 pages.setdefault(nm, []).append(p)
                 for h in hit:
                     found.setdefault(h, f"{nm} p{p}")
-    return man, found, pages
+    return man, found, pages, new_chg
 
 
 def main():
@@ -179,22 +183,30 @@ def main():
         if r is None:
             print(f"COMPARE {rid}: אין תוצאה / manifest - דילוג")
             continue
-        man, found, pages = r
+        man, found, pages, new_chg = r
         man["recheck_pages"] = {k: sorted(set(v)) for k, v in pages.items()}
         man["recheck_files"] = []
         with open(os.path.join(a.packs_dir, rid, "manifest.json"), "w", encoding="utf-8") as f:
             json.dump(man, f, ensure_ascii=False, indent=1)
-        if not found:
+        if not found and not new_chg:
             print(f"COMPARE {rid}: אין חדש")
             continue
         n_redo += 1
         names = list(found.items())[:60]
-        print(f"COMPARE {rid}: {len(found)} שמות חדשים בעמודים {man['recheck_pages']}: " + "; ".join(f"{k} ({v})" for k, v in names[:8]))
+        print(f"COMPARE {rid}: {len(new_chg)} דוחות שינוי חדשים, {len(found)} שמות חדשים בעמודים {man['recheck_pages']}: "
+              + "; ".join(f"{k} ({v})" for k, v in names[:8]))
+        redo = {"created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+        if new_chg:
+            redo.update({"kind": "changes", "reason": "new change reports attached to the pack (published after the pack was built, "
+                         "or not attached before)", "added": "manifest.changes (new files: " + ", ".join(new_chg) + ")"
+                         + (" + manifest.recheck_pages" if found else "")})
+        else:
+            redo.update({"reason": "pack rebuilt with the current builder; new section pages contain names that are not in the result",
+                         "added": "manifest.recheck_pages"})
+        if found:
+            redo["new_names"] = [{"name": k, "where": v} for k, v in names]
         with open(os.path.join(a.redo_dir, rid + ".json"), "w", encoding="utf-8") as f:
-            json.dump({"created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-                       "reason": "pack rebuilt with the current builder; new section pages contain names that are not in the result",
-                       "added": "manifest.recheck_pages",
-                       "new_names": [{"name": k, "where": v} for k, v in names]}, f, ensure_ascii=False, indent=1)
+            json.dump(redo, f, ensure_ascii=False, indent=1)
     print(f"COMPARE: {len(ids)} נבנו מחדש, {n_redo} עם ממצא -> redo")
 
 
