@@ -4,6 +4,10 @@ name: Corp agent - offering packs (T020 PDFs)
 on:
   workflow_dispatch:
     inputs:
+      kind:
+        description: "offerings / capital"
+        required: false
+        default: "offerings"
       rids:
         description: "מספרי דיווח (פסיקים) - ריק = לפי סדר עדיפות"
         required: false
@@ -33,27 +37,33 @@ jobs:
           path: revach
           sparse-checkout: |
             data/corp_events/t020-pdf-index.json
+            data/corp_events/t087-index.json
+            data/corp_events/capital_events.json
+            scripts/company_ownership/corp_events.py
+            scripts/company_ownership/t077_core.py
           sparse-checkout-cone-mode: false
       - name: Revach work-packs branch (corp only)
         env:
           T: ${{ secrets.REVACH_TOKEN }}
         run: |
           git clone --quiet --depth 1 --filter=blob:none --sparse --branch work-packs "https://x-access-token:${T}@github.com/Revach123/Revach.git" wp
-          cd wp && git sparse-checkout set --no-cone '/corp/queue.json' '/corp/offerings/*/meta.json'
+          cd wp && git sparse-checkout set --no-cone '/corp/queue.json' '/corp/offerings/*/meta.json' '/corp/capital/*'
       - name: Build
         env:
           RIDS: ${{ inputs.rids }}
           N: ${{ inputs.n }}
+          KIND: ${{ inputs.kind || 'offerings' }}
         run: |
           sudo apt-get -qq install -y poppler-utils >/dev/null
-          pip -q install requests
-          python scripts/company_ownership/corp_offer_packs.py | tee build.log
+          pip -q install requests pandas urllib3
+          if [ "$KIND" = "capital" ]; then python scripts/company_ownership/corp_capital_packs.py | tee build.log
+          else python scripts/company_ownership/corp_offer_packs.py | tee build.log; fi
       - name: Push
         env:
           QUEUE: ${{ inputs.queue }}
         run: |
           cd wp
-          if [ "$QUEUE" = "true" ]; then
+          if [ "$QUEUE" = "true" ] && [ "${{ inputs.kind || 'offerings' }}" = "offerings" ]; then
             python3 - <<'P'
           import json, re
           q = json.load(open("corp/queue.json"))
@@ -65,5 +75,5 @@ jobs:
           fi
           git add --sparse corp
           git -c user.name="github-actions[bot]" -c user.email="github-actions[bot]@users.noreply.github.com" \
-            commit -q -m "corp packs: offerings ($(grep -c '^PACK [0-9]*: [^נ]' ../build.log) built)" || { echo nothing; exit 0; }
+            commit -q -m "corp packs: ${{ inputs.kind || 'offerings' }} ($(grep -c '^PACK [0-9]*: [^נ]' ../build.log) built)" || { echo nothing; exit 0; }
           for i in 1 2 3 4; do git push -q origin HEAD:work-packs && exit 0; git pull -q --rebase origin work-packs; done; exit 1
