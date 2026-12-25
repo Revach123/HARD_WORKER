@@ -88,6 +88,15 @@ jobs:
       - name: pdftotext (offering PDFs read by code)
         run: sudo apt-get install -y -q poppler-utils
 
+      - name: Corp agent results (agent-results/corp-results -> data/corp_events/agent_corp.json)
+        env:
+          T: ${{ secrets.REVACH_TOKEN }}
+        run: |
+          git clone --quiet --depth 1 --filter=blob:none --sparse --branch agent-results \
+            "https://x-access-token:${T}@github.com/Revach123/Revach.git" ../ar \
+            && (cd ../ar && git sparse-checkout set --no-cone '/corp-results/*') \
+            && python scripts/company_ownership/corp_agent_collect.py ../ar/corp-results || echo "no corp agent results"
+
       - name: Run
         working-directory: scripts/company_ownership
         env:
