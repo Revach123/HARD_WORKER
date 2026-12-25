@@ -1,0 +1,69 @@
+name: Corp agent - offering packs (T020 PDFs)
+# חבילות לסוכן CORP (אירועי הון והנפקות): הורדת דיווחי ת020 (PDF) ממאיה, טקסט ותמונות לעמודים סרוקים,
+# ודחיפה לענף work-packs במאגר Revach (corp/offerings/<rid>/). בלי AI.
+on:
+  workflow_dispatch:
+    inputs:
+      rids:
+        description: "מספרי דיווח (פסיקים) - ריק = לפי סדר עדיפות"
+        required: false
+        default: ""
+      n:
+        description: "כמה חבילות (כשאין rids)"
+        required: false
+        default: "20"
+      queue:
+        description: "להוסיף את מה שנבנה ל-corp/queue.json (offerings)"
+        required: false
+        default: "false"
+concurrency:
+  group: corp-packs
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v5
+      - name: Revach (index, read only)
+        uses: actions/checkout@v5
+        with:
+          repository: Revach123/Revach
+          token: ${{ secrets.REVACH_TOKEN }}
+          path: revach
+          sparse-checkout: |
+            data/corp_events/t020-pdf-index.json
+          sparse-checkout-cone-mode: false
+      - name: Revach work-packs branch (corp only)
+        env:
+          T: ${{ secrets.REVACH_TOKEN }}
+        run: |
+          git clone --quiet --depth 1 --filter=blob:none --sparse --branch work-packs "https://x-access-token:${T}@github.com/Revach123/Revach.git" wp
+          cd wp && git sparse-checkout set --no-cone '/corp/queue.json' '/corp/offerings/*/meta.json'
+      - name: Build
+        env:
+          RIDS: ${{ inputs.rids }}
+          N: ${{ inputs.n }}
+        run: |
+          sudo apt-get -qq install -y poppler-utils >/dev/null
+          pip -q install requests
+          python scripts/company_ownership/corp_offer_packs.py | tee build.log
+      - name: Push
+        env:
+          QUEUE: ${{ inputs.queue }}
+        run: |
+          cd wp
+          if [ "$QUEUE" = "true" ]; then
+            python3 - <<'P'
+          import json, re
+          q = json.load(open("corp/queue.json"))
+          new = re.findall(r"^PACK (\d+): (?!נכשל)", open("../build.log", encoding="utf-8").read(), re.M)
+          q["offerings"] = list(dict.fromkeys((q.get("offerings") or []) + new))
+          json.dump(q, open("corp/queue.json", "w"), ensure_ascii=False, indent=1)
+          print("queue offerings:", len(q["offerings"]))
+          P
+          fi
+          git add --sparse corp
+          git -c user.name="github-actions[bot]" -c user.email="github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "corp packs: offerings ($(grep -c '^PACK [0-9]*: [^נ]' ../build.log) built)" || { echo nothing; exit 0; }
+          for i in 1 2 3 4; do git push -q origin HEAD:work-packs && exit 0; git pull -q --rebase origin work-packs; done; exit 1
