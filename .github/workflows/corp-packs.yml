@@ -74,6 +74,6 @@ jobs:
           P
           fi
           git add --sparse corp
-          git -c user.name="github-actions[bot]" -c user.email="github-actions[bot]@users.noreply.github.com" \
-            commit -q -m "corp packs: ${{ inputs.kind || 'offerings' }} ($(grep -c '^PACK [0-9]*: [^נ]' ../build.log) built)" || { echo nothing; exit 0; }
+          git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "corp packs: ${{ inputs.kind || 'offerings' }} ($(grep -c '^PACK [0-9]*: [^נ]' ../build.log) built)" || { echo nothing; exit 0; }
           for i in 1 2 3 4; do git push -q origin HEAD:work-packs && exit 0; git pull -q --rebase origin work-packs; done; exit 1
