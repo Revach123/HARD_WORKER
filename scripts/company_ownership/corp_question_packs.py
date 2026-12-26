@@ -58,21 +58,28 @@ def item_source(kind, rid, t087, t020):
 
 
 def company_reports(s, cid, d):
+    """דיווחי החברה מ-150 יום לפני עד 45 יום אחרי, בחלונות של 15 יום (חלון רחב / limit גדול -> 400 מהפיד)."""
     day = datetime.fromisoformat(d[:10]).replace(tzinfo=timezone.utc)
-    out = []
-    for off in range(0, 300, 50):
-        try:
-            page, s = C.fetch_feed_page(s, CE.iso(day - timedelta(days=150)), CE.iso(day + timedelta(days=45)),
-                                        off, 50, form_id=None, company_id=int(cid))
-        except Exception as e:
-            print(f"   feed {cid} {d}: {type(e).__name__}"[:120])
-            break
-        if not page:
-            break
-        out += [C.report_meta(x) for x in page]
-        if len(page) < 50:
-            break
-        time.sleep(0.5)
+    out, seen = [], set()
+    a = day - timedelta(days=150)
+    while a < day + timedelta(days=45):
+        b = a + timedelta(days=15)
+        for off in range(0, 200, 20):
+            try:
+                page, s = C.fetch_feed_page(s, CE.iso(a), CE.iso(b), off, 20, form_id=None, company_id=int(cid))
+            except Exception as e:
+                print(f"   feed {cid} {CE.iso(a)[:10]}: {type(e).__name__}"[:120])
+                break
+            for x in page or []:
+                m = C.report_meta(x)
+                if m.get("id") not in seen:
+                    seen.add(m.get("id"))
+                    out.append(m)
+            if not page or len(page) < 20:
+                break
+            time.sleep(0.4)
+        a = b
+        time.sleep(0.3)
     return out, s
 
 
@@ -80,7 +87,13 @@ def main():
     t087 = json.load(open(D + "t087-index.json", encoding="utf-8"))
     t087 = t087.get("reports", t087)
     t020 = json.load(open(D + "t020-pdf-index.json", encoding="utf-8")).get("reports", {})
-    done = set(os.listdir(OUT)) if os.path.isdir(OUT) else set()
+    done = set()
+    for x in os.listdir(OUT) if os.path.isdir(OUT) else []:
+        try:
+            if json.load(open(os.path.join(OUT, x, "related.json"), encoding="utf-8")).get("related"):
+                done.add(x)
+        except Exception:
+            pass
     items = []
     for kind in ("capital", "offerings"):
         base = f"ar/corp-results/{kind}"
