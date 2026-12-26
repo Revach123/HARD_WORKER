@@ -28,7 +28,7 @@ REL = {
     "offerings": re.compile(r"הצעת\s*מדף|תשקיף|מצבת|שינויים|הנפק|מכרז|תיקון|מתקן|הקצא|ניירות\s*ערך|אג\"?ח|זכויות|הודעה\s*משלימה"),
     "capital": re.compile(r"הצעה\s*פרטית|עסק|מיזוג|הקצא|מצבת|שינויים|שליטה|הסכם|בעלי\s*עניין|החזק|תיקון|מתקן|אסיפה|זימון"),
 }
-MAXC = int(os.environ.get("MAXC") or 14)
+MAXC = int(os.environ.get("MAXC") or 16)
 
 
 def pdf_url(rid):
@@ -170,7 +170,7 @@ def main():
         for m in pick:
             grab(m)
         extra = 0
-        while refs and set(refs) - found and rest and extra < 20:
+        while refs and set(refs) - found and rest and extra < 6:
             grab(rest.pop(0))
             extra += 1
         meta = {"kind": kind, "report_id": rid, "companyId": cid, "date": d[:10],
