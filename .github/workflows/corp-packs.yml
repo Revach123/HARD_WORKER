@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       kind:
-        description: "offerings / capital"
+        description: "offerings / capital / questions"
         required: false
         default: "offerings"
       rids:
@@ -26,7 +26,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 300
     steps:
       - uses: actions/checkout@v5
       - name: Revach (index, read only)
@@ -47,7 +47,14 @@ jobs:
           T: ${{ secrets.REVACH_TOKEN }}
         run: |
           git clone --quiet --depth 1 --filter=blob:none --sparse --branch work-packs "https://x-access-token:${T}@github.com/Revach123/Revach.git" wp
-          cd wp && git sparse-checkout set --no-cone '/corp/queue.json' '/corp/offerings/*/meta.json' '/corp/capital/*'
+          cd wp && git sparse-checkout set --no-cone '/corp/queue.json' '/corp/offerings/*/meta.json' '/corp/capital/*' '/corp/questions/*/related.json'
+      - name: Agent results (questions only)
+        if: inputs.kind == 'questions'
+        env:
+          T: ${{ secrets.REVACH_TOKEN }}
+        run: |
+          git clone --quiet --depth 1 --filter=blob:none --sparse --branch agent-results "https://x-access-token:${T}@github.com/Revach123/Revach.git" ar
+          cd ar && git sparse-checkout set --no-cone '/corp-results/*'
       - name: Build
         env:
           RIDS: ${{ inputs.rids }}
@@ -57,6 +64,7 @@ jobs:
           sudo apt-get -qq install -y poppler-utils >/dev/null
           pip -q install requests pandas urllib3
           if [ "$KIND" = "capital" ]; then python scripts/company_ownership/corp_capital_packs.py | tee build.log
+          elif [ "$KIND" = "questions" ]; then python scripts/company_ownership/corp_question_packs.py | tee build.log
           else python scripts/company_ownership/corp_offer_packs.py | tee build.log; fi
       - name: Push
         env:
@@ -75,5 +83,5 @@ jobs:
           fi
           git add --sparse corp
           git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
-          git commit -q -m "corp packs: ${{ inputs.kind || 'offerings' }} ($(grep -c '^PACK [0-9]*: [^נ]' ../build.log) built)" || { echo nothing; exit 0; }
+          git commit -q -m "corp packs: ${{ inputs.kind || 'offerings' }} ($(grep -c '^Q\?PACK [-a-z0-9]*: [^נ]' ../build.log) built)" || { echo nothing; exit 0; }
           for i in 1 2 3 4; do git push -q origin HEAD:work-packs && exit 0; git pull -q --rebase origin work-packs; done; exit 1
