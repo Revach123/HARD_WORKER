@@ -21,6 +21,10 @@ H = {"User-Agent": "Mozilla/5.0", "Accept": "application/json", "Referer": "http
 SRC = {"companies": "f004176c-b85f-4542-8901-7b3176f9a054",
        "partnerships": "139aa193-fabb-4f6b-a71b-0bb40fd73eb2"}
 SKIP = re.compile(r"לא מצוין|לא צוין|לא נקוב|\(שם|שם לא")
+# חברה זרה (סיומת זרה / מדינה בשם) - לא ברשם הישראלי
+FOREIGN = re.compile(r"\b(B\.?\s?V\.?|JSC|Jsc|GmbH|LLC|Inc\.?|S\.?A\.?S?|S\.?R\.?L|Kft|Sp\.? ?z|AG|SE|Corp\.?|EOOD|OOD|d\.o\.o|N\.V)\b"
+                     r"|הולנד|בולגריה|הודו|ארה\"ב|רומניה|פולין|גרמניה|קפריסין|אנגליה|בריטניה|סרביה|יוון|הונגריה|ספרד|איטליה|צרפת"
+                     r"|קנדה|אוסטרליה|לטביה|צ'כיה|אוקראינה|רוסיה|סין|יפן|קרואטיה|מונטנגרו|אוסטריה|שוויץ|בלגיה|לוקסמבורג|אירלנד|ניו יורק|דלאוור")
 SUFFIX = re.compile(r"""\s*(בע"מ|בע״מ|בעמ|בע'מ|ש\.?מ\.?|ש"מ|שותפות מוגבלת|אגש"ח|אגודה שיתופית(?: חקלאית)?|Ltd\.?|LP)\s*$""")
 
 
@@ -62,8 +66,21 @@ def queries(name):
     noyear = re.sub(r"\b(19|20)\d\d\b|\b\d{1,3}\b", " ", nopar)
     toks = [t for t in clean(noyear).split() if len(t) > 1 and t not in ("חברה", "חברת", "אחזקות", "החזקות", "השקעות", "ישראל", "בע", "מ")]
     qs = [clean(name), clean(base), clean(nopar), clean(noyear)]
+    sp = re.sub(r"(?<=\d)(?=[א-תA-Za-z])|(?<=[א-תA-Za-z])(?=\d)", " ", clean(noyear))   # "32פייננס" -> "32 פייננס"
+    qs.append(sp)
+    he = [t for t in toks if re.search(r"[א-ת]", t)]
+    la = [t for t in toks if re.search(r"[A-Za-z]", t)]
+    if he and la:
+        qs.append(" ".join(he))
+        if len("".join(la)) >= 4:
+            qs.append(" ".join(la))
+    # בלי אות שימוש בתחילת מילה ("באשקלון" -> "אשקלון")
+    st = [re.sub(r"^[בל](?=[א-ת]{4,})", "", t) for t in he]
+    if st != he:
+        qs.append(" ".join(st))
     if len(toks) >= 2:
         qs.append(" ".join(toks[:2]))
+        qs.append(" ".join(sorted(toks, key=len, reverse=True)[:2]))
     if toks:
         qs.append(max(toks, key=len))
     out = []
@@ -96,7 +113,7 @@ def main():
         kids = p.get("children") or []
         for c in kids:
             n = c.get("name") or ""
-            if c.get("hp") or not re.search(r"[א-ת]", n) or SKIP.search(n):
+            if c.get("hp") or not re.search(r"[א-ת]", n) or SKIP.search(n) or FOREIGN.search(n):
                 continue
             it = items.setdefault(n, {"name": n, "parents": [], "cache": cache.get(n)})
             it["parents"].append({
