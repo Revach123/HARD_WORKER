@@ -59,13 +59,22 @@ def clean(n):
     return re.sub(r"\s+", " ", s).strip()
 
 
+GENERIC = {"חברה", "חברת", "חב", "בע", "מ", "בעמ", "שותפות", "השותפות", "מוגבלת", "שמ", "ש", "אגשח", "אגודה", "שיתופית",
+           "חקלאית", "שותף", "כללי", "קבוצת", "אחזקות", "החזקות", "השקעות", "ישראל", "לישראל", "בישראל", "Ltd", "LTD",
+           "Limited", "LP", "Company", "Co", "The", "Israel"}
+
+
 def queries(name):
     base = SUFFIX.sub("", name).strip()
     base = SUFFIX.sub("", base).strip()
     nopar = re.sub(r"\([^)]*\)", " ", base)
     noyear = re.sub(r"\b(19|20)\d\d\b|\b\d{1,3}\b", " ", nopar)
-    toks = [t for t in clean(noyear).split() if len(t) > 1 and t not in ("חברה", "חברת", "אחזקות", "החזקות", "השקעות", "ישראל", "בע", "מ")]
+    toks = [t for t in clean(noyear).split() if len(t) > 1 and t not in GENERIC]
+    if toks:
+        qs_core = " ".join(toks)   # כל המילים המבדילות, בלי מילים כלליות (שותפות מוגבלת, חברה, בע"מ, אגש"ח...)
     qs = [clean(name), clean(base), clean(nopar), clean(noyear)]
+    if toks:
+        qs.append(qs_core)
     sp = re.sub(r"(?<=\d)(?=[א-תA-Za-z])|(?<=[א-תA-Za-z])(?=\d)", " ", clean(noyear))   # "32פייננס" -> "32 פייננס"
     qs.append(sp)
     he = [t for t in toks if re.search(r"[א-ת]", t)]
