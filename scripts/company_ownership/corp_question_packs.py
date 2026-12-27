@@ -83,7 +83,40 @@ def company_reports(s, cid, d):
     return out, s
 
 
+def add_images(spec):
+    """IMG="<kind>-<rid>:<relid>[+<relid>],..." - תמונות עמודים (עד 8) של דיווח קשור שהטקסט שלו חסר / משובש, לתוך חבילה קיימת."""
+    h = requests.Session()
+    h.headers["User-Agent"] = "Mozilla/5.0 (compatible; revach-packs)"
+    for part in [x for x in spec.split(",") if x.strip()]:
+        key, rels = part.strip().split(":")
+        dd = os.path.join(OUT, key)
+        rp = os.path.join(dd, "related.json")
+        if not os.path.exists(rp):
+            print(f"QIMG {key}: אין חבילה")
+            continue
+        meta = json.load(open(rp, encoding="utf-8"))
+        for rel in rels.split("+"):
+            r = h.get(pdf_url(rel), timeout=60)
+            if not (r.ok and r.content.startswith(b"%PDF")):
+                print(f"QIMG {key}: {rel} - אין PDF")
+                continue
+            pp = os.path.join(dd, f"r{rel}.pdf")
+            open(pp, "wb").write(r.content)
+            subprocess.run(["pdftoppm", "-r", "110", "-png", "-f", "1", "-l", "8", pp, os.path.join(dd, f"r{rel}_p")], check=False)
+            os.remove(pp)
+            imgs = sorted(f for f in os.listdir(dd) if f.startswith(f"r{rel}_p") and f.endswith(".png"))
+            rec = next((x for x in meta["related"] if str(x["id"]) == rel), None)
+            if rec is None:
+                rec = {"id": rel, "title": "(נוסף ידנית)", "maya_url": f"https://maya.tase.co.il/reports/details/{rel}", "files": [], "refs_matched": []}
+                meta["related"].append(rec)
+            rec["files"] = list(dict.fromkeys(rec["files"] + imgs))
+            print(f"QIMG {key}: {rel} - {len(imgs)} עמודים")
+        json.dump(meta, open(rp, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+
+
 def main():
+    if os.environ.get("IMG"):
+        return add_images(os.environ["IMG"])
     t087 = json.load(open(D + "t087-index.json", encoding="utf-8"))
     t087 = t087.get("reports", t087)
     t020 = json.load(open(D + "t020-pdf-index.json", encoding="utf-8")).get("reports", {})

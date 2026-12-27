@@ -16,6 +16,10 @@ on:
         description: "כמה חבילות (כשאין rids)"
         required: false
         default: "20"
+      img:
+        description: "questions: תמונות עמודים לדיווחים קשורים - <kind>-<rid>:<relid>[+relid],..."
+        required: false
+        default: ""
       queue:
         description: "להוסיף את מה שנבנה ל-corp/queue.json (offerings)"
         required: false
@@ -60,6 +64,7 @@ jobs:
           RIDS: ${{ inputs.rids }}
           N: ${{ inputs.n }}
           KIND: ${{ inputs.kind || 'offerings' }}
+          IMG: ${{ inputs.img }}
         run: |
           sudo apt-get -qq install -y poppler-utils >/dev/null
           pip -q install requests pandas urllib3
@@ -83,5 +88,5 @@ jobs:
           fi
           git add --sparse corp
           git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
-          git commit -q -m "corp packs: ${{ inputs.kind || 'offerings' }} ($(grep -c '^Q\?PACK [-a-z0-9]*: [^נ]' ../build.log) built)" || { echo nothing; exit 0; }
+          git commit -q -m "corp packs: ${{ inputs.kind || 'offerings' }} ($(grep -c '^Q\?\(PACK\|IMG\) [-a-z0-9]*: [^נ]' ../build.log) built)" || { echo nothing; exit 0; }
           for i in 1 2 3 4; do git push -q origin HEAD:work-packs && exit 0; git pull -q --rebase origin work-packs; done; exit 1
