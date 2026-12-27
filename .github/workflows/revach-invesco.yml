@@ -38,9 +38,13 @@ jobs:
           repository: Revach123/Revach
           token: ${{ secrets.REVACH_TOKEN }}
           fetch-depth: 1
+          # מדינת החברות במרכיבי המדד: iShares (בחו"ל ובת"א) + רשימת המדדים של Invesco IE (ר' invesco_index_exposure.py)
           sparse-checkout: |
             scripts
             data/invesco
+            data/blackrock/holdings
+            data/ETF/iShares/holdings
+            data/ETF/Invesco/index_holdings.json
 
       - uses: actions/setup-python@v6
         with:
