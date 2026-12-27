@@ -7,6 +7,10 @@ on:
         description: "כמה שמות בריצה (ריק = הכול)"
         required: false
         default: ""
+      round2:
+        description: "סבב 2: חיפוש לפי suggested_queries של תשובות no_match / uncertain"
+        type: boolean
+        default: false
 concurrency:
   group: registry-packs
   cancel-in-progress: false
@@ -33,14 +37,22 @@ jobs:
         run: |
           git clone --quiet --depth 1 --filter=blob:none --sparse --branch work-packs "https://x-access-token:${T}@github.com/Revach123/Revach.git" wp
           cd wp && git sparse-checkout set --no-cone '/reg/*'
+      - name: Revach agent-results (reg-answers, round 2 only)
+        if: ${{ inputs.round2 }}
+        env:
+          T: ${{ secrets.REVACH_TOKEN }}
+        run: |
+          git clone --quiet --depth 1 --filter=blob:none --sparse --branch agent-results "https://x-access-token:${T}@github.com/Revach123/Revach.git" ar
+          cd ar && git sparse-checkout set --no-cone '/reg-answers/*'
       - name: Build
         env:
           N: ${{ inputs.n }}
+          ROUND2: ${{ inputs.round2 && 'ar/reg-answers' || '' }}
         run: python3 scripts/company_ownership/registry_question_packs.py | tee build.log
       - name: Push
         run: |
           cd wp
           git add --sparse reg
           git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
-          git commit -q -m "reg packs ($(grep -c '^REGPACK' ../build.log) built)" || { echo nothing; exit 0; }
+          git commit -q -m "reg packs ($(grep -c '^REG2\?PACK' ../build.log) built)" || { echo nothing; exit 0; }
           for i in 1 2 3 4; do git push -q origin HEAD:work-packs && exit 0; git pull -q --rebase origin work-packs; done; exit 1

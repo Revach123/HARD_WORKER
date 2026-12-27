@@ -186,5 +186,70 @@ def main():
     print(f"REG-PACKS: נבנו {built}")
 
 
+def round2(ans_dir):
+    """סבב 2: לכל תשובה no_match / uncertain עם suggested_queries - חיפוש נוסף ברשם (כל המקורות) לפי השאילתות של הסוכן.
+    פלט: wp/reg/r2/batch_<NNN>.json - הפריט המקורי + prev (ההחלטה הקודמת) + new_candidates (מועמדים שלא היו בסבב 1)."""
+    out = os.path.join(OUT, "r2")
+    os.makedirs(out, exist_ok=True)
+    idx_p = os.path.join(out, "index.json")
+    idx = json.load(open(idx_p, encoding="utf-8")) if os.path.exists(idx_p) else {}
+    orig = {}
+    for f in sorted(os.listdir(OUT)):
+        if f.startswith("batch_"):
+            for it in json.load(open(os.path.join(OUT, f), encoding="utf-8"))["items"]:
+                orig[it["key"]] = it
+    todo = []
+    for f in sorted(os.listdir(ans_dir)):
+        a = json.load(open(os.path.join(ans_dir, f), encoding="utf-8"))
+        if a.get("decision") in ("no_match", "uncertain") and a.get("suggested_queries") and a.get("key") in orig and a["key"] not in idx:
+            todo.append(a)
+    todo = todo[:int(os.environ.get("N") or 10 ** 9)]
+    print(f"REG2: {len(todo)} לבנייה")
+    coop = coop_resource()
+    srcs = dict(SRC, **({"cooperatives": coop} if coop else {}))
+    nb = max([int(re.search(r"\d+", f).group()) for f in os.listdir(out) if f.startswith("batch_")] or [-1]) + 1
+    batch = []
+
+    def flush():
+        nonlocal nb, batch
+        if batch:
+            f = f"batch_{nb:03d}.json"
+            json.dump({"batch": f, "round": 2, "items": batch}, open(os.path.join(out, f), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+            for it in batch:
+                idx[it["key"]] = f
+            json.dump(idx, open(idx_p, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+            nb += 1
+            batch = []
+
+    for a in todo:
+        it = dict(orig[a["key"]])
+        seen = {c.get("source") + rid_of(c) for c in it.get("candidates") or []}
+        new = []
+        qs = [str(q).strip() for q in a["suggested_queries"] if str(q).strip()][:6]
+        for q in qs:
+            for src, res_id in srcs.items():
+                if src == "cooperatives" and not re.search(r"אגש|אגודה|שיתופית", it["name"] + q):
+                    continue
+                r = get("datastore_search", {"resource_id": res_id, "q": q, "limit": 15})
+                time.sleep(0.25)
+                for rec in (r or {}).get("records") or []:
+                    o = rec_out(src, rec, q)
+                    k = src + rid_of(o)
+                    if k not in seen:
+                        seen.add(k)
+                        new.append(o)
+        it["prev"] = {k: a.get(k) for k in ("decision", "id", "registry_name", "differences", "reasons", "next_steps", "likely_reason") if a.get(k)}
+        it["queries2"] = qs
+        it["new_candidates"] = new[:50]
+        batch.append(it)
+        print(f"REG2PACK {it['key']}: {len(new)} חדשים | {it['name'][:60]}")
+        if len(batch) == 50:
+            flush()
+    flush()
+
+
 if __name__ == "__main__":
-    main()
+    if os.environ.get("ROUND2"):
+        round2(os.environ["ROUND2"])
+    else:
+        main()
