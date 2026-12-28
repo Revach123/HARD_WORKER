@@ -1,39 +1,21 @@
-"""לכמה מאג"ח הקונצרני הסחיר יש עושה שוק: השדה isMarketMaker בפרטי החברה במאיה. מאיה חוסמת (403) -> עוצרים."""
+"""לכמה מאג"ח הקונצרני הסחיר יש עושה שוק: השדה is_market_maker שסריקת הניירות כבר שומרת ב-D1 (קריאה בלבד)."""
 import json
 import os
 import sys
-import time
 
-import requests
+data, dump = sys.argv[1], sys.argv[2]
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "results", "bonds_market_maker")
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, "..", "company_ownership"))
-from maya_reports_client import HEADERS  # noqa: E402
-
-DATA = sys.argv[1]
-OUT = os.path.join(HERE, "..", "..", "results", "bonds_market_maker")
-
-rows = json.load(open(os.path.join(DATA, "bonds_all.json"), encoding="utf-8"))["rows"]
-ids = json.load(open(os.path.join(DATA, "maya_company_ids.json"), encoding="utf-8"))["ids"]
-bonds = {str(b["security_id"]): b for b in rows if b["is_tradable"] and b["security_type"] == 'אג"ח קונצרני'}
-flags, errors = {}, []
-for company_id in sorted({ids[b["chp_number"]] for b in bonds.values() if b["chp_number"] in ids}):
-    time.sleep(1.0)
-    r = requests.get(f"https://maya.tase.co.il/api/v1/companies/{company_id}/details", headers=HEADERS, timeout=60)
-    if r.status_code == 403:
-        sys.exit(f"Maya blocked the request (403) at company {company_id} - stopping")
-    if r.status_code != 200:
-        errors.append({"company": company_id, "status": r.status_code})
-        continue
-    for s in r.json().get("secrities") or []:
-        sid = str(s.get("securityId") or s.get("id"))
-        if sid in bonds:
-            flags[sid] = s.get("isMarketMaker")
-
-count = {"yes": sum(v is True for v in flags.values()), "no": sum(v is False for v in flags.values()),
-         "unknown": len(bonds) - sum(v is True or v is False for v in flags.values())}
+bonds = {str(b["security_id"]) for b in json.load(open(os.path.join(data, "bonds_all.json"), encoding="utf-8"))["rows"]
+         if b["is_tradable"] and b["security_type"] == 'אג"ח קונצרני'}
+rows = {str(r["security_id"]): r for r in json.load(open(dump, encoding="utf-8"))[0]["results"]}
+found = [rows[s] for s in bonds if s in rows]
+seen = sorted(r["last_seen_at"] for r in found if r["last_seen_at"])
+count = {"yes": sum(r["is_market_maker"] in (1, True, "1", "true") for r in found),
+         "no": sum(r["is_market_maker"] in (0, False, "0", "false") for r in found)}
+count["unknown"] = len(bonds) - count["yes"] - count["no"]
+result = {"total": len(bonds), "count": count, "last_seen_from": seen[0] if seen else None,
+          "last_seen_to": seen[-1] if seen else None}
 os.makedirs(OUT, exist_ok=True)
-json.dump({"total": len(bonds), "count": count, "errors": errors,
-           "securities": {k: {"name": b["security_name"], "market_maker": flags.get(k)} for k, b in bonds.items()}},
-          open(os.path.join(OUT, "results.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-print("total", len(bonds), count, "errors", len(errors))
+json.dump(result, open(os.path.join(OUT, "results.json"), "w", encoding="utf-8"), indent=1)
+print(result)
