@@ -83,6 +83,71 @@ def company_reports(s, cid, d):
     return out, s
 
 
+def fetch_rec(s, h, dd, m):
+    """דיווח קשור -> r<id>.txt (HTML) + r<id>.pdf.txt לתוך תיקיית החבילה. מחזיר (רשומה ל-related.json, תחילת הטקסט בלי רווחים)."""
+    mid = str(m["id"])
+    rec = {"id": mid, "title": (m.get("title") or "")[:200], "date": (m.get("publishDate") or "")[:10],
+           "form": m.get("formId"), "maya_url": f"https://maya.tase.co.il/reports/details/{mid}",
+           "files": [], "refs_matched": []}
+    try:
+        raw = C.fetch_report_html(s, m["url"])
+        lines = CE.visible_lines(raw, limit=100000)
+        open(os.path.join(dd, f"r{mid}.txt"), "w", encoding="utf-8").write("\n".join(lines))
+        rec["files"].append(f"r{mid}.txt")
+        body = nospace("\n".join(lines[:80]))
+    except Exception:
+        body = ""
+    try:
+        r = h.get(pdf_url(mid), timeout=60)
+        if r.ok and r.content.startswith(b"%PDF"):
+            pp = os.path.join(dd, f"r{mid}.pdf")
+            open(pp, "wb").write(r.content)
+            subprocess.run(["pdftotext", "-layout", pp, os.path.join(dd, f"r{mid}.pdf.txt")], check=False)
+            os.remove(pp)
+            if os.path.exists(os.path.join(dd, f"r{mid}.pdf.txt")):
+                rec["files"].append(f"r{mid}.pdf.txt")
+                body += nospace(open(os.path.join(dd, f"r{mid}.pdf.txt"), encoding="utf-8", errors="ignore").read()[:4000])
+    except Exception:
+        pass
+    return rec, body
+
+
+def add_related(keys, title_re, max_add=6):
+    """ADD="<kind>-<rid>,..." + ADDRE=<regex על הכותרת> - דיווחים קשורים נוספים (שלא נכנסו בגלל MAXC) לתוך חבילה קיימת,
+    מדיווחי החברה בחלון הרגיל (150 יום לפני עד 45 אחרי), הקרובים בתאריך קודם. מדפיס את כל הכותרות בחלון, לבדיקה."""
+    rx = re.compile(title_re)
+    s = C.new_session()
+    h = requests.Session()
+    h.headers["User-Agent"] = "Mozilla/5.0 (compatible; revach-packs)"
+    for key in [k.strip() for k in keys.split(",") if k.strip()]:
+        dd = os.path.join(OUT, key)
+        rp = os.path.join(dd, "related.json")
+        if not os.path.exists(rp):
+            print(f"QADD {key}: אין חבילה")
+            continue
+        meta = json.load(open(rp, encoding="utf-8"))
+        have = {str(x["id"]) for x in meta["related"]} | {str(meta["report_id"])}
+        metas, s = company_reports(s, meta["companyId"], meta["date"])
+        day = datetime.fromisoformat(meta["date"][:10])
+
+        def dist(m):
+            try:
+                return abs((datetime.fromisoformat((m.get("publishDate") or "")[:10]) - day).days)
+            except Exception:
+                return 9999
+        metas.sort(key=dist)
+        for m in metas:
+            print(f"QADDLIST {key}: {m.get('id')} {(m.get('publishDate') or '')[:10]} {'+' if str(m.get('id')) in have else ' '} {(m.get('title') or '')[:110]}")
+        add = [m for m in metas if m.get("url") and str(m.get("id")) not in have and rx.search(m.get("title") or "")][:max_add]
+        for m in add:
+            rec, _ = fetch_rec(s, h, dd, m)
+            rec["added"] = "supervisor"
+            meta["related"].append(rec)
+            print(f"QADD {key}: + {rec['id']} {rec['date']} {rec['title'][:90]} ({len(rec['files'])} קבצים)")
+            time.sleep(0.4)
+        json.dump(meta, open(rp, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+
+
 def add_images(spec):
     """IMG="<kind>-<rid>:<relid>[+<relid>],..." - תמונות עמודים (עד 8) של דיווח קשור שהטקסט שלו חסר / משובש, לתוך חבילה קיימת."""
     h = requests.Session()
@@ -117,6 +182,8 @@ def add_images(spec):
 def main():
     if os.environ.get("IMG"):
         return add_images(os.environ["IMG"])
+    if os.environ.get("ADD"):
+        return add_related(os.environ["ADD"], os.environ.get("ADDRE") or REL["offerings"].pattern)
     t087 = json.load(open(D + "t087-index.json", encoding="utf-8"))
     t087 = t087.get("reports", t087)
     t020 = json.load(open(D + "t020-pdf-index.json", encoding="utf-8")).get("reports", {})
@@ -170,30 +237,7 @@ def main():
         found, out = set(), []
 
         def grab(m):
-            mid = str(m["id"])
-            rec = {"id": mid, "title": (m.get("title") or "")[:200], "date": (m.get("publishDate") or "")[:10],
-                   "form": m.get("formId"), "maya_url": f"https://maya.tase.co.il/reports/details/{mid}",
-                   "files": [], "refs_matched": []}
-            try:
-                raw = C.fetch_report_html(s, m["url"])
-                lines = CE.visible_lines(raw, limit=100000)
-                open(os.path.join(dd, f"r{mid}.txt"), "w", encoding="utf-8").write("\n".join(lines))
-                rec["files"].append(f"r{mid}.txt")
-                body = nospace("\n".join(lines[:80]))
-            except Exception:
-                body = ""
-            try:
-                r = h.get(pdf_url(mid), timeout=60)
-                if r.ok and r.content.startswith(b"%PDF"):
-                    pp = os.path.join(dd, f"r{mid}.pdf")
-                    open(pp, "wb").write(r.content)
-                    subprocess.run(["pdftotext", "-layout", pp, os.path.join(dd, f"r{mid}.pdf.txt")], check=False)
-                    os.remove(pp)
-                    if os.path.exists(os.path.join(dd, f"r{mid}.pdf.txt")):
-                        rec["files"].append(f"r{mid}.pdf.txt")
-                        body += nospace(open(os.path.join(dd, f"r{mid}.pdf.txt"), encoding="utf-8", errors="ignore").read()[:4000])
-            except Exception:
-                pass
+            rec, body = fetch_rec(s, h, dd, m)
             # אסמכתא של הדיווח עצמו מופיעה בראשו (80 השורות הראשונות / תחילת ה-PDF); התאמה = הדיווח שאליו הטקסט מפנה
             rec["refs_matched"] = [a for a in refs if a in body]
             found.update(rec["refs_matched"])
