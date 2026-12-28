@@ -89,12 +89,14 @@ def fetch_rec(s, h, dd, m):
     rec = {"id": mid, "title": (m.get("title") or "")[:200], "date": (m.get("publishDate") or "")[:10],
            "form": m.get("formId"), "maya_url": f"https://maya.tase.co.il/reports/details/{mid}",
            "files": [], "refs_matched": []}
+    body = ""
     try:
-        raw = C.fetch_report_html(s, m["url"])
-        lines = CE.visible_lines(raw, limit=100000)
-        open(os.path.join(dd, f"r{mid}.txt"), "w", encoding="utf-8").write("\n".join(lines))
-        rec["files"].append(f"r{mid}.txt")
-        body = nospace("\n".join(lines[:80]))
+        if m.get("url"):           # בלי url (דיווח PDF בלבד) - רק ה-PDF
+            raw = C.fetch_report_html(s, m["url"])
+            lines = CE.visible_lines(raw, limit=100000)
+            open(os.path.join(dd, f"r{mid}.txt"), "w", encoding="utf-8").write("\n".join(lines))
+            rec["files"].append(f"r{mid}.txt")
+            body = nospace("\n".join(lines[:80]))
     except Exception:
         body = ""
     try:
@@ -138,10 +140,13 @@ def add_related(keys, title_re, max_add=6):
         metas.sort(key=dist)
         for m in metas:
             print(f"QADDLIST {key}: {m.get('id')} {(m.get('publishDate') or '')[:10]} {'+' if str(m.get('id')) in have else ' '} {(m.get('title') or '')[:110]}")
-        add = [m for m in metas if m.get("url") and str(m.get("id")) not in have and rx.search(m.get("title") or "")][:max_add]
+        add = [m for m in metas if str(m.get("id")) not in have and rx.search(m.get("title") or "")][:max_add]
         for m in add:
             rec, _ = fetch_rec(s, h, dd, m)
             rec["added"] = "supervisor"
+            if not rec["files"]:
+                print(f"QADD {key}: {rec['id']} - אין טקסט (לא HTML ולא PDF)")
+                continue
             meta["related"].append(rec)
             print(f"QADD {key}: + {rec['id']} {rec['date']} {rec['title'][:90]} ({len(rec['files'])} קבצים)")
             time.sleep(0.4)
