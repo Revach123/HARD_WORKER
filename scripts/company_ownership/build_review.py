@@ -155,6 +155,10 @@ def reshumot_liq_by_hp(path):
 
 def _name_ok(a, b):
     """שם בהודעה תואם לשם בעץ - לפחות מילה משמעותית משותפת (הגנה מפני ח"פ של שכנה בטור)"""
+    # שם שבור מניתוח ההודעה (28/12): "בשותפות לעמל הולדינגס א.ד. בע\"מ" / "עמל) ,ולנאות אפעל" - קטע מתוך הודעה אחרת,
+    # שהצמיד את ח"פ עמל (חברה ציבורית פעילה) לסיום פירוק. שם כזה אינו ראיה
+    if re.match(r"\s*(?:ב|ל|ו)?שותפות\s+ל|\s*[),]", str(a or "")) or str(a or "").count(")") > str(a or "").count("("):
+        return False
     ta = {w for w in rkey(a).split() if len(w) >= 3}
     tb = {w for w in rkey(b).split() if len(w) >= 3}
     return bool(ta & tb)
