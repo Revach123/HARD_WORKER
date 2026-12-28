@@ -19,7 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "company_ownership"))
 from maya_reports_client import FILE_DOWNLOAD_HEADERS, HEADERS, MAYA_FILES_BASE_URL, MAYA_REPORTS_URL  # noqa: E402
 
-DATA = sys.argv[1]                       # תיקיית data/bonds_list של Revach
+DATA = sys.argv[1] if len(sys.argv) > 1 else "" # תיקיית data/bonds_list של Revach
 OUT = os.path.join(HERE, "..", "..", "results", "bonds_early_redemption")
 FIRST_YEAR = 2010
 MAX_DOCS_PER_SERIES = 8
