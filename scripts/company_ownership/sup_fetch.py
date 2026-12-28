@@ -118,6 +118,16 @@ def main():
             bits = part.split(":", 4)
             list_reports(bits[1], bits[2], bits[3], bits[4] if len(bits) > 4 else "")
             continue
+        if part.startswith("url="):     # url=<name>=<https://...> - תשובה מלאה (רשמי חברות ציבוריים וכד') -> sup/url/<name>
+            _, nm, u = part.split("=", 2)
+            os.makedirs(os.path.join(OUT, "url"), exist_ok=True)
+            try:
+                r = h.get(u.replace("%2C", ","), timeout=60)
+                open(os.path.join(OUT, "url", nm), "wb").write(r.content)
+                print(f"SUP url {nm}: {r.status_code} {len(r.content)}B")
+            except Exception as e:
+                print(f"SUP url {nm}: {type(e).__name__}")
+            continue
         if part.startswith("h"):
             try:
                 fetch_html(C.new_session(), part[1:])
