@@ -65,10 +65,17 @@ def company_reports(s, cid, d):
     while a < day + timedelta(days=45):
         b = a + timedelta(days=15)
         for off in range(0, 200, 20):
-            try:
-                page, s = C.fetch_feed_page(s, CE.iso(a), CE.iso(b), off, 20, form_id=None, company_id=int(cid))
-            except Exception as e:
-                print(f"   feed {cid} {CE.iso(a)[:10]}: {type(e).__name__}"[:120])
+            page, err = None, None
+            for t in range(3):          # הפיד מחזיר לפעמים FeedBadRequest רגעי - עוד שני ניסיונות
+                try:
+                    page, s = C.fetch_feed_page(s, CE.iso(a), CE.iso(b), off, 20, form_id=None, company_id=int(cid))
+                    err = None
+                    break
+                except Exception as e:
+                    err = e
+                    time.sleep(4 * (t + 1))
+            if err is not None:
+                print(f"   feed {cid} {CE.iso(a)[:10]}: {type(err).__name__}"[:120])
                 break
             for x in page or []:
                 m = C.report_meta(x)
@@ -121,7 +128,8 @@ def add_related(keys, title_re, max_add=6):
     s = C.new_session()
     h = requests.Session()
     h.headers["User-Agent"] = "Mozilla/5.0 (compatible; revach-packs)"
-    for key in [k.strip() for k in keys.split(",") if k.strip()]:
+    for spec in [k.strip() for k in keys.split(",") if k.strip()]:
+        key, _, ids = spec.partition(":")      # "<kind>-<rid>:<id>+<id>" = מספרי דיווח מפורשים (PDF), בלי חיפוש בפיד
         dd = os.path.join(OUT, key)
         rp = os.path.join(dd, "related.json")
         if not os.path.exists(rp):
@@ -129,6 +137,15 @@ def add_related(keys, title_re, max_add=6):
             continue
         meta = json.load(open(rp, encoding="utf-8"))
         have = {str(x["id"]) for x in meta["related"]} | {str(meta["report_id"])}
+        if ids:
+            for mid in [i for i in ids.split("+") if i and i not in have]:
+                rec, _ = fetch_rec(s, h, dd, {"id": mid, "title": "(נוסף ידנית - המפקח)"})
+                rec["added"] = "supervisor"
+                if rec["files"]:
+                    meta["related"].append(rec)
+                print(f"QADD {key}: + {mid} ({len(rec['files'])} קבצים)")
+            json.dump(meta, open(rp, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+            continue
         metas, s = company_reports(s, meta["companyId"], meta["date"])
         day = datetime.fromisoformat(meta["date"][:10])
 
