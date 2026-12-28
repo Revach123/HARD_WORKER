@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from collections import Counter
 from datetime import date
 
 import requests
@@ -95,8 +96,18 @@ def pdf_text(url, cache):
 
 
 def series_of(name):
-    m = re.search(r"(?:אגח|אג\"ח|אג ח)\s*([א-ת\"']{1,4}|\d{1,3})(?![א-ת\d])", name or "")
+    m = re.search(r"(?:אגח|אג\"ח|אג ח|אג(?= ))\s*([א-ת\"']{1,4}|\d{1,3})(?![א-ת\d])", name or "")
     return re.sub(r"[\"']", "", m.group(1)) if m else None
+
+
+def is_own_document(series, title, text):
+    """המסמך שייך לסדרה: היא בכותרת, או שהיא מהסדרות המוזכרות בו הכי הרבה (ולא רק אזכור אגבי של סדרה אחרת)."""
+    pattern = r"סדר(?:ה|ות|ת)[ ()\-]*"
+    if re.search(pattern + series + r"(?![א-ת\d])", title):
+        return True
+    counts = Counter(x for x in re.findall(pattern + r"([א-ת]{1,3}|\d{1,3})(?![א-ת\d])", text)
+                     if x not in ("של", "זו", "את", "על", "או", "עם", "לא", "כל", "אשר"))
+    return counts[series] >= 3 and counts[series] >= 0.5 * max(counts.values())
 
 
 def snippet(text, m):
@@ -148,7 +159,7 @@ def check_company(company_id, bonds):
                 tried.add(url)
                 text = pdf_text(url, cache)
                 title = normalize(rep.get("title") or "")
-                if s and not re.search(rf"סדר(?:ה|ת)[ ()\-]*{s}(?![א-ת\d])", title + " " + text):
+                if s and not is_own_document(s, title, text):
                     continue
                 entry = found.setdefault(sid, {})
                 entry["matched"] = entry.get("matched", 0) + 1       # נספרים רק מסמכים של הסדרה הזו
