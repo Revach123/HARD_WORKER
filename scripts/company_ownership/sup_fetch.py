@@ -88,6 +88,28 @@ def fetch(h, rid, k, pages):
     return True
 
 
+def fetch_html(s, rid):
+    """h<rid> - דיווח HTML (למשל ת077 החזקות בעלי עניין) -> טקסט נקי, שורה לכל תא/שורה."""
+    import html as H
+    n = int(rid)
+    b = (n - 1) // 1000 * 1000 + 1
+    raw = C.fetch_report_html(s, f"rhtm/{b}-{b + 999}/H{n}.htm")
+    if isinstance(raw, bytes):
+        enc = "cp1255" if re.search(rb"charset=[\"']?(windows-1255|iso-8859-8)", raw[:3000], re.I) else "utf-8"
+        t = raw.decode(enc, "ignore")
+    else:
+        t = raw
+    t = re.sub(r"(?is)<(script|style)[^>]*>.*?</\1>", " ", t)
+    t = re.sub(r"(?i)<\s*(br|/tr|/p|/div|/td|/th)[^>]*>", "\n", t)
+    t = H.unescape(re.sub(r"<[^>]+>", " ", t))
+    lines = [re.sub(r"[ \t\xa0]+", " ", x).strip() for x in t.splitlines()]
+    lines = [x for x in lines if x]
+    dd = os.path.join(OUT, rid)
+    os.makedirs(dd, exist_ok=True)
+    open(os.path.join(dd, "h.txt"), "w", encoding="utf-8").write("\n".join(lines))
+    print(f"SUP h{rid}: {len(lines)} lines")
+
+
 def main():
     h = requests.Session()
     h.headers["User-Agent"] = "Mozilla/5.0 (compatible; revach-packs)"
@@ -95,6 +117,12 @@ def main():
         if part.startswith("list:"):
             bits = part.split(":", 4)
             list_reports(bits[1], bits[2], bits[3], bits[4] if len(bits) > 4 else "")
+            continue
+        if part.startswith("h"):
+            try:
+                fetch_html(C.new_session(), part[1:])
+            except Exception as e:
+                print(f"SUP {part}: {type(e).__name__} {e}"[:200])
             continue
         m = re.match(r"^(\d+)(?:-(\d+))?(?::([\d+]+))?$", part)
         if not m:
