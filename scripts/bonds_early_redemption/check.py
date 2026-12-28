@@ -201,6 +201,20 @@ def save(results, errors):
     open(os.path.join(OUT, "summary.md"), "w", encoding="utf-8").write("\n".join(lines) + "\n")
 
 
+def publish(count):
+    """פרסום ביניים לענף (רק ב-GitHub Actions). כשל לא עוצר את הסריקה - ננסה שוב בפעם הבאה."""
+    if not os.environ.get("GITHUB_REF_NAME"):
+        return
+    root, branch = os.path.join(HERE, "..", ".."), os.environ["GITHUB_REF_NAME"]
+    git = ["git", "-C", root, "-c", "user.name=github-actions", "-c", "user.email=github-actions@users.noreply.github.com"]
+    for cmd in (["add", "results/bonds_early_redemption"], ["commit", "-q", "-m", f"bonds early redemption: {count} series"],
+                ["pull", "-q", "--rebase", "origin", branch], ["push", "-q", "origin", f"HEAD:{branch}"]):
+        if subprocess.run(git + cmd).returncode:
+            print("publish failed at git", cmd[0])
+            return
+    print(f"published: {count} series", flush=True)
+
+
 def main():
     rows = json.load(open(os.path.join(DATA, "bonds_all.json"), encoding="utf-8"))["rows"]
     ids = json.load(open(os.path.join(DATA, "maya_company_ids.json"), encoding="utf-8"))["ids"]
@@ -218,6 +232,7 @@ def main():
     if limit:
         todo = todo[:limit]
     errors = {}
+    published = len(results)
     for n, (company_id, bonds) in enumerate(todo, 1):
         if time.time() > DEADLINE:
             print("time budget reached")
@@ -240,6 +255,9 @@ def main():
                                               "issuer": b["issuer_name"], **v}
             print("  ", b["security_name"], v.get("company"), v.get("tase"), v.get("matched"))
         save(results, errors)
+        if len(results) - published >= 10:
+            publish(len(results))
+            published = len(results)
     save(results, errors)
 
 
