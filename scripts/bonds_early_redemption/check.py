@@ -40,7 +40,9 @@ def call(method, url, **kw):
             continue
         if r.status_code == 200:
             return r
-        print("  HTTP", r.status_code, url)
+        print("  HTTP", r.status_code, url, r.text[:300].replace("\n", " "))
+        if r.status_code == 400:
+            break
         if r.status_code == 403 and attempt == 2:
             raise Blocked(url)
         time.sleep(10 * (attempt + 1))
@@ -50,7 +52,7 @@ def call(method, url, **kw):
 def year_reports(company_id, year):
     out = []
     for page in range(1, 34):
-        body = {"pageNumber": page, "fromDate": f"{year}-01-01T00:00:00.000Z", "toDate": f"{year}-12-31T23:59:59.000Z",
+        body = {"pageNumber": page, "fromDate": f"{year}-01-01T00:00:00.000Z", "toDate": min(f"{year}-12-31", date.today().isoformat()) + "T00:00:00.000Z",
                 "isPriority": False, "isTradeHalt": False, "by": "company", "companyId": int(company_id),
                 "limit": 30, "offset": (page - 1) * 30}
         r = call("POST", MAYA_REPORTS_URL, headers=HEADERS, json=body)
