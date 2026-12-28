@@ -1,0 +1,44 @@
+name: bonds-early-redemption
+
+# בדיקת סעיף פדיון מוקדם באג"ח סחירות (בלי AI). config.json: max_companies - כמה חברות בריצה (0 = הכול).
+on:
+  push:
+    branches: [claude/bonds-early-redemption]
+    paths: [scripts/bonds_early_redemption/**, .github/workflows/bonds-early-redemption.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bonds-early-redemption
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with:
+          repository: Revach123/Revach
+          token: ${{ secrets.REVACH_TOKEN }}
+          sparse-checkout: data/bonds_list
+          path: rv
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12"}
+      - run: pip install -q requests && sudo apt-get update -q >/dev/null && sudo apt-get install -y -q poppler-utils >/dev/null
+      - run: python scripts/bonds_early_redemption/check.py rv/data/bonds_list
+        env:
+          PYTHONUNBUFFERED: "1"
+      - if: always()
+        run: |
+          [ -d results/bonds_early_redemption ] || exit 0
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add results/bonds_early_redemption
+          git diff --cached --quiet && exit 0
+          git commit -q -m "bonds early redemption: results"
+          git pull -q --rebase origin "$GITHUB_REF_NAME"
+          git push -q origin "HEAD:$GITHUB_REF_NAME"
