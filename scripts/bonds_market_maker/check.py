@@ -16,6 +16,11 @@ count = {"yes": sum(r["is_market_maker"] in (1, True, "1", "true") for r in foun
 count["unknown"] = len(bonds) - count["yes"] - count["no"]
 result = {"total": len(bonds), "count": count, "last_seen_from": seen[0] if seen else None,
           "last_seen_to": seen[-1] if seen else None}
+info = {str(b["security_id"]): b for b in json.load(open(os.path.join(data, "bonds_all.json"), encoding="utf-8"))["rows"]}
+result["with_market_maker"] = sorted(
+    ({"security_id": r["security_id"], "name": info[str(r["security_id"])]["security_name"],
+      "issuer": info[str(r["security_id"])]["issuer_name"]} for r in found if r["is_market_maker"] in (1, True, "1", "true")),
+    key=lambda x: x["name"])
 os.makedirs(OUT, exist_ok=True)
 json.dump(result, open(os.path.join(OUT, "results.json"), "w", encoding="utf-8"), indent=1)
 print(result)
