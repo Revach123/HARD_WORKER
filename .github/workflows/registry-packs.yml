@@ -11,6 +11,10 @@ on:
         description: "סבב 2: חיפוש לפי suggested_queries של תשובות no_match / uncertain"
         type: boolean
         default: false
+      round:
+        description: "מספר הסבב (עם round2): 2, 3, ... - בסבב 3 ואילך רק שאילתות שעוד לא חופשו"
+        required: false
+        default: "2"
 concurrency:
   group: registry-packs
   cancel-in-progress: false
@@ -48,11 +52,12 @@ jobs:
         env:
           N: ${{ inputs.n }}
           ROUND2: ${{ inputs.round2 && 'ar/reg-answers' || '' }}
+          ROUND: ${{ inputs.round }}
         run: python3 scripts/company_ownership/registry_question_packs.py | tee build.log
       - name: Push
         run: |
           cd wp
           git add --sparse reg
           git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
-          git commit -q -m "reg packs ($(grep -c '^REG2\?PACK' ../build.log) built)" || { echo nothing; exit 0; }
+          git commit -q -m "reg packs ($(grep -c '^REG[0-9]*PACK' ../build.log) built)" || { echo nothing; exit 0; }
           for i in 1 2 3 4; do git push -q origin HEAD:work-packs && exit 0; git pull -q --rebase origin work-packs; done; exit 1
