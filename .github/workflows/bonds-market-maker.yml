@@ -1,0 +1,44 @@
+name: bonds-market-maker
+
+# לכמה מאג"ח הקונצרני יש עושה שוק (בלי AI).
+on:
+  push:
+    branches: [claude/bonds-early-redemption]
+    paths: [scripts/bonds_market_maker/**, .github/workflows/bonds-market-maker.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bonds-market-maker
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with:
+          repository: Revach123/Revach
+          token: ${{ secrets.REVACH_TOKEN }}
+          sparse-checkout: data/bonds_list
+          path: rv
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12"}
+      - run: pip install -q requests
+      - run: python scripts/bonds_market_maker/check.py rv/data/bonds_list
+        env:
+          PYTHONUNBUFFERED: "1"
+      - if: always()
+        run: |
+          [ -d results/bonds_market_maker ] || exit 0
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add results/bonds_market_maker
+          git diff --cached --quiet && exit 0
+          git commit -q -m "bonds market maker: results"
+          git pull -q --rebase origin "$GITHUB_REF_NAME"
+          git push -q origin "HEAD:$GITHUB_REF_NAME"
