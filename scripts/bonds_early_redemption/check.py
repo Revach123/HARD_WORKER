@@ -125,7 +125,11 @@ def classify(text):
             r"החברה (?:תהיה |תהא )?(?:רשאית|זכאית).{0,80}$", before)
         negated = re.search(r"(?:לא תהיה|לא תהא|אינה|לא תוכל|לא יהיה).{0,80}$", before)
         if negated and re.search(r"החברה|רשאית|זכאית", before + after[:40]):
-            neg.append(m)
+            # "לא לפני 60 יום", "לא בסכום נמוך מ..." - מגבלה על הזכות, לא שלילה שלה (אלא אם נאמר "בכל מקרה" / "ביוזמתה")
+            absolute = "בכל מקרה" in before or re.search(r"^.{0,80}ביוזמתה", after)
+            limited = re.search(r"^.{0,140}(?:לפני|אלא|פחות|נמוך|סכום|שיעור|חלקי)", after) or "נמחק" in before
+            if absolute or not limited:
+                neg.append(m)
         elif by_company:
             pos.append(m)
     company = "unclear" if pos and neg else "yes" if pos else "no" if neg else "not_found"
