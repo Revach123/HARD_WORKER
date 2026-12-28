@@ -5,6 +5,7 @@ on:
     inputs:
       decisions: {description: "JSON list of decisions", required: false, default: "[]"}
       lookup: {description: "registry numbers to print", required: false, default: ""}
+      dump: {description: "print all decisions (read only)", required: false, default: ""}
       full: {description: "print full registry rows", required: false, default: ""}
 permissions:
   contents: read
@@ -23,4 +24,5 @@ jobs:
           DECISIONS: ${{ inputs.decisions }}
           LOOKUP: ${{ inputs.lookup }}
           FULL: ${{ inputs.full }}
+          DUMP: ${{ inputs.dump }}
         run: python3 scripts/company_ownership/review_decide.py
