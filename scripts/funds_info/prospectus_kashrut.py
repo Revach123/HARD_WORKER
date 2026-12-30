@@ -43,6 +43,7 @@ MARK = re.compile(r"^(?:\(?\s?\d{1,2}(?:\.\d{1,2}){0,4}\s?[).]\s|\(\s?\d{1,2}\s?
 PAGE = re.compile(r"^(?:-?\s?\d{1,3}\s?-?|[_\s]+|עמוד \d+.*)$")
 HEAD = rx(r"^קבלת אישור(?:י|ים)?(?: כשרות| הלכתי| הלכתיים)[^.]{0,20}$")       # כותרת הפרק ההלכתי
 MORE = rx(r"האישור|בתוקף|כמו כן|תעודה")
+TAIL = rx(r"בגין הפיקוח|לא תשולם תמורה|תמורה מנכסי הקרן")
 RUNNING = re.compile(r"(?:בורסה|קרן).{0,4}\d{7}\s?\)?:?$")       # כותרת עליונה שחוזרת בכל עמוד: "שם הקרן (מס' בורסה: N)"
 
 
@@ -84,15 +85,24 @@ def passages(t):
         if spans and a <= spans[-1][1]:
             a = spans[-1][1] + 1
         spans.append([a, b])
-    out = []
+    # סעיפי המשנה של אותו פרק ("מובהר בזה, כי: (1)... (2)... (3)...") - ציטוט אחד רצוף
+    full = []
     for a, b in spans:
+        while b + 1 < len(L) and TAIL.search(L[b + 1]):
+            b += 1
+        if full and a - full[-1][1] <= 5 and not any(re.match(r"^(?:ה?קרן|הקרן) .{0,40}כשר", L[x]) for x in (a, full[-1][0])):
+            full[-1][1] = max(b, full[-1][1])
+        else:
+            full.append([a, b])
+    out = []
+    for a, b in full:
         part = L[a:b + 1]
         if any("טלפון" in l or "פקס" in l or "הסכם קרן שנערך" in l for l in part):     # עמוד השער: רק השורות שבהן האזכור
             part = [l for l in part if KEY.search(l)]
         s = re.sub(r"\s+", " ", " ".join(part)).strip()
         if len(norm(s)) > 8 and s not in out and "שריעה" not in s:
             out.append(s)
-    return out
+    return [s for i, s in enumerate(out) if not any(i != j and norm(s) in norm(o) for j, o in enumerate(out))]
 
 
 def bodies_of(s):
