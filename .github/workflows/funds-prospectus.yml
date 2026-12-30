@@ -1,0 +1,57 @@
+name: funds-prospectus (תשקיפי קרנות - טקסט וגופי כשרות)
+# מוריד ממאיה את התשקיפים / הדוחות השנתיים של כל קרנות הנאמנות והסל, שומר טקסט בלבד,
+# ובונה data/funds_info/prospectus/kashrut.csv - הנוסח המדויק של כל אזכור גוף כשרות.
+on:
+  schedule:
+    - cron: "41 22 * * 6"       # שבועי - רק דוחות חדשים (השאר כבר ב-index.json)
+  workflow_dispatch:
+    inputs:
+      history:
+        description: "גם תשקיפי ההקמה של הקרנות הכשרות מ-2015 (ארוך, פעם אחת)"
+        type: boolean
+        default: false
+  push:                         # הרצה מענף פיתוח: שינוי הקובץ _run.txt (history = כולל היסטוריה)
+    branches: ["claude/**"]
+    paths: ["data/funds_info/prospectus/_run.txt"]
+permissions:
+  contents: write
+concurrency:
+  group: funds-prospectus
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: |
+          pip install -q requests pypdfium2 pypdf
+          sudo apt-get install -y -q poppler-utils >/dev/null
+      - name: Fetch
+        run: python -u scripts/funds_info/prospectus_fetch.py ק141 ק131 ק121 ק125 --minutes 200
+      - name: Build
+        if: "!cancelled()"
+        run: "[ ! -e scripts/funds_info/prospectus_kashrut.py ] || python -u scripts/funds_info/prospectus_kashrut.py"
+      - name: History of kosher funds
+        if: "!cancelled()"
+        run: |
+          if [ "${{ inputs.history }}" = "true" ] || { [ "${{ github.event_name }}" = "push" ] && grep -q history data/funds_info/prospectus/_run.txt; }; then
+            python -u scripts/funds_info/prospectus_fetch.py ק131 --ids kosher --from 2015-01-01 --minutes 120
+            [ ! -e scripts/funds_info/prospectus_kashrut.py ] || python -u scripts/funds_info/prospectus_kashrut.py
+          fi
+      - name: Commit
+        if: always()
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A data/funds_info/prospectus
+          git diff --staged --quiet && { echo "אין שינויים"; exit 0; }
+          git commit -q -m "funds prospectus: texts and kashrut [skip ci]"
+          for i in 1 2 3 4 5; do
+            git pull --rebase -q origin "$GITHUB_REF_NAME" && git push -q origin "HEAD:$GITHUB_REF_NAME" && exit 0
+            sleep 5
+          done
+          exit 1
