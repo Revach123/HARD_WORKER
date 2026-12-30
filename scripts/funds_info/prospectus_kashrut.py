@@ -19,20 +19,30 @@ sys.path.insert(0, HERE)
 import prospectus_fetch as pf   # noqa: E402
 
 G = '["״”“]'
+
+
+def rx(p):
+    """ביטוי שסובל רווחים מיותרים בתוך מילה - יש קבצים שבהם האותיות מפוזרות ("המכו ן לכלכל ה")."""
+    return re.compile(re.sub(r"(?<=[א-ת]) (?=[א-ת(])", r"\\s*", re.sub(r"(?<=[א-ת])(?=[א-ת])", " ?", p)))
+
+
 BODIES = [
-    ("העדה החרדית", re.compile(rf"בד{G}[צץ]|העדה החרדית|ועד הפיקוח ההלכתי")),
-    ("גלאט הון", re.compile(r"ואזנר|קרליץ|גלאט|ועד ההלכה (?:להשקעות|של)")),
-    ("הרב דביר", re.compile(rf"דביר|מכון ל?כלכלה|כלכלה (?:על[- ]*פי|ע{G}פ) ה?הלכה|י?יעוץ הלכתי,? כספים")),
-    ("ועד הרבנים לחיסכון ופנסיה כהלכה", re.compile(r"ועד הרבנים|חיסכון ופנסיה|(?:פנסיה|תשואה) כהלכה")),
+    ("העדה החרדית", rx(rf"בד{G} ?(?:צ|ץ)|העדה החרדית|ועד הפיקוח")),
+    ("גלאט הון", rx(r"ואזנר|קרליץ|גלאט|ועד ההלכה")),
+    ("הרב דביר", rx(rf"דביר|מכון ל?כלכלה|כלכלה (?:על[- ]*פי|ע{G}פ) ה?הלכה|י?יעוץ הלכתי,? כספים")),
+    ("ועד הרבנים לחיסכון ופנסיה כהלכה", rx(r"ועד הרבנים|חיסכון ופנסיה|(?:פנסיה|תשואה) כהלכה")),
 ]
 NAMES = [b for b, _ in BODIES]
 GENERAL = "אזכור כשרות בלי שם גוף"
-# "כשרה" בתקנות = קרן שמותר להחזיק (לא כשרות הלכתית); "הכשרה", "הוכשר" - לא
-KEY = re.compile(r"הלכתי|הלכתית|קרן כשרה|כשר(?:ה|ות)? (?:מבחינה|למהדרין)|(?:על[- ]*פי|לפי|בדרישות) ה?הלכה|איסורי? (?:שבת|ריבית|תורה)|חילול שב|תעודת כשרות|פיקוח הלכ|"
-                 rf"ועד הרבנים|קרליץ|ואזנר|העדה החרדית|בד{G}[צץ]|הרב (?:אריה )?דביר|גלאט|כהלכה|אישור כשרות|גורם רבני|סמכות רבנית")
-NOT_KEY = re.compile(r"כמשמעותה? בתקנ|כהגדרתה? בתקנ|קרן כשרה או|בקרן כשרה|אחזקה כשרה|השריעה|שריעה|איסלאמ|הלכתי מוסלמי")
+# "קרן כשרה" בתקנות = קרן שמותר להחזיק, ולא כשרות הלכתית; לכן רק "הקרן הינה קרן כשרה" / "אישור כשרות" וכד'
+KEY = rx(r"הלכתי|(?:הקרן|הקרן ?(?:היא|הינה|הנה)) קרן כשרה|כשר(?:ה|ות)? (?:מבחינה|למהדרין)|(?:על[- ]*פי|לפי|בדרישות) ה?הלכה|"
+         rf"איסורי? (?:שבת|ריבית|תורה)|חילול שב|(?:תעודת|אישור|אישורי|תעודות) כשרות|לכשרות|ועד הרבנים|קרליץ|ואזנר|העדה החרדית|בד{G} ?(?:צ|ץ)|"
+         r"הרב (?:אריה )?דביר|גלאט|גורם רבני|סמכות רבנית")
+NOT_KEY = re.compile(r"כמשמעותה? בתקנ|כהגדרתה? בתקנ|שריעה")
 MARK = re.compile(r"^(?:\(?\s?\d{1,2}(?:\.\d{1,2}){0,4}\s?[).]\s|\(\s?\d{1,2}\s?\)|\.\s?\d{1,2}\s|\d{1,2}\s\.\s|\(?[א-ת]\)\s|\([א-ת]\)|[א-ת]\.\s|[•·*-]\s|\d{1,2}\s(?=[א-ת]))")
 PAGE = re.compile(r"^(?:-?\s?\d{1,3}\s?-?|[_\s]+|עמוד \d+.*)$")
+HEAD = rx(r"^קבלת אישור(?:י|ים)?(?: כשרות| הלכתי| הלכתיים)[^.]{0,20}$")       # כותרת הפרק ההלכתי
+MORE = rx(r"האישור|בתוקף|כמו כן|תעודה")
 RUNNING = re.compile(r"(?:בורסה|קרן).{0,4}\d{7}\s?\)?:?$")       # כותרת עליונה שחוזרת בכל עמוד: "שם הקרן (מס' בורסה: N)"
 
 
@@ -61,14 +71,14 @@ def passages(t):
             spans.append([i, b])
             continue
         a = i
-        while a > 0 and i - a < 14 and not MARK.match(L[a]) and not heading(L[a - 1]) and not (
+        while a > 0 and i - a < 14 and not MARK.match(L[a]) and not HEAD.match(L[a]) and not heading(L[a - 1]) and not (
                 L[a - 1].endswith(".") and len(L[a - 1]) < 75):
             a -= 1
         if a > 0 and heading(L[a - 1]) and KEY.search(L[a - 1]):
             a -= 1
         b = i
         while b + 1 < len(L) and b - i < 22 and not MARK.match(L[b + 1]) and not heading(L[b + 1]):
-            if L[b].endswith((".", ";")) and len(L[b]) < 75 and not KEY.search(L[b + 1]):
+            if L[b].endswith((".", ";")) and len(L[b]) < 75 and not KEY.search(L[b + 1]) and not MORE.search(L[b + 1]):
                 break
             b += 1
         if spans and a <= spans[-1][1]:
@@ -76,14 +86,38 @@ def passages(t):
         spans.append([a, b])
     out = []
     for a, b in spans:
-        s = re.sub(r"\s+", " ", " ".join(L[a:b + 1])).strip()
-        if s and s not in out:
+        part = L[a:b + 1]
+        if any("טלפון" in l or "פקס" in l or "הסכם קרן שנערך" in l for l in part):     # עמוד השער: רק השורות שבהן האזכור
+            part = [l for l in part if KEY.search(l)]
+        s = re.sub(r"\s+", " ", " ".join(part)).strip()
+        if len(norm(s)) > 8 and s not in out and "שריעה" not in s:
             out.append(s)
     return out
 
 
 def bodies_of(s):
     return [n for n, r in BODIES if r.search(s)]
+
+
+VOCAB = Counter()
+
+
+def unsplit(s):
+    """מאחה מילים שנשברו ברווח מיותר, לפי המילים שבשאר הציטוטים. שום אות אינה משתנה."""
+    w = s.split(" ")
+    i = 0
+    while i < len(w) - 1:
+        done = False
+        for n in (4, 3, 2):
+            part = w[i:i + n]
+            if len(part) == n and all(re.fullmatch(r'[("]*[א-ת"]+[-).,:;"]*', x) for x in part):
+                j, bare = "".join(part), [re.sub(r"[^א-ת]", "", x) for x in part]
+                if VOCAB[re.sub(r"[^א-ת]", "", j)] > 8 * max(1, min(VOCAB[x] for x in bare)) and not re.search(r"[).,:;]", "".join(part[:-1])):
+                    w[i:i + n] = [j]
+                    done = True
+                    break
+        i += 0 if done and i < len(w) - 1 and len(w[i]) < 3 else 1
+    return " ".join(w)
 
 
 def norm(s):
@@ -180,51 +214,77 @@ def main():
             if not fs and lab not in mgen[m]:
                 mgen[m].append(lab)
 
+    plan, cache = {}, {}
+    for fid in funds:
+        docs = by.get(fid, {})
+        cur = docs.get("ק121", [])[-1:]
+        cur += [x for x in docs.get("ק125", []) if not cur or x[1]["pub"] > cur[0][1]["pub"]]
+        est = docs.get("ק131", [])[-2:]
+        if not docs.get("ק121"):            # קרן חדשה - תשקיף ההקמה הוא המסמך העדכני
+            cur, est = est + cur, []
+        plan[fid] = cur, est
+        for rid, r in cur + est:
+            if rid not in cache:
+                cache[rid] = passages(text(rid, r))
+    for ps in cache.values():
+        for s in ps:
+            VOCAB.update(re.sub(r"[^א-ת]", "", x) for x in s.split(" "))
+
     rows, hits, cnt = [], {}, Counter()
     for fid, f in funds.items():
-        cols, seen, src, docs = defaultdict(list), [], [], by.get(fid, {})
-        use = []
-        if docs.get("ק121"):
-            use.append(docs["ק121"][-1])
-        use += [x for x in docs.get("ק125", []) if not use or x[1]["pub"] > use[0][1]["pub"]]
-        use += docs.get("ק131", [])[-2:]
-        for rid, r in use:
+        cols, seen, src, note = defaultdict(list), [], [], []
+        cur, est = plan[fid]
+        now, old = set(), set()
+        for (rid, r), box in [(x, now) for x in cur] + [(x, old) for x in est]:
             src.append(f"{LABEL[r['form']]} {he(r['pub'])}: https://maya.tase.co.il/he/reports/{rid}")
-            for s in passages(text(rid, r)):
+            ps = cache[rid]
+            allb = {n for s in ps for n in bodies_of(s)}
+            box |= allb
+            if "העדה החרדית" in allb and not any(rx(rf"בד{G} ?(?:צ|ץ)|החרדית|הפיקוח ההלכתי").search(s) for s in ps):
+                note.append(f"ב{LABEL[r['form']]} כתוב רק \"ועד הפיקוח\", בלי שם מלא")
+            for s in ps:
                 k = norm(s)
                 if any(k in x for x in seen):
                     continue
                 seen.append(k)
                 for n in bodies_of(s) or [GENERAL]:
-                    cols[n].append(f"[{LABEL[r['form']]} {he(r['pub'])}] {s}")
-        own = [n for n in NAMES if cols[n]]
+                    cols[n].append(f"[{LABEL[r['form']]} {he(r['pub'])}] {unsplit(s)}")
         listed = []
         for names, lab in mq.get(fid, []):
             for n in names:
                 listed.append(n)
                 if lab not in cols[n]:
                     cols[n].append(lab)
-        all_b = [n for n in NAMES if cols[n]]
-        status = "" if use else "לא נמצא תשקיף"
-        if all_b or cols[GENERAL] or f["kosher"]:
+        all_b = [n for n in NAMES if n in now or n in listed]
+        past = [n for n in NAMES if n in old and n not in all_b]
+        if past:
+            note.append("רק בתשקיף ההקמה, לא במסמך העדכני: " + ", ".join(past))
+        if not cur and not est:
+            note.insert(0, "לא נמצא תשקיף")
+        elif any(x.get("note") == "פגום" for _, r in cur for x in r["files"]):
+            note.append("הטקסט במסמך פגום חלקית")
+        if f["kosher"] and not all_b and cur:
+            note.append("מסומנת כשרה במאיה, ואין שם גוף במסמכים שנמצאו")
+        if all_b or past or cols[GENERAL] or f["kosher"]:
             hits[fid] = all_b
         for n in all_b:
             cnt[n] += 1
         rows.append([fid, f["name"], f["mgr"], f["type"], "כן" if f["kosher"] else "", " + ".join(all_b),
-                     " + ".join(own), " + ".join(n for n in NAMES if n in listed)]
+                     " + ".join(n for n in NAMES if n in now), " + ".join(n for n in NAMES if n in listed)]
                     + ["\n\n".join(cols[n]) for n in NAMES] + ["\n\n".join(cols[GENERAL])]
-                    + ["\n\n".join(mgen.get(f["mgr"], [])) if (all_b or cols[GENERAL] or f["kosher"]) else "", status, "\n".join(src)])
+                    + ["\n\n".join(mgen.get(f["mgr"], [])) if (all_b or cols[GENERAL] or f["kosher"]) else "",
+                       "; ".join(dict.fromkeys(note)), "\n".join(src)])
     rows.sort(key=lambda r: (r[2], not r[5], r[1]))
     with open(os.path.join(pf.OUT, "kashrut.csv"), "w", encoding="utf-8-sig", newline="") as fh:
         w = csv.writer(fh)
-        w.writerow(["מספר קרן", "שם קרן", "מנהל קרן", "סוג", 'מסומנת "קרן כשרה" במאיה', "גופי כשרות", "לפי תשקיף הקרן",
+        w.writerow(["מספר קרן", "שם קרן", "מנהל קרן", "סוג", 'מסומנת "קרן כשרה" במאיה', "גופי כשרות", "לפי המסמך העדכני של הקרן",
                     "לפי רשימת תשקיף המנהל"] + NAMES + [GENERAL, "נוסח כללי בתשקיף המנהל (לא משויך לקרן)", "הערה", "מקורות"])
         w.writerows(rows)
     json.dump(dict(sorted(hits.items())), open(os.path.join(pf.OUT, "kashrut_hits.json"), "w", encoding="utf-8"),
               ensure_ascii=False, indent=0)
     print(f"{len(rows)} קרנות; עם גוף כשרות: {sum(1 for r in rows if r[5])}; " + ", ".join(f"{n}: {c}" for n, c in cnt.items())
           + f"; אזכור בלי שם: {sum(1 for r in rows if not r[5] and r[12])}; כשרות במאיה בלי גוף: {sum(1 for r in rows if r[4] and not r[5])}"
-          + f"; בלי מסמך: {sum(1 for r in rows if r[14])}")
+          + f"; בלי מסמך: {sum(1 for r in rows if "לא נמצא" in r[14])}")
 
 
 if __name__ == "__main__":
