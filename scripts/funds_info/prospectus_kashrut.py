@@ -184,12 +184,29 @@ def manager_section(t, known):
         # הנוסח: בלי שורות הטבלה
         txt = [l for l in (pre or [L[i - 1]] if i and (pre or re.search(r"הלכתי|כשרות|השירות", L[i - 1])) else []) + block
                if not re.search(r"^\d{7}\s|\s\d{7}$|\s\d{1,3}\.$|^מספר קרן|^מס'$|^בורסה שם", l)][:14]
+        if not funds:                                # שירות "לקרנות שונות" - הסעיף כולו, מהכותרת ועד הסעיף הבא
+            sec = re.compile(r"^(?:\d{1,2}(?:\.\d{1,2})+\.?|[*▪•])\s")
+            x = next((j for j in range(i, max(i - 9, -1), -1) if sec.match(L[j])), None)
+            if x is not None:
+                y = x
+                while y + 1 < len(L) and y - x < 30 and not sec.match(L[y + 1]):
+                    y += 1
+                txt = L[x:y + 1]
         out.append((names, re.sub(r"\s+", " ", " ".join(txt)).strip(), set(funds)))
     return out
 
 
 def he(d):
     return f"{d[8:10]}/{d[5:7]}/{d[:4]}"
+
+
+def pdf(r, prefer=None):
+    """קישור ישיר ל-PDF. בתשקיף הקמה יש שני קבצים (הסכם קרן ותשקיף) - prefer בוחר את התשקיף."""
+    fs = r["files"]
+    if not fs:
+        return ""
+    k = next((k for k in range(len(fs)) if prefer and prefer(k)), 0)
+    return "https://mayafiles.tase.co.il/" + fs[k]["url"]
 
 
 LABEL = {"ק121": "דוח שנתי", "ק131": "תשקיף הקמה", "ק125": "שינוי הסכם קרן", "ק141": "תשקיף מנהל הקרן"}
@@ -240,6 +257,14 @@ def main():
         for s in ps:
             VOCAB.update(re.sub(r"[^א-ת]", "", x) for x in s.split(" "))
 
+    def links(fid, cur, est):
+        def new_pros(rid):                   # הקובץ שכותרתו "תשקיף קרן חדשה", ולא הסכם הקרן
+            return lambda k: "תאריך התשקיף" in pf.read_text(rid, k)
+        ann = by.get(fid, {}).get("ק121", [])[-1:]
+        fnd = by.get(fid, {}).get("ק131", [])[-1:]
+        m = mgr.get(funds[fid]["mgr"], [])[-1:]
+        return (pdf(ann[0][1]) if ann else "", pdf(fnd[0][1], new_pros(fnd[0][0])) if fnd else "", pdf(m[0][1]) if m else "")
+
     rows, hits, cnt = [], {}, Counter()
     for fid, f in funds.items():
         cols, seen, src, note = defaultdict(list), [], [], []
@@ -283,12 +308,12 @@ def main():
                      " + ".join(n for n in NAMES if n in now), " + ".join(n for n in NAMES if n in listed)]
                     + ["\n\n".join(cols[n]) for n in NAMES] + ["\n\n".join(cols[GENERAL])]
                     + ["\n\n".join(mgen.get(f["mgr"], [])) if (all_b or cols[GENERAL] or f["kosher"]) else "",
-                       "; ".join(dict.fromkeys(note)), "\n".join(src)])
+                       "; ".join(dict.fromkeys(note)), *links(fid, cur, est), "\n".join(src)])
     rows.sort(key=lambda r: (r[2], not r[5], r[1]))
     with open(os.path.join(pf.OUT, "kashrut.csv"), "w", encoding="utf-8-sig", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(["מספר קרן", "שם קרן", "מנהל קרן", "סוג", 'מסומנת "קרן כשרה" במאיה', "גופי כשרות", "לפי המסמך העדכני של הקרן",
-                    "לפי רשימת תשקיף המנהל"] + NAMES + [GENERAL, "נוסח כללי בתשקיף המנהל (לא משויך לקרן)", "הערה", "מקורות"])
+                    "לפי רשימת תשקיף המנהל"] + NAMES + [GENERAL, "נוסח כללי בתשקיף המנהל (לא משויך לקרן)", "הערה", "קישור: דוח שנתי של הקרן", "קישור: תשקיף ההקמה של הקרן", "קישור: התשקיף המלא של מנהל הקרן", "מקורות"])
         w.writerows(rows)
     json.dump(dict(sorted(hits.items())), open(os.path.join(pf.OUT, "kashrut_hits.json"), "w", encoding="utf-8"),
               ensure_ascii=False, indent=0)
