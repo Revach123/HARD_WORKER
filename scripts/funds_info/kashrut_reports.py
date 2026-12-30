@@ -9,6 +9,7 @@ kashrut_reports.py - כל הדיווחים של קרנות מסוימות במא
 """
 import argparse, html, json, os, re, sys, time
 from collections import Counter
+from datetime import date
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -30,17 +31,25 @@ def patient(method, url, what, **kw):
             time.sleep(45)
 
 
-def fund_reports(fid):
-    out, off = [], 0
-    while True:
-        r = patient("POST", f"{pf.cl.BASE}/api/v1/reports/mutual-funds", f"דיווחי {fid} {off}",
-                    headers=dict(pf.cl.HEADERS, referer=f"{pf.cl.BASE}/he/funds/mutual-funds/{fid}/reports"),
-                    data=json.dumps({"limit": 20, "offset": off, "fundId": int(fid)}))
-        d = r.json() or []
-        out += d
-        off += len(d)
-        if not d or off >= int(r.headers.get("x-total-count") or 0) or off > 1500:
-            return out
+def fund_reports(fid, frm="", form="", kinds=("mutual-funds", "etfs")):
+    """בלי תאריך מאיה מחזירה רק שנה אחרונה. דיווחי קרן סל מפוצלים בין שתי הרשימות."""
+    out = {}
+    for kind in kinds:
+        off = 0
+        while True:
+            body = {"limit": 20, "offset": off, "fundId": int(fid)}
+            if frm:
+                body.update(fromDate=f"{frm}T00:00:00.000Z", toDate=f"{date.today()}T00:00:00.000Z")
+            if form:
+                body["formId"] = form
+            r = patient("POST", f"{pf.cl.BASE}/api/v1/reports/{kind}", f"דיווחי {fid} {kind} {form} {off}",
+                        headers=dict(pf.cl.HEADERS, referer=f"{pf.cl.BASE}/he/funds/mutual-funds/{fid}/reports"), data=json.dumps(body))
+            d = r.json() or []
+            out.update({x["id"]: x for x in d})
+            off += len(d)
+            if not d or off >= int(r.headers.get("x-total-count") or 0) or off > 1500:
+                break
+    return sorted(out.values(), key=lambda x: x.get("publishDate") or "", reverse=True)
 
 
 def page_text(rep):
@@ -58,6 +67,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--ids", required=True)
     ap.add_argument("--from", dest="frm", default="2020-01-01")
+    ap.add_argument("--forms", default="", help="ק123,ק062 - רק הטפסים האלה (מהיר בהרבה, ומאפשר לחזור שנים אחורה)")
     ap.add_argument("--minutes", type=float, default=60)
     a = ap.parse_args()
     t0 = time.time()
@@ -73,9 +83,9 @@ def main():
         if time.time() - t0 > a.minutes * 60:
             print("נגמר הזמן")
             break
-        reps = fund_reports(fid)
-        db["funds"][fid] = [str(r["id"]) for r in reps]
-        print(f"\n### {fid}: {len(reps)} דיווחים, {reps[-1]['publishDate'][:10] if reps else ''} - {reps[0]['publishDate'][:10] if reps else ''}", flush=True)
+        reps = [x for form in a.forms.split(",") for x in fund_reports(fid, a.frm, form)]
+        db["funds"][fid] = sorted(set(db["funds"].get(fid, [])) | {str(r["id"]) for r in reps}, key=int, reverse=True)
+        print(f"\n### {fid}: {len(reps)} דיווחים {Counter(r.get('formId') for r in reps)}, {reps[-1]['publishDate'][:10] if reps else ''} - {reps[0]['publishDate'][:10] if reps else ''}", flush=True)
         for rep in reps:
             rid, pub, title = str(rep["id"]), (rep.get("publishDate") or "")[:10], rep.get("title") or ""
             forms[(rep.get("formId"), title[:45])] += 1
@@ -103,7 +113,7 @@ def main():
                         rec["files"].append({"url": x["url"], "name": x.get("fileName") or "", "chars": len(t), **({"note": note} if note else {})})
                         texts.append(t)
                 u = " ".join(" ".join(texts).split())
-                m = KOSHER.search(u)
+                m = next(iter(re.finditer("ואזנר|קרליץ|גלאט", u)), None) or KOSHER.search(u)
                 rec["kosher"] = bool(m)
                 if m and rec["form"] not in ("ק121", "ק131", "ק141"):
                     print(f"  * {rid} {pub} {rec['form']} {title[:80]} | ...{u[max(0, m.start() - 150):m.end() + 350]}", flush=True)
