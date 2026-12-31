@@ -40,6 +40,14 @@ def main():
     a = ap.parse_args()
     old, new = items(a.old), items(a.new)
     fresh = [k for k in new if k not in old]
+    # פריט שכבר הוכרע (אושר / נענה - רשום ב-applied.json ליד pending.json) לא נשלח שוב, גם אם חזר לרשימה (31/12: תפרון,
+    # שאושר ב-28/12, הופיע שוב במייל כ"ממתין לאישור")
+    try:
+        ap_ = json.load(open(os.path.join(os.path.dirname(a.new), "applied.json"), encoding="utf-8"))
+        decided = set(ap_.get("gated") or {}) | set(ap_.get("answers") or {}) | set(ap_.get("registry") or {})
+    except (OSError, ValueError):
+        decided = set()
+    fresh = [k for k in fresh if k not in decided]
     if not fresh:
         print("NOTIFY: אין פריטים חדשים - בלי מייל")
         return 0
