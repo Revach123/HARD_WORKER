@@ -1,7 +1,8 @@
 # Scheduled Revach jobs - run here (public repo = free Actions minutes) against a checkout of the private Revach repo.
 # This file is only a wrapper: which job runs at each time and what it does live in Revach (scripts/hw/).
 # Output is hidden (public logs); results are pushed back to Revach.
-# Secrets in THIS repo: REVACH_TOKEN, TASE_APIKEY, CF_D1_TOKEN, CF_ACCOUNT_ID, MATCH_KEY, SEC_USER_AGENT, OPENFIGI_API_KEY.
+# Secrets in THIS repo: REVACH_TOKEN, TASE_APIKEY, CF_D1_TOKEN, CF_ACCOUNT_ID, MATCH_KEY, SEC_USER_AGENT, OPENFIGI_API_KEY,
+# ALERT_EMAIL, MAIL_SCRIPT_SECRET (owner e-mails, job kosher-policy-alert).
 name: Revach - scheduled jobs
 
 on:
@@ -79,6 +80,8 @@ jobs:
           REVACH_MATCH_KEY: ${{ secrets.MATCH_KEY }}
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
           OPENFIGI_API_KEY: ${{ secrets.OPENFIGI_API_KEY }}
+          ALERT_EMAIL: ${{ secrets.ALERT_EMAIL }}
+          MAIL_SCRIPT_SECRET: ${{ secrets.MAIL_SCRIPT_SECRET }}
         run: |
           # full output stays hidden: "ok" on success, the last 15 lines on failure
           log=$(mktemp); c=0
